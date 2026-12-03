@@ -1,4 +1,33 @@
 \section{Arquitectura de microservicios}
 \subsection{Diagrama C4 de nivel 3}
 \subsection{Descomposición del negocio}
+
+Este borrador desarrolla los límites de Laboratorios y Reservas propuestos
+en ADR-001. En E1, Reservas consulta a Laboratorios por HTTP para comprobar
+la comunicación. Las operaciones y los almacenes descritos aquí corresponden
+al diseño de E2.
+
+\begin{description}
+  \item[Laboratorios y Recursos] Mantiene el catálogo de laboratorios,
+  su estado operativo, equipos e incidencias. Expone mediante su API los
+  datos del catálogo necesarios para identificar un laboratorio y validar
+  que está habilitado.
+  \item[Reservas y Agenda] Decide la disponibilidad de una franja y
+  gestiona reservas y bloqueos. Usa el identificador del laboratorio para
+  consultar su estado por la API de Laboratorios y solicita la autorización
+  a Identidad y Académico en el flujo propuesto.
+\end{description}
+
 \subsection{Datos y base de datos por servicio}
+
+Cada servicio escribe en su propio almacén. Reservas guarda el identificador
+del laboratorio como referencia externa y consulta el catálogo mediante la
+API de Laboratorios. La comprobación de solapamientos y el registro de la
+reserva ocurren en una misma transacción local de Reservas. Las mutaciones
+que cambian la ocupación adquieren el mismo bloqueo por laboratorio, según
+la propuesta de ADR-001.
+
+Queda por acordar con Desarrollo el contrato para validar el estado operativo
+y el tratamiento de errores. Con Calidad queda por confirmar la configuración
+y la prueba de persistencia de cada almacén. También queda pendiente cotejar
+estos límites con la retroalimentación de FORM-TL-02.
