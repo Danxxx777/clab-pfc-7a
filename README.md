@@ -152,3 +152,38 @@ y la integración de los apartados restantes de E1 siguen pendientes.
 ## Asistencia de IA
 
 La reorganización en `legado/`, el esqueleto Java, sus pruebas automatizadas y estas instrucciones se prepararon con asistencia de OpenAI Codex. El asistente compiló los servicios y ejecutó las tres pruebas automatizadas con respuestas simuladas. Las evidencias de ejecución personal se obtienen en las sesiones de los integrantes.
+
+## Preparación de E2
+
+Continuamos E2 en este repositorio, conservando el código, el documento,
+las referencias, los ADR y las evidencias de E1. El documento acumulativo
+sigue siendo docs/main.tex e incorpora docs/e2/index.tex.
+
+docs/e2/ contiene la estructura por secciones. La matriz 09_trazabilidad.tex
+recupera las 16 historias de E1 y sugiere su dominio según ADR-001.
+La asignación aún requiere confirmación y faltan endpoints/eventos.
+También registra la diferencia entre los identificadores RF-P de arquitectura
+y los RF/HU de la sección funcional.
+
+api/openapi.yaml no contiene operaciones; docker-compose.yml no define
+servicios y .env.example está vacío. No hay una prueba Docker de E2 todavía.
+Los ADR-003, ADR-004 y ADR-005 tienen solo estructura. Las declaraciones de
+E1 se conservan y la sección nueva de E2 queda sin redactar.
+
+Faltan la revisión de FORM-TL-02, las decisiones del equipo, la actualización
+de portada a versión 2.0, la implementación, las fuentes nuevas, las evidencias
+y el video de E2. Esta preparación no constituye la entrega terminada.
+
+
+## Repositorios
+
+Repositorio acumulativo del PFC:
+https://github.com/Danxxx777/clab-pfc-7a
+
+Repositorio adicional de E2:
+https://github.com/Danxxx777/TA-PFC-E2-PFC-Entrega-2
+
+El repositorio acumulativo conserva E1 y añade E2, conforme a la guía.
+El repositorio adicional contiene la preparación separada de E2 y no sustituye
+la entrega acumulativa. Las secciones nuevas y los ADR se mantienen iguales;
+la matriz de trazabilidad es preliminar y sus endpoints/eventos siguen sin definir.

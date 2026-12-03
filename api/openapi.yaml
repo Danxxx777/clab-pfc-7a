@@ -1,0 +1,9 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CLAB API",
+    "version": "0.0.0",
+    "description": "Contrato inicial sin operaciones definidas."
+  },
+  "paths": {}
+}

@@ -1,0 +1,50 @@
+\section{Matriz de trazabilidad}
+Relacionamos las dieciséis historias HU-01 a HU-16 de E1, conservadas en
+\texttt{Byron.tex}, con sus RF de origen y con los dominios propuestos en
+ADR-001. Esta asignación es preliminar: no acredita aprobación del equipo
+ni implementación de las operaciones.
+
+\begin{longtable}{|p{.13\textwidth}|p{.24\textwidth}|p{.29\textwidth}|p{.18\textwidth}|}
+\hline
+RF / HU & Alcance de E1 & Servicio propuesto & Contrato E2 \\ \hline
+\endfirsthead
+\hline
+RF / HU & Alcance de E1 & Servicio propuesto & Contrato E2 \\ \hline
+\endhead
+RF-01 / HU-01 & Autenticación & Identidad y Académico & Sin definir \\ \hline
+RF-02 / HU-02 & Permisos por rol & Identidad y Académico & Sin definir \\ \hline
+RF-03 / HU-03 & Catálogo de laboratorios & Laboratorios y Recursos & Sin definir \\ \hline
+RF-04 / HU-04 & Disponibilidad & Reservas y Agenda & Sin definir \\ \hline
+RF-05 / HU-05 & Gestión de reservas & Reservas y Agenda & Sin definir \\ \hline
+RF-06 / HU-06 & Conflictos de horario & Reservas y Agenda & Sin definir \\ \hline
+RF-07 / HU-07 & Inventario & Laboratorios y Recursos & Sin definir \\ \hline
+RF-08 / HU-08 & Estado de equipos & Laboratorios y Recursos & Sin definir \\ \hline
+RF-09 / HU-09 & Reporte de fallas & Laboratorios y Recursos & Sin definir \\ \hline
+RF-10 / HU-10 & Seguimiento de fallas & Laboratorios y Recursos & Sin definir \\ \hline
+RF-11 / HU-11 & Bloqueos institucionales & Reservas y Agenda & Sin definir \\ \hline
+RF-12 / HU-12 & Asistencia & Reservas y Agenda & Sin definir \\ \hline
+RF-13 / HU-13 & Reportes de uso & Información y Avisos & Sin definir \\ \hline
+RF-14 / HU-14 & Auditoría & Origen en cada servicio; vista en Información y Avisos & Sin definir \\ \hline
+RF-15 / HU-15 & Avisos internos & Información y Avisos & Sin definir \\ \hline
+RF-16 / HU-16 & Información académica & Identidad y Académico & Sin definir \\ \hline
+\end{longtable}
+
+\subsection{Dependencias y cierre de la matriz}
+La disponibilidad y los conflictos pertenecen a la agenda; necesitan metadatos
+de Laboratorios y autorización de Identidad. La auditoría se registra en el
+servicio que modifica los datos; su vista central no sustituye al registro local.
+Estas reglas proceden de la propuesta de ADR-001.
+
+Para cerrar esta matriz necesitamos que Arquitectura confirme los límites y
+la propiedad de los datos en ADR-003. Después, Desarrollo debe relacionar cada
+fila con las operaciones de \texttt{api/openapi.yaml} o con los eventos de
+ADR-004. Calidad debe comprobar la correspondencia con el contrato y la prueba.
+Mientras esas relaciones estén sin definir, la trazabilidad de E2 está incompleta.
+
+\subsection{Diferencia de identificadores detectada en E1}
+La sección de arquitectura conserva referencias RF-P01 a RF-P04, mientras
+la sección funcional integrada utiliza HU-01 a HU-16 y RF-01 a RF-16.
+No asumimos equivalencias por el número: por ejemplo, el cierre operativo
+descrito como RF-P04 en ADR-001 no equivale por nombre a RF-04
+(disponibilidad). Necesitamos confirmar la correspondencia por comportamiento
+antes de cerrar el registro de cambios, los ADR y la matriz.
