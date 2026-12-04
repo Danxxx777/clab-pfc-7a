@@ -146,3 +146,8 @@ Por solicitud de Byron, se retiró el apartado independiente de asistencia técn
 Antes de guardar la versión solicitada por Byron, se incorporaron los commits `9d04db6` y `9e39506` de Roger. Se conectaron al documento principal sus archivos LaTeX de comunicación, planificación y declaración personal de IA, conservando sus fuentes sin modificaciones. La declaración anterior resumida de Roger se sustituyó por el fragmento personal que incorporó él. Se actualizaron los enlaces de sus aportes y se recompiló el PDF integrado con pdfLaTeX y Biber. Esta comprobación documental no ejecuta ni acredita como personales las pruebas del esqueleto.
 
 La revisión visual incluyó los nuevos apartados y la tabla de aportes. Se ajustó el interlineado de las referencias, conservando su tamaño de letra, para evitar una página con solo las dos últimas referencias. El PDF integrado consta de 20 páginas y no presenta desbordes ni citas indefinidas.
+
+
+## 2026-12-03 - Revisión de la evaluación de E1
+
+Hoy revisé la actividad de la cual nos ayudaba a comprender cuales de los errores comentimos para poder reducirlos y presentar una mejor tarea/proyecto y entendí que tenemos que muchas bases que mejorar, planteamientos, distribucion y organizacion Para la segunda entrega decidí empezar por la escritura de la bitacora por mi parte que todavía está pendiente de realizar. Para continuar necesito que casi todos los compañeros entreguen su aporte que les asigne por el grupo de whatsapp
