@@ -26,7 +26,16 @@ servicio.
 \subsection{Salud y orden de arranque}
 Compose inicia Reservas cuando Laboratorios supera su comprobación HTTP.
 La comprobación de Reservas realiza la consulta a Laboratorios, de modo que
-refleja el estado del flujo completo. La verificación prevista detiene
-Laboratorios y comprueba el código HTTP~503 antes de reiniciarlo y volver
-a comprobar el HTTP~200. La construcción de imágenes y el arranque quedan
-pendientes de ejecución con Docker activo.
+refleja el estado del flujo completo.
+
+El 3 de diciembre de 2026 se construyeron las imágenes y los dos
+contenedores alcanzaron el estado saludable en un clon limpio del commit
+\texttt{8b29b7e}. Desde el anfitrión se hizo una solicitud al endpoint de
+comunicación de Reservas en cada estado de Laboratorios. La primera
+devolvió HTTP~200 en 4,883\,ms. Con Laboratorios detenido, Reservas
+devolvió HTTP~503 en 2,051\,s. Tras iniciar Laboratorios y esperar su
+estado saludable, se obtuvo HTTP~200 en 14,183\,ms con el mismo cuerpo
+JSON de la primera respuesta. Reservas mantuvo el mismo proceso durante
+las tres etapas. Esta ejecución comprueba el arranque y la recuperación
+del flujo directo del esqueleto. La validación completa de RNF-05 y la
+prueba autenticada por el Gateway siguen pendientes.
