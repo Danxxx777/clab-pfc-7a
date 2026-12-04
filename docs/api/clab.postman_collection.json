@@ -1,0 +1,2303 @@
+{
+  "info": {
+    "_postman_id": "298b4762-1b2a-4b01-8864-e9d82e328e27",
+    "name": "CLAB - Reservas y Agenda",
+    "description": "Cinco operaciones del contrato OpenAPI 3.0.3. Las respuestas guardadas son ejemplos de diseño, no resultados de ejecución. Autenticación Bearer JWT con la variable token del entorno. Para una nueva intención de creación, cambiar claveCreacion; para un reintento, conservarla junto con el mismo cuerpo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "51543004"
+  },
+  "item": [
+    {
+      "name": "Listar reservas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas?pagina=0&tamano=10&codLaboratorio=1&fechaReserva=2026-12-04",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas"
+          ],
+          "query": [
+            {
+              "key": "pagina",
+              "value": "0"
+            },
+            {
+              "key": "tamano",
+              "value": "10"
+            },
+            {
+              "key": "codLaboratorio",
+              "value": "1"
+            },
+            {
+              "key": "fechaReserva",
+              "value": "2026-12-04"
+            }
+          ]
+        },
+        "description": "Devuelve solo las reservas del sujeto autenticado; los roles con permiso administrativo pueden consultar el conjunto autorizado. Orden estable por idReserva ascendente. Un filtro de laboratorio inexistente devuelve 404; una página sin coincidencias devuelve 200 y contenido vacío."
+      },
+      "response": [
+        {
+          "name": "200 - conResultados",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?pagina=0&tamano=10&codLaboratorio=1&fechaReserva=2026-12-04",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamano",
+                  "value": "10"
+                },
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                }
+              ]
+            },
+            "description": "Devuelve solo las reservas del sujeto autenticado; los roles con permiso administrativo pueden consultar el conjunto autorizado. Orden estable por idReserva ascendente. Un filtro de laboratorio inexistente devuelve 404; una página sin coincidencias devuelve 200 y contenido vacío."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"contenido\": [\n    {\n      \"codLaboratorio\": 1,\n      \"idPeriodo\": 1,\n      \"idAsignatura\": 12,\n      \"idTipoReserva\": 1,\n      \"fechaReserva\": \"2026-12-04\",\n      \"horaInicio\": \"08:00:00\",\n      \"horaFin\": \"10:00:00\",\n      \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n      \"numeroEstudiantes\": 25,\n      \"descripcion\": \"Diseño y validación de contratos REST.\",\n      \"idReserva\": 101,\n      \"idUsuario\": 7,\n      \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n      \"estado\": \"pendiente\",\n      \"motivoCancelacion\": null,\n      \"fechaCancelacion\": null\n    }\n  ],\n  \"pagina\": 0,\n  \"tamano\": 10,\n  \"totalElementos\": 1,\n  \"totalPaginas\": 1\n}"
+        },
+        {
+          "name": "200 - sinResultados",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?pagina=0&tamano=10&codLaboratorio=1&fechaReserva=2026-12-04",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamano",
+                  "value": "10"
+                },
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                }
+              ]
+            },
+            "description": "Devuelve solo las reservas del sujeto autenticado; los roles con permiso administrativo pueden consultar el conjunto autorizado. Orden estable por idReserva ascendente. Un filtro de laboratorio inexistente devuelve 404; una página sin coincidencias devuelve 200 y contenido vacío."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"contenido\": [],\n  \"pagina\": 0,\n  \"tamano\": 10,\n  \"totalElementos\": 0,\n  \"totalPaginas\": 0\n}"
+        },
+        {
+          "name": "400 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?pagina=0&tamano=10&codLaboratorio=1&fechaReserva=2026-12-04",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamano",
+                  "value": "10"
+                },
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                }
+              ]
+            },
+            "description": "Devuelve solo las reservas del sujeto autenticado; los roles con permiso administrativo pueden consultar el conjunto autorizado. Orden estable por idReserva ascendente. Un filtro de laboratorio inexistente devuelve 404; una página sin coincidencias devuelve 200 y contenido vacío."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Los parámetros o los datos de la solicitud no son válidos.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "401 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?pagina=0&tamano=10&codLaboratorio=1&fechaReserva=2026-12-04",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamano",
+                  "value": "10"
+                },
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                }
+              ]
+            },
+            "description": "Devuelve solo las reservas del sujeto autenticado; los roles con permiso administrativo pueden consultar el conjunto autorizado. Orden estable por idReserva ascendente. Un filtro de laboratorio inexistente devuelve 404; una página sin coincidencias devuelve 200 y contenido vacío."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer válido.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "403 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?pagina=0&tamano=10&codLaboratorio=1&fechaReserva=2026-12-04",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamano",
+                  "value": "10"
+                },
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                }
+              ]
+            },
+            "description": "Devuelve solo las reservas del sujeto autenticado; los roles con permiso administrativo pueden consultar el conjunto autorizado. Orden estable por idReserva ascendente. Un filtro de laboratorio inexistente devuelve 404; una página sin coincidencias devuelve 200 y contenido vacío."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No tiene permiso para acceder al recurso solicitado.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "404 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?pagina=0&tamano=10&codLaboratorio=1&fechaReserva=2026-12-04",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamano",
+                  "value": "10"
+                },
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                }
+              ]
+            },
+            "description": "Devuelve solo las reservas del sujeto autenticado; los roles con permiso administrativo pueden consultar el conjunto autorizado. Orden estable por idReserva ascendente. Un filtro de laboratorio inexistente devuelve 404; una página sin coincidencias devuelve 200 y contenido vacío."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró el recurso solicitado.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "500 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?pagina=0&tamano=10&codLaboratorio=1&fechaReserva=2026-12-04",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamano",
+                  "value": "10"
+                },
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                }
+              ]
+            },
+            "description": "Devuelve solo las reservas del sujeto autenticado; los roles con permiso administrativo pueden consultar el conjunto autorizado. Orden estable por idReserva ascendente. Un filtro de laboratorio inexistente devuelve 404; una página sin coincidencias devuelve 200 y contenido vacío."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No se pudo procesar la solicitud.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "503 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?pagina=0&tamano=10&codLaboratorio=1&fechaReserva=2026-12-04",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamano",
+                  "value": "10"
+                },
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                }
+              ]
+            },
+            "description": "Devuelve solo las reservas del sujeto autenticado; los roles con permiso administrativo pueden consultar el conjunto autorizado. Orden estable por idReserva ascendente. Un filtro de laboratorio inexistente devuelve 404; una página sin coincidencias devuelve 200 y contenido vacío."
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"DEPENDENCIA_NO_DISPONIBLE\",\n  \"mensaje\": \"No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Crear una reserva",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{claveCreacion}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas"
+          ]
+        },
+        "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+      },
+      "response": [
+        {
+          "name": "201 - creada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "{{claveCreacion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/reservas/101"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\",\n  \"idReserva\": 101,\n  \"idUsuario\": 7,\n  \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n  \"estado\": \"pendiente\",\n  \"motivoCancelacion\": null,\n  \"fechaCancelacion\": null\n}"
+        },
+        {
+          "name": "200 - reintento",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "{{claveCreacion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/reservas/101"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\",\n  \"idReserva\": 101,\n  \"idUsuario\": 7,\n  \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n  \"estado\": \"pendiente\",\n  \"motivoCancelacion\": null,\n  \"fechaCancelacion\": null\n}"
+        },
+        {
+          "name": "400 - error",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "{{claveCreacion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Los parámetros o los datos de la solicitud no son válidos.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "401 - error",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "{{claveCreacion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer válido.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "403 - error",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "{{claveCreacion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No tiene permiso para acceder al recurso solicitado.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "404 - error",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "{{claveCreacion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró el recurso solicitado.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "500 - error",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "{{claveCreacion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No se pudo procesar la solicitud.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "503 - error",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "{{claveCreacion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"DEPENDENCIA_NO_DISPONIBLE\",\n  \"mensaje\": \"No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "409 - horario",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "{{claveCreacion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"CONFLICTO_RESERVA\",\n  \"mensaje\": \"El horario se superpone con una reserva o un bloqueo vigente.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\",\n  \"alternativas\": [\n    {\n      \"codLaboratorio\": 1,\n      \"fechaReserva\": \"2026-12-04\",\n      \"horaInicio\": \"10:00:00\",\n      \"horaFin\": \"12:00:00\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "409 - sinAlternativas",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "{{claveCreacion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"CONFLICTO_RESERVA\",\n  \"mensaje\": \"El horario se superpone con una reserva o un bloqueo vigente.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\",\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "409 - claveReutilizada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "{{claveCreacion}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"CLAVE_REUTILIZADA\",\n  \"mensaje\": \"La clave ya corresponde a una solicitud con contenido diferente.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consultar una reserva por identificador",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas",
+            "{{idReserva}}"
+          ]
+        },
+        "description": "El propietario o un rol autorizado puede consultar la reserva. Un identificador inexistente devuelve 404; acceder a una reserva ajena sin permiso devuelve 403."
+      },
+      "response": [
+        {
+          "name": "200 - reserva",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "El propietario o un rol autorizado puede consultar la reserva. Un identificador inexistente devuelve 404; acceder a una reserva ajena sin permiso devuelve 403."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\",\n  \"idReserva\": 101,\n  \"idUsuario\": 7,\n  \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n  \"estado\": \"pendiente\",\n  \"motivoCancelacion\": null,\n  \"fechaCancelacion\": null\n}"
+        },
+        {
+          "name": "400 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "El propietario o un rol autorizado puede consultar la reserva. Un identificador inexistente devuelve 404; acceder a una reserva ajena sin permiso devuelve 403."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Los parámetros o los datos de la solicitud no son válidos.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "401 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "El propietario o un rol autorizado puede consultar la reserva. Un identificador inexistente devuelve 404; acceder a una reserva ajena sin permiso devuelve 403."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer válido.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "403 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "El propietario o un rol autorizado puede consultar la reserva. Un identificador inexistente devuelve 404; acceder a una reserva ajena sin permiso devuelve 403."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No tiene permiso para acceder al recurso solicitado.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "404 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "El propietario o un rol autorizado puede consultar la reserva. Un identificador inexistente devuelve 404; acceder a una reserva ajena sin permiso devuelve 403."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró el recurso solicitado.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "500 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "El propietario o un rol autorizado puede consultar la reserva. Un identificador inexistente devuelve 404; acceder a una reserva ajena sin permiso devuelve 403."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No se pudo procesar la solicitud.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "503 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "El propietario o un rol autorizado puede consultar la reserva. Un identificador inexistente devuelve 404; acceder a una reserva ajena sin permiso devuelve 403."
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"DEPENDENCIA_NO_DISPONIBLE\",\n  \"mensaje\": \"No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Cancelar una reserva",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"cancelada\",\n  \"motivoCancelacion\": \"La práctica se reprogramó para otra fecha.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas",
+            "{{idReserva}}"
+          ]
+        },
+        "description": "Solo el propietario o un rol con permiso puede cancelar una reserva pendiente o aprobada. Guardar motivoCancelacion, fechaCancelacion, usuario responsable y auditoría en la misma transacción que libera la ocupación. El estado aprobado equivale a confirmada. Una reserva rechazada devuelve 409. Repetir la misma cancelación devuelve 200 sin alterar fecha, motivo ni auditoría; repetirla con otro motivo devuelve 409. No se borran la reserva ni su historial."
+      },
+      "response": [
+        {
+          "name": "200 - cancelada",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"cancelada\",\n  \"motivoCancelacion\": \"La práctica se reprogramó para otra fecha.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "Solo el propietario o un rol con permiso puede cancelar una reserva pendiente o aprobada. Guardar motivoCancelacion, fechaCancelacion, usuario responsable y auditoría en la misma transacción que libera la ocupación. El estado aprobado equivale a confirmada. Una reserva rechazada devuelve 409. Repetir la misma cancelación devuelve 200 sin alterar fecha, motivo ni auditoría; repetirla con otro motivo devuelve 409. No se borran la reserva ni su historial."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\",\n  \"idReserva\": 101,\n  \"idUsuario\": 7,\n  \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n  \"estado\": \"cancelada\",\n  \"motivoCancelacion\": \"La práctica se reprogramó para otra fecha.\",\n  \"fechaCancelacion\": \"2026-12-03T16:00:00-05:00\"\n}"
+        },
+        {
+          "name": "400 - error",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"cancelada\",\n  \"motivoCancelacion\": \"La práctica se reprogramó para otra fecha.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "Solo el propietario o un rol con permiso puede cancelar una reserva pendiente o aprobada. Guardar motivoCancelacion, fechaCancelacion, usuario responsable y auditoría en la misma transacción que libera la ocupación. El estado aprobado equivale a confirmada. Una reserva rechazada devuelve 409. Repetir la misma cancelación devuelve 200 sin alterar fecha, motivo ni auditoría; repetirla con otro motivo devuelve 409. No se borran la reserva ni su historial."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Los parámetros o los datos de la solicitud no son válidos.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "401 - error",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"cancelada\",\n  \"motivoCancelacion\": \"La práctica se reprogramó para otra fecha.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "Solo el propietario o un rol con permiso puede cancelar una reserva pendiente o aprobada. Guardar motivoCancelacion, fechaCancelacion, usuario responsable y auditoría en la misma transacción que libera la ocupación. El estado aprobado equivale a confirmada. Una reserva rechazada devuelve 409. Repetir la misma cancelación devuelve 200 sin alterar fecha, motivo ni auditoría; repetirla con otro motivo devuelve 409. No se borran la reserva ni su historial."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer válido.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "403 - error",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"cancelada\",\n  \"motivoCancelacion\": \"La práctica se reprogramó para otra fecha.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "Solo el propietario o un rol con permiso puede cancelar una reserva pendiente o aprobada. Guardar motivoCancelacion, fechaCancelacion, usuario responsable y auditoría en la misma transacción que libera la ocupación. El estado aprobado equivale a confirmada. Una reserva rechazada devuelve 409. Repetir la misma cancelación devuelve 200 sin alterar fecha, motivo ni auditoría; repetirla con otro motivo devuelve 409. No se borran la reserva ni su historial."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No tiene permiso para acceder al recurso solicitado.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "404 - error",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"cancelada\",\n  \"motivoCancelacion\": \"La práctica se reprogramó para otra fecha.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "Solo el propietario o un rol con permiso puede cancelar una reserva pendiente o aprobada. Guardar motivoCancelacion, fechaCancelacion, usuario responsable y auditoría en la misma transacción que libera la ocupación. El estado aprobado equivale a confirmada. Una reserva rechazada devuelve 409. Repetir la misma cancelación devuelve 200 sin alterar fecha, motivo ni auditoría; repetirla con otro motivo devuelve 409. No se borran la reserva ni su historial."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró el recurso solicitado.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "500 - error",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"cancelada\",\n  \"motivoCancelacion\": \"La práctica se reprogramó para otra fecha.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "Solo el propietario o un rol con permiso puede cancelar una reserva pendiente o aprobada. Guardar motivoCancelacion, fechaCancelacion, usuario responsable y auditoría en la misma transacción que libera la ocupación. El estado aprobado equivale a confirmada. Una reserva rechazada devuelve 409. Repetir la misma cancelación devuelve 200 sin alterar fecha, motivo ni auditoría; repetirla con otro motivo devuelve 409. No se borran la reserva ni su historial."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No se pudo procesar la solicitud.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "503 - error",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"cancelada\",\n  \"motivoCancelacion\": \"La práctica se reprogramó para otra fecha.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "Solo el propietario o un rol con permiso puede cancelar una reserva pendiente o aprobada. Guardar motivoCancelacion, fechaCancelacion, usuario responsable y auditoría en la misma transacción que libera la ocupación. El estado aprobado equivale a confirmada. Una reserva rechazada devuelve 409. Repetir la misma cancelación devuelve 200 sin alterar fecha, motivo ni auditoría; repetirla con otro motivo devuelve 409. No se borran la reserva ni su historial."
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"DEPENDENCIA_NO_DISPONIBLE\",\n  \"mensaje\": \"No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "409 - conflicto",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"cancelada\",\n  \"motivoCancelacion\": \"La práctica se reprogramó para otra fecha.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ]
+            },
+            "description": "Solo el propietario o un rol con permiso puede cancelar una reserva pendiente o aprobada. Guardar motivoCancelacion, fechaCancelacion, usuario responsable y auditoría en la misma transacción que libera la ocupación. El estado aprobado equivale a confirmada. Una reserva rechazada devuelve 409. Repetir la misma cancelación devuelve 200 sin alterar fecha, motivo ni auditoría; repetirla con otro motivo devuelve 409. No se borran la reserva ni su historial."
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ESTADO_INCOMPATIBLE\",\n  \"mensaje\": \"La reserva no puede cancelarse en su estado actual o ya tiene otro motivo de cancelación.\",\n  \"ruta\": \"/api/v1/reservas/101\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consultar disponibilidad y alternativas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/disponibilidades?codLaboratorio=1&fechaReserva=2026-12-04&horaInicio=08:00:00&horaFin=10:00:00",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "disponibilidades"
+          ],
+          "query": [
+            {
+              "key": "codLaboratorio",
+              "value": "1"
+            },
+            {
+              "key": "fechaReserva",
+              "value": "2026-12-04"
+            },
+            {
+              "key": "horaInicio",
+              "value": "08:00:00"
+            },
+            {
+              "key": "horaFin",
+              "value": "10:00:00"
+            }
+          ]
+        },
+        "description": "Consulta la agenda autoritativa de Reservas y el catálogo de Laboratorios. Considera reservas pendientes/aprobadas, bloqueos y barrera operativa del laboratorio. No devuelve datos de otros solicitantes. Un laboratorio inexistente devuelve 404. Para una fecha pasada o intervalo inválido devuelve 400. Si no está disponible, devuelve hasta tres alternativas del mismo laboratorio y fecha que admitan la misma duración; si no existen, alternativas es vacío. Las opciones se ordenan por inicio y no garantizan cupo: la creación vuelve a comprobar la disponibilidad bajo exclusión. La respuesta contiene un único resultado de consulta, no un listado paginado de recursos."
+      },
+      "response": [
+        {
+          "name": "200 - ocupada",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disponibilidades?codLaboratorio=1&fechaReserva=2026-12-04&horaInicio=08:00:00&horaFin=10:00:00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "horaInicio",
+                  "value": "08:00:00"
+                },
+                {
+                  "key": "horaFin",
+                  "value": "10:00:00"
+                }
+              ]
+            },
+            "description": "Consulta la agenda autoritativa de Reservas y el catálogo de Laboratorios. Considera reservas pendientes/aprobadas, bloqueos y barrera operativa del laboratorio. No devuelve datos de otros solicitantes. Un laboratorio inexistente devuelve 404. Para una fecha pasada o intervalo inválido devuelve 400. Si no está disponible, devuelve hasta tres alternativas del mismo laboratorio y fecha que admitan la misma duración; si no existen, alternativas es vacío. Las opciones se ordenan por inicio y no garantizan cupo: la creación vuelve a comprobar la disponibilidad bajo exclusión. La respuesta contiene un único resultado de consulta, no un listado paginado de recursos."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codLaboratorio\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"disponible\": false,\n  \"motivo\": \"El intervalo coincide con una reserva vigente.\",\n  \"alternativas\": [\n    {\n      \"codLaboratorio\": 1,\n      \"fechaReserva\": \"2026-12-04\",\n      \"horaInicio\": \"10:00:00\",\n      \"horaFin\": \"12:00:00\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "200 - libre",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disponibilidades?codLaboratorio=1&fechaReserva=2026-12-04&horaInicio=08:00:00&horaFin=10:00:00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "horaInicio",
+                  "value": "08:00:00"
+                },
+                {
+                  "key": "horaFin",
+                  "value": "10:00:00"
+                }
+              ]
+            },
+            "description": "Consulta la agenda autoritativa de Reservas y el catálogo de Laboratorios. Considera reservas pendientes/aprobadas, bloqueos y barrera operativa del laboratorio. No devuelve datos de otros solicitantes. Un laboratorio inexistente devuelve 404. Para una fecha pasada o intervalo inválido devuelve 400. Si no está disponible, devuelve hasta tres alternativas del mismo laboratorio y fecha que admitan la misma duración; si no existen, alternativas es vacío. Las opciones se ordenan por inicio y no garantizan cupo: la creación vuelve a comprobar la disponibilidad bajo exclusión. La respuesta contiene un único resultado de consulta, no un listado paginado de recursos."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codLaboratorio\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"10:00:00\",\n  \"horaFin\": \"12:00:00\",\n  \"disponible\": true,\n  \"motivo\": null,\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "400 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disponibilidades?codLaboratorio=1&fechaReserva=2026-12-04&horaInicio=08:00:00&horaFin=10:00:00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "horaInicio",
+                  "value": "08:00:00"
+                },
+                {
+                  "key": "horaFin",
+                  "value": "10:00:00"
+                }
+              ]
+            },
+            "description": "Consulta la agenda autoritativa de Reservas y el catálogo de Laboratorios. Considera reservas pendientes/aprobadas, bloqueos y barrera operativa del laboratorio. No devuelve datos de otros solicitantes. Un laboratorio inexistente devuelve 404. Para una fecha pasada o intervalo inválido devuelve 400. Si no está disponible, devuelve hasta tres alternativas del mismo laboratorio y fecha que admitan la misma duración; si no existen, alternativas es vacío. Las opciones se ordenan por inicio y no garantizan cupo: la creación vuelve a comprobar la disponibilidad bajo exclusión. La respuesta contiene un único resultado de consulta, no un listado paginado de recursos."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"Los parámetros o los datos de la solicitud no son válidos.\",\n  \"ruta\": \"/api/v1/disponibilidades\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "401 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disponibilidades?codLaboratorio=1&fechaReserva=2026-12-04&horaInicio=08:00:00&horaFin=10:00:00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "horaInicio",
+                  "value": "08:00:00"
+                },
+                {
+                  "key": "horaFin",
+                  "value": "10:00:00"
+                }
+              ]
+            },
+            "description": "Consulta la agenda autoritativa de Reservas y el catálogo de Laboratorios. Considera reservas pendientes/aprobadas, bloqueos y barrera operativa del laboratorio. No devuelve datos de otros solicitantes. Un laboratorio inexistente devuelve 404. Para una fecha pasada o intervalo inválido devuelve 400. Si no está disponible, devuelve hasta tres alternativas del mismo laboratorio y fecha que admitan la misma duración; si no existen, alternativas es vacío. Las opciones se ordenan por inicio y no garantizan cupo: la creación vuelve a comprobar la disponibilidad bajo exclusión. La respuesta contiene un único resultado de consulta, no un listado paginado de recursos."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token Bearer válido.\",\n  \"ruta\": \"/api/v1/disponibilidades\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "403 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disponibilidades?codLaboratorio=1&fechaReserva=2026-12-04&horaInicio=08:00:00&horaFin=10:00:00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "horaInicio",
+                  "value": "08:00:00"
+                },
+                {
+                  "key": "horaFin",
+                  "value": "10:00:00"
+                }
+              ]
+            },
+            "description": "Consulta la agenda autoritativa de Reservas y el catálogo de Laboratorios. Considera reservas pendientes/aprobadas, bloqueos y barrera operativa del laboratorio. No devuelve datos de otros solicitantes. Un laboratorio inexistente devuelve 404. Para una fecha pasada o intervalo inválido devuelve 400. Si no está disponible, devuelve hasta tres alternativas del mismo laboratorio y fecha que admitan la misma duración; si no existen, alternativas es vacío. Las opciones se ordenan por inicio y no garantizan cupo: la creación vuelve a comprobar la disponibilidad bajo exclusión. La respuesta contiene un único resultado de consulta, no un listado paginado de recursos."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No tiene permiso para acceder al recurso solicitado.\",\n  \"ruta\": \"/api/v1/disponibilidades\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "404 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disponibilidades?codLaboratorio=1&fechaReserva=2026-12-04&horaInicio=08:00:00&horaFin=10:00:00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "horaInicio",
+                  "value": "08:00:00"
+                },
+                {
+                  "key": "horaFin",
+                  "value": "10:00:00"
+                }
+              ]
+            },
+            "description": "Consulta la agenda autoritativa de Reservas y el catálogo de Laboratorios. Considera reservas pendientes/aprobadas, bloqueos y barrera operativa del laboratorio. No devuelve datos de otros solicitantes. Un laboratorio inexistente devuelve 404. Para una fecha pasada o intervalo inválido devuelve 400. Si no está disponible, devuelve hasta tres alternativas del mismo laboratorio y fecha que admitan la misma duración; si no existen, alternativas es vacío. Las opciones se ordenan por inicio y no garantizan cupo: la creación vuelve a comprobar la disponibilidad bajo exclusión. La respuesta contiene un único resultado de consulta, no un listado paginado de recursos."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"No se encontró el recurso solicitado.\",\n  \"ruta\": \"/api/v1/disponibilidades\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "500 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disponibilidades?codLaboratorio=1&fechaReserva=2026-12-04&horaInicio=08:00:00&horaFin=10:00:00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "horaInicio",
+                  "value": "08:00:00"
+                },
+                {
+                  "key": "horaFin",
+                  "value": "10:00:00"
+                }
+              ]
+            },
+            "description": "Consulta la agenda autoritativa de Reservas y el catálogo de Laboratorios. Considera reservas pendientes/aprobadas, bloqueos y barrera operativa del laboratorio. No devuelve datos de otros solicitantes. Un laboratorio inexistente devuelve 404. Para una fecha pasada o intervalo inválido devuelve 400. Si no está disponible, devuelve hasta tres alternativas del mismo laboratorio y fecha que admitan la misma duración; si no existen, alternativas es vacío. Las opciones se ordenan por inicio y no garantizan cupo: la creación vuelve a comprobar la disponibilidad bajo exclusión. La respuesta contiene un único resultado de consulta, no un listado paginado de recursos."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No se pudo procesar la solicitud.\",\n  \"ruta\": \"/api/v1/disponibilidades\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "503 - error",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disponibilidades?codLaboratorio=1&fechaReserva=2026-12-04&horaInicio=08:00:00&horaFin=10:00:00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "codLaboratorio",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaReserva",
+                  "value": "2026-12-04"
+                },
+                {
+                  "key": "horaInicio",
+                  "value": "08:00:00"
+                },
+                {
+                  "key": "horaFin",
+                  "value": "10:00:00"
+                }
+              ]
+            },
+            "description": "Consulta la agenda autoritativa de Reservas y el catálogo de Laboratorios. Considera reservas pendientes/aprobadas, bloqueos y barrera operativa del laboratorio. No devuelve datos de otros solicitantes. Un laboratorio inexistente devuelve 404. Para una fecha pasada o intervalo inválido devuelve 400. Si no está disponible, devuelve hasta tres alternativas del mismo laboratorio y fecha que admitan la misma duración; si no existen, alternativas es vacío. Las opciones se ordenan por inicio y no garantizan cupo: la creación vuelve a comprobar la disponibilidad bajo exclusión. La respuesta contiene un único resultado de consulta, no un listado paginado de recursos."
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"DEPENDENCIA_NO_DISPONIBLE\",\n  \"mensaje\": \"No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.\",\n  \"ruta\": \"/api/v1/disponibilidades\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
+}

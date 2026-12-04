@@ -187,3 +187,7 @@ El repositorio acumulativo conserva E1 y añade E2, conforme a la guía.
 El repositorio adicional contiene la preparación separada de E2 y no sustituye
 la entrega acumulativa. Las secciones nuevas y los ADR se mantienen iguales;
 la matriz de trazabilidad es preliminar y sus endpoints/eventos siguen sin definir.
+
+## GA-TL-03 SUM - Contrato REST de Reservas y Agenda
+
+Los archivos y las instrucciones de este taller se encuentran en [actividades/GA-TL-03](actividades/GA-TL-03/README.md). El contrato y la colección se entregan en [docs/api](docs/api/); el informe y el documento del SGA, en [docs](docs/).
