@@ -5,10 +5,10 @@ info:
   description: Contrato del servicio de Reservas y Agenda para consultas de disponibilidad, creación,
     consulta y cancelación de reservas académicas. Fechas y horas de agenda en America/Guayaquil (UTC-05:00),
     con intervalos semiabiertos [inicio, fin) del mismo día. Los ejemplos son datos ilustrativos, no ejecuciones.
-    El contrato describe el diseño para la implementación posterior.
+    En E2 el consumidor accede mediante el API Gateway. Su URL se configurará al desplegarlo.
 servers:
 - url: http://localhost:8082
-  description: Desarrollo local; en red se requiere HTTPS.
+  description: Acceso directo previsto para desarrollo local de Reservas. En E2 se usa la URL HTTPS del Gateway.
 tags:
 - name: Reservas
   description: Reservas propias y acceso administrativo según permisos.
@@ -42,7 +42,7 @@ paths:
                       idAsignatura: 12
                       idTipoReserva: 1
                       fechaReserva: '2026-12-04'
-                      horaInicio: 08:00:00
+                      horaInicio: '08:00:00'
                       horaFin: '10:00:00'
                       motivo: Práctica de Aplicaciones Distribuidas
                       numeroEstudiantes: 25
@@ -50,7 +50,7 @@ paths:
                       idReserva: 101
                       idUsuario: 7
                       correoSolicitante: docente.clab@example.edu.ec
-                      estado: pendiente
+                      estado: aprobada
                       motivoCancelacion: null
                       fechaCancelacion: null
                     pagina: 0
@@ -161,7 +161,7 @@ paths:
       - RF-16 / HU-16
       responses:
         '201':
-          description: Reserva creada y pendiente de aprobación.
+          description: Reserva creada y confirmada al validar las condiciones de agenda.
           content:
             application/json:
               schema:
@@ -174,7 +174,7 @@ paths:
                     idAsignatura: 12
                     idTipoReserva: 1
                     fechaReserva: '2026-12-04'
-                    horaInicio: 08:00:00
+                    horaInicio: '08:00:00'
                     horaFin: '10:00:00'
                     motivo: Práctica de Aplicaciones Distribuidas
                     numeroEstudiantes: 25
@@ -182,7 +182,24 @@ paths:
                     idReserva: 101
                     idUsuario: 7
                     correoSolicitante: docente.clab@example.edu.ec
-                    estado: pendiente
+                    estado: aprobada
+                    motivoCancelacion: null
+                    fechaCancelacion: null
+                creadaSinAsignatura:
+                  value:
+                    codLaboratorio: 1
+                    idPeriodo: 1
+                    idAsignatura: null
+                    idTipoReserva: 2
+                    fechaReserva: '2026-12-07'
+                    horaInicio: '10:00:00'
+                    horaFin: '12:00:00'
+                    motivo: Taller de orientación para estudiantes
+                    numeroEstudiantes: 15
+                    idReserva: 102
+                    idUsuario: 7
+                    correoSolicitante: docente.clab@example.edu.ec
+                    estado: aprobada
                     motivoCancelacion: null
                     fechaCancelacion: null
           headers:
@@ -205,7 +222,7 @@ paths:
                     idAsignatura: 12
                     idTipoReserva: 1
                     fechaReserva: '2026-12-04'
-                    horaInicio: 08:00:00
+                    horaInicio: '08:00:00'
                     horaFin: '10:00:00'
                     motivo: Práctica de Aplicaciones Distribuidas
                     numeroEstudiantes: 25
@@ -213,7 +230,7 @@ paths:
                     idReserva: 101
                     idUsuario: 7
                     correoSolicitante: docente.clab@example.edu.ec
-                    estado: pendiente
+                    estado: aprobada
                     motivoCancelacion: null
                     fechaCancelacion: null
           headers:
@@ -233,6 +250,12 @@ paths:
                   value:
                     codigo: SOLICITUD_INVALIDA
                     mensaje: Los parámetros o los datos de la solicitud no son válidos.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+                asignaturaRequerida:
+                  value:
+                    codigo: ASIGNATURA_REQUERIDA
+                    mensaje: El tipo de reserva seleccionado requiere idAsignatura.
                     ruta: /api/v1/reservas
                     fechaHora: '2026-12-03T15:00:00-05:00'
         '401':
@@ -315,7 +338,7 @@ paths:
                     fechaHora: '2026-12-03T15:00:00-05:00'
                     alternativas:
                     - codLaboratorio: 1
-                      fechaReserva: '2026-12-04'
+                      fechaReserva: '2026-12-07'
                       horaInicio: '10:00:00'
                       horaFin: '12:00:00'
                 sinAlternativas:
@@ -333,10 +356,16 @@ paths:
                     fechaHora: '2026-12-03T15:00:00-05:00'
       parameters:
       - $ref: '#/components/parameters/IdempotencyKey'
-      description: El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas,
-        capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio
-        que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave
-        en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva
+      description: El sujeto del JWT fija el propietario. Verificar laboratorio activo, período y tipo de
+        reserva, capacidad, fecha no pasada y horaFin posterior a horaInicio. El tipo de reserva determina
+        si idAsignatura es obligatorio. Si el tipo la exige y el campo se omite, devolver 400.
+        Si el tipo no admite asignatura, devolver 400 cuando se envíe idAsignatura. Bajo exclusión por laboratorio,
+        verificar que el intervalo no se superponga con reservas pendientes/aprobadas, bloqueos ni la
+        barrera operativa. Si está libre, confirmar la reserva con estado aprobada. Ante un conflicto
+        de horario, ofrecer hasta tres franjas del mismo laboratorio y duración en los cinco días hábiles
+        siguientes a la fecha solicitada, según el calendario institucional, en orden de fecha y hora.
+        Si no hay opciones, devolver un arreglo de alternativas vacío. Registrar reserva y clave en una misma
+        transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva
         24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo
         devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve
         409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el
@@ -348,17 +377,29 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ReservaSolicitud'
-            example:
-              codLaboratorio: 1
-              idPeriodo: 1
-              idAsignatura: 12
-              idTipoReserva: 1
-              fechaReserva: '2026-12-04'
-              horaInicio: 08:00:00
-              horaFin: '10:00:00'
-              motivo: Práctica de Aplicaciones Distribuidas
-              numeroEstudiantes: 25
-              descripcion: Diseño y validación de contratos REST.
+            examples:
+              conAsignatura:
+                value:
+                  codLaboratorio: 1
+                  idPeriodo: 1
+                  idAsignatura: 12
+                  idTipoReserva: 1
+                  fechaReserva: '2026-12-04'
+                  horaInicio: '08:00:00'
+                  horaFin: '10:00:00'
+                  motivo: Práctica de Aplicaciones Distribuidas
+                  numeroEstudiantes: 25
+                  descripcion: Diseño y validación de contratos REST.
+              sinAsignatura:
+                value:
+                  codLaboratorio: 1
+                  idPeriodo: 1
+                  idTipoReserva: 2
+                  fechaReserva: '2026-12-07'
+                  horaInicio: '10:00:00'
+                  horaFin: '12:00:00'
+                  motivo: Taller de orientación para estudiantes
+                  numeroEstudiantes: 15
   /api/v1/reservas/{idReserva}:
     get:
       tags:
@@ -383,7 +424,7 @@ paths:
                     idAsignatura: 12
                     idTipoReserva: 1
                     fechaReserva: '2026-12-04'
-                    horaInicio: 08:00:00
+                    horaInicio: '08:00:00'
                     horaFin: '10:00:00'
                     motivo: Práctica de Aplicaciones Distribuidas
                     numeroEstudiantes: 25
@@ -391,7 +432,7 @@ paths:
                     idReserva: 101
                     idUsuario: 7
                     correoSolicitante: docente.clab@example.edu.ec
-                    estado: pendiente
+                    estado: aprobada
                     motivoCancelacion: null
                     fechaCancelacion: null
         '400':
@@ -499,7 +540,7 @@ paths:
                     idAsignatura: 12
                     idTipoReserva: 1
                     fechaReserva: '2026-12-04'
-                    horaInicio: 08:00:00
+                    horaInicio: '08:00:00'
                     horaFin: '10:00:00'
                     motivo: Práctica de Aplicaciones Distribuidas
                     numeroEstudiantes: 25
@@ -640,7 +681,7 @@ paths:
                   value:
                     codLaboratorio: 1
                     fechaReserva: '2026-12-04'
-                    horaInicio: 08:00:00
+                    horaInicio: '08:00:00'
                     horaFin: '10:00:00'
                     disponible: false
                     motivo: El intervalo coincide con una reserva vigente.
@@ -855,7 +896,6 @@ components:
       required:
       - codLaboratorio
       - idPeriodo
-      - idAsignatura
       - idTipoReserva
       - fechaReserva
       - horaInicio
@@ -875,6 +915,7 @@ components:
           type: integer
           format: int32
           minimum: 1
+          description: Obligatoria si el tipo de reserva requiere una asignatura. Omitir si no aplica.
         idTipoReserva:
           type: integer
           format: int32
@@ -911,7 +952,7 @@ components:
         idAsignatura: 12
         idTipoReserva: 1
         fechaReserva: '2026-12-04'
-        horaInicio: 08:00:00
+        horaInicio: '08:00:00'
         horaFin: '10:00:00'
         motivo: Práctica de Aplicaciones Distribuidas
         numeroEstudiantes: 25
@@ -948,6 +989,8 @@ components:
           type: integer
           format: int32
           minimum: 1
+          nullable: true
+          description: Identificador de la asignatura o null cuando no aplica.
         idTipoReserva:
           type: integer
           format: int32
@@ -1012,7 +1055,7 @@ components:
         idAsignatura: 12
         idTipoReserva: 1
         fechaReserva: '2026-12-04'
-        horaInicio: 08:00:00
+        horaInicio: '08:00:00'
         horaFin: '10:00:00'
         motivo: Práctica de Aplicaciones Distribuidas
         numeroEstudiantes: 25
@@ -1020,7 +1063,7 @@ components:
         idReserva: 101
         idUsuario: 7
         correoSolicitante: docente.clab@example.edu.ec
-        estado: pendiente
+        estado: aprobada
         motivoCancelacion: null
         fechaCancelacion: null
     ReservaCancelacion:
@@ -1080,7 +1123,7 @@ components:
           idAsignatura: 12
           idTipoReserva: 1
           fechaReserva: '2026-12-04'
-          horaInicio: 08:00:00
+          horaInicio: '08:00:00'
           horaFin: '10:00:00'
           motivo: Práctica de Aplicaciones Distribuidas
           numeroEstudiantes: 25
@@ -1088,7 +1131,7 @@ components:
           idReserva: 101
           idUsuario: 7
           correoSolicitante: docente.clab@example.edu.ec
-          estado: pendiente
+          estado: aprobada
           motivoCancelacion: null
           fechaCancelacion: null
         pagina: 0
@@ -1169,7 +1212,7 @@ components:
       example:
         codLaboratorio: 1
         fechaReserva: '2026-12-04'
-        horaInicio: 08:00:00
+        horaInicio: '08:00:00'
         horaFin: '10:00:00'
         disponible: false
         motivo: El intervalo coincide con una reserva vigente.
@@ -1204,5 +1247,6 @@ components:
           items:
             $ref: '#/components/schemas/Franja'
           maxItems: 3
-          description: Solo se incluye en conflictos de horario. Vacío si no hay opciones para la misma
-            fecha.
+          description: Solo se incluye en conflictos de horario al crear una reserva. Las franjas
+            pertenecen al mismo laboratorio y a los cinco días hábiles siguientes a la fecha solicitada.
+            El arreglo queda vacío si el servicio no encuentra opciones en ese período.

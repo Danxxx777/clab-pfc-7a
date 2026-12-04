@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "298b4762-1b2a-4b01-8864-e9d82e328e27",
     "name": "CLAB - Reservas y Agenda",
-    "description": "Cinco operaciones del contrato OpenAPI 3.0.3. Las respuestas guardadas son ejemplos de diseño, no resultados de ejecución. Autenticación Bearer JWT con la variable token del entorno. Para una nueva intención de creación, cambiar claveCreacion; para un reintento, conservarla junto con el mismo cuerpo.",
+    "description": "Cinco operaciones del contrato OpenAPI 3.0.3. Las respuestas guardadas son ejemplos de diseño, no resultados de ejecución. Autenticación Bearer JWT con la variable token del entorno. Para una nueva intención de creación, cambiar claveCreacion; para un reintento, conservarla junto con el mismo cuerpo. El entorno local apunta directamente a Reservas. En E2 configura baseUrl con la URL HTTPS del API Gateway, sin barra final ni prefijo de ruta.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "51543004"
   },
@@ -100,7 +100,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"contenido\": [\n    {\n      \"codLaboratorio\": 1,\n      \"idPeriodo\": 1,\n      \"idAsignatura\": 12,\n      \"idTipoReserva\": 1,\n      \"fechaReserva\": \"2026-12-04\",\n      \"horaInicio\": \"08:00:00\",\n      \"horaFin\": \"10:00:00\",\n      \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n      \"numeroEstudiantes\": 25,\n      \"descripcion\": \"Diseño y validación de contratos REST.\",\n      \"idReserva\": 101,\n      \"idUsuario\": 7,\n      \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n      \"estado\": \"pendiente\",\n      \"motivoCancelacion\": null,\n      \"fechaCancelacion\": null\n    }\n  ],\n  \"pagina\": 0,\n  \"tamano\": 10,\n  \"totalElementos\": 1,\n  \"totalPaginas\": 1\n}"
+          "body": "{\n  \"contenido\": [\n    {\n      \"codLaboratorio\": 1,\n      \"idPeriodo\": 1,\n      \"idAsignatura\": 12,\n      \"idTipoReserva\": 1,\n      \"fechaReserva\": \"2026-12-04\",\n      \"horaInicio\": \"08:00:00\",\n      \"horaFin\": \"10:00:00\",\n      \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n      \"numeroEstudiantes\": 25,\n      \"descripcion\": \"Diseño y validación de contratos REST.\",\n      \"idReserva\": 101,\n      \"idUsuario\": 7,\n      \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n      \"estado\": \"aprobada\",\n      \"motivoCancelacion\": null,\n      \"fechaCancelacion\": null\n    }\n  ],\n  \"pagina\": 0,\n  \"tamano\": 10,\n  \"totalElementos\": 1,\n  \"totalPaginas\": 1\n}"
         },
         {
           "name": "200 - sinResultados",
@@ -514,7 +514,7 @@
             "reservas"
           ]
         },
-        "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+        "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, período y tipo de reserva, capacidad, fecha no pasada y horaFin posterior a horaInicio. El tipo de reserva determina si idAsignatura es obligatorio. Si el tipo la exige y el campo se omite, devolver 400. Si el tipo no admite asignatura, devolver 400 cuando se envíe idAsignatura. Bajo exclusión por laboratorio, verificar que el intervalo no se superponga con reservas pendientes/aprobadas, bloqueos ni la barrera operativa. Si está libre, confirmar la reserva con estado aprobada. Ante un conflicto de horario, ofrecer hasta tres franjas del mismo laboratorio y duración en los cinco días hábiles siguientes a la fecha solicitada, según el calendario institucional, en orden de fecha y hora. Si no hay opciones, devolver un arreglo de alternativas vacío. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
       },
       "response": [
         {
@@ -572,7 +572,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\",\n  \"idReserva\": 101,\n  \"idUsuario\": 7,\n  \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n  \"estado\": \"pendiente\",\n  \"motivoCancelacion\": null,\n  \"fechaCancelacion\": null\n}"
+          "body": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\",\n  \"idReserva\": 101,\n  \"idUsuario\": 7,\n  \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n  \"estado\": \"aprobada\",\n  \"motivoCancelacion\": null,\n  \"fechaCancelacion\": null\n}"
         },
         {
           "name": "200 - reintento",
@@ -629,7 +629,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\",\n  \"idReserva\": 101,\n  \"idUsuario\": 7,\n  \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n  \"estado\": \"pendiente\",\n  \"motivoCancelacion\": null,\n  \"fechaCancelacion\": null\n}"
+          "body": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\",\n  \"idReserva\": 101,\n  \"idUsuario\": 7,\n  \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n  \"estado\": \"aprobada\",\n  \"motivoCancelacion\": null,\n  \"fechaCancelacion\": null\n}"
         },
         {
           "name": "400 - error",
@@ -1000,7 +1000,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"codigo\": \"CONFLICTO_RESERVA\",\n  \"mensaje\": \"El horario se superpone con una reserva o un bloqueo vigente.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\",\n  \"alternativas\": [\n    {\n      \"codLaboratorio\": 1,\n      \"fechaReserva\": \"2026-12-04\",\n      \"horaInicio\": \"10:00:00\",\n      \"horaFin\": \"12:00:00\"\n    }\n  ]\n}"
+          "body": "{\n  \"codigo\": \"CONFLICTO_RESERVA\",\n  \"mensaje\": \"El horario se superpone con una reserva o un bloqueo vigente.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\",\n  \"alternativas\": [\n    {\n      \"codLaboratorio\": 1,\n      \"fechaReserva\": \"2026-12-07\",\n      \"horaInicio\": \"10:00:00\",\n      \"horaFin\": \"12:00:00\"\n    }\n  ]\n}"
         },
         {
           "name": "409 - sinAlternativas",
@@ -1107,6 +1107,116 @@
           ],
           "cookie": [],
           "body": "{\n  \"codigo\": \"CLAVE_REUTILIZADA\",\n  \"mensaje\": \"La clave ya corresponde a una solicitud con contenido diferente.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
+        },
+        {
+          "name": "201 - creadaSinAsignatura",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "0bea46e3-f8b4-4b67-a03a-ed1ac164ddf3"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idTipoReserva\": 2,\n  \"fechaReserva\": \"2026-12-07\",\n  \"horaInicio\": \"10:00:00\",\n  \"horaFin\": \"12:00:00\",\n  \"motivo\": \"Taller de orientación para estudiantes\",\n  \"numeroEstudiantes\": 15\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/reservas/102"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": null,\n  \"idTipoReserva\": 2,\n  \"fechaReserva\": \"2026-12-07\",\n  \"horaInicio\": \"10:00:00\",\n  \"horaFin\": \"12:00:00\",\n  \"motivo\": \"Taller de orientación para estudiantes\",\n  \"numeroEstudiantes\": 15,\n  \"idReserva\": 102,\n  \"idUsuario\": 7,\n  \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n  \"estado\": \"aprobada\",\n  \"motivoCancelacion\": null,\n  \"fechaCancelacion\": null\n}"
+        },
+        {
+          "name": "400 - asignaturaRequerida",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "type": "text",
+                "value": "e6981a26-c17d-405e-9785-1a1b4883226b"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "El sujeto del JWT fija el propietario. Verificar laboratorio activo, referencias académicas, capacidad, fecha no pasada y horaFin posterior a horaInicio. Comprobar bajo exclusión por laboratorio que no se superponga con reservas pendientes/aprobadas ni bloqueos. Registrar reserva y clave en una misma transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva 24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve 409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes de emitir una solicitud nueva."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "Text",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ASIGNATURA_REQUERIDA\",\n  \"mensaje\": \"El tipo de reserva seleccionado requiere idAsignatura.\",\n  \"ruta\": \"/api/v1/reservas\",\n  \"fechaHora\": \"2026-12-03T15:00:00-05:00\"\n}"
         }
       ]
     },
@@ -1169,7 +1279,7 @@
             }
           ],
           "cookie": [],
-          "body": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\",\n  \"idReserva\": 101,\n  \"idUsuario\": 7,\n  \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n  \"estado\": \"pendiente\",\n  \"motivoCancelacion\": null,\n  \"fechaCancelacion\": null\n}"
+          "body": "{\n  \"codLaboratorio\": 1,\n  \"idPeriodo\": 1,\n  \"idAsignatura\": 12,\n  \"idTipoReserva\": 1,\n  \"fechaReserva\": \"2026-12-04\",\n  \"horaInicio\": \"08:00:00\",\n  \"horaFin\": \"10:00:00\",\n  \"motivo\": \"Práctica de Aplicaciones Distribuidas\",\n  \"numeroEstudiantes\": 25,\n  \"descripcion\": \"Diseño y validación de contratos REST.\",\n  \"idReserva\": 101,\n  \"idUsuario\": 7,\n  \"correoSolicitante\": \"docente.clab@example.edu.ec\",\n  \"estado\": \"aprobada\",\n  \"motivoCancelacion\": null,\n  \"fechaCancelacion\": null\n}"
         },
         {
           "name": "400 - error",
