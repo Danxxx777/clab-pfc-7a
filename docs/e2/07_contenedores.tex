@@ -1,5 +1,41 @@
 \section{Estrategia de contenerización}
+
 \subsection{Construcción multietapa}
+Cada servicio utiliza Temurin 25 JDK para construir su JAR con el Wrapper
+de Maven y ejecutar las pruebas del módulo. La imagen final usa Temurin 25
+JRE, copia el JAR y lo ejecuta con un usuario sin privilegios. El contexto
+de construcción es la raíz del repositorio porque contiene el POM padre y
+el Wrapper. El despliegue reproducible permite someter los mismos
+artefactos a nuevas pruebas en condiciones documentadas
+\cite{simoes2026Despliegue}.
+
 \subsection{Servicios, bases de datos y Gateway}
+La configuración inicial despliega Laboratorios y Reservas para comprobar
+el flujo HTTP del esqueleto. La integración de las bases y sus migraciones
+depende de los servicios de E2. La demostración autenticada por el Gateway
+se verificará al disponer de su implementación y del contrato OpenAPI.
+
 \subsection{Redes, volúmenes y variables}
+Los servicios se comunican en una red bridge de Compose. Reservas resuelve
+el nombre interno \texttt{laboratorios}. El puerto de diagnóstico de
+Reservas se enlaza a la interfaz local y puede configurarse mediante
+\texttt{CLAB\_RESERVAS\_HOST\_PORT}. El esqueleto utiliza datos en memoria.
+Los volúmenes se incorporarán al integrar el almacenamiento de cada
+servicio.
+
 \subsection{Salud y orden de arranque}
+Compose inicia Reservas cuando Laboratorios supera su comprobación HTTP.
+La comprobación de Reservas realiza la consulta a Laboratorios, de modo que
+refleja el estado del flujo completo.
+
+El 3 de diciembre de 2026 se construyeron las imágenes y los dos
+contenedores alcanzaron el estado saludable en un clon limpio del commit
+\texttt{8b29b7e}. Desde el anfitrión se hizo una solicitud al endpoint de
+comunicación de Reservas en cada estado de Laboratorios. La primera
+devolvió HTTP~200 en 4,883\,ms. Con Laboratorios detenido, Reservas
+devolvió HTTP~503 en 2,051\,s. Tras iniciar Laboratorios y esperar su
+estado saludable, se obtuvo HTTP~200 en 14,183\,ms con el mismo cuerpo
+JSON de la primera respuesta. Reservas mantuvo el mismo proceso durante
+las tres etapas. Esta ejecución comprueba el arranque y la recuperación
+del flujo directo del esqueleto. La validación completa de RNF-05 y la
+prueba autenticada por el Gateway siguen pendientes.
