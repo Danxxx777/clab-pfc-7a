@@ -1,5 +1,19 @@
 # CLAB - Proyecto Fin de Curso
 
+## GA-TL-03 SUM - Entregas individuales de OpenAPI 3
+
+Cada integrante presenta su propia carpeta dentro de este repositorio, conforme a la aclaración del docente.
+
+- **Byron Daniel Loor Mendoza:** [carpeta individual](docs/api/Byron-Daniel-Loor-Mendoza/README.md), ubicada en `docs/api/Byron-Daniel-Loor-Mendoza/`.
+  - [Contrato OpenAPI](docs/api/Byron-Daniel-Loor-Mendoza/openapi.yaml), [colección](docs/api/Byron-Daniel-Loor-Mendoza/clab.postman_collection.json) y [entorno de Postman](docs/api/Byron-Daniel-Loor-Mendoza/clab.postman_environment.json).
+  - [Informe de diseño](docs/api/Byron-Daniel-Loor-Mendoza/diseno-api.pdf) y [fuente LaTeX](docs/api/Byron-Daniel-Loor-Mendoza/diseno-api.tex).
+  - [Validación de Swagger](docs/api/Byron-Daniel-Loor-Mendoza/evidencias/validacion-swagger.png) y [revisión en Postman](docs/api/Byron-Daniel-Loor-Mendoza/evidencias/postman/).
+  - [PDF de una página para el SGA](docs/api/Byron-Daniel-Loor-Mendoza/sga.pdf).
+
+Los ejemplos de Postman corresponden al diseño del contrato, no a peticiones ejecutadas contra el servicio.
+
+[Índice de GA-TL-03](actividades/GA-TL-03/README.md). Las demás secciones mantienen la documentación acumulativa del PFC y sus otras actividades.
+
 CLAB es la aplicación web de gestión de laboratorios y reservas desarrollada en semestres anteriores, con un backend centralizado. El PFC de Aplicaciones Distribuidas propone evolucionarla hacia una arquitectura distribuida. Esta base para E1 contiene dos servicios Java mínimos que intercambian información mediante HTTP y JSON; ese esqueleto no equivale a la migración del sistema de negocio.
 
 ## Integrantes y responsabilidades de E1
@@ -212,7 +226,3 @@ El repositorio acumulativo conserva E1 y añade E2, conforme a la guía.
 El repositorio adicional contiene la preparación separada de E2 y no sustituye
 la entrega acumulativa. Las secciones nuevas y los ADR se mantienen iguales;
 la matriz de trazabilidad es preliminar y sus endpoints/eventos siguen sin definir.
-
-## GA-TL-03 SUM - Contrato REST de Reservas y Agenda
-
-Los archivos y las instrucciones de este taller se encuentran en [actividades/GA-TL-03](actividades/GA-TL-03/README.md). El contrato y la colección se entregan en [docs/api](docs/api/); el informe y el documento del SGA, en [docs](docs/).

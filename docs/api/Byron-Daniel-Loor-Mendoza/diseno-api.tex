@@ -1,0 +1,107 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\IfFileExists{cabin.sty}{\usepackage[sfdefault,condensed]{cabin}}{\renewcommand{\familydefault}{\sfdefault}}
+\else
+\usepackage{fontspec}
+\IfFontExistsTF{Arial Narrow}{
+\setmainfont{Arial Narrow}\setsansfont{Arial Narrow}
+}{
+\IfFontExistsTF{Cabin Condensed}{\setmainfont{Cabin Condensed}\setsansfont{Cabin Condensed}}{\setmainfont{Latin Modern Sans}\setsansfont{Latin Modern Sans}}
+}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{Latin Modern Mono}}
+\fi
+\usepackage[spanish]{babel}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{array,tabularx}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\begin{document}
+\begin{center}
+{\Large\bfseries CLAB: diseño del API de Reservas y Agenda}\par
+GA-TL-03 SUM - Aplicaciones Distribuidas (ISR-701)\par
+Byron Daniel Loor Mendoza - Modalidad individual
+\end{center}
+\section{Decisiones de diseño}
+Delimito el contrato al servicio de Reservas y Agenda, cuyo C4 de componentes
+se encuentra en \path{docs/diagramas/c4-componentes-reservas-e2.md}. La API
+recibe las solicitudes; autorización y catálogo verifican permisos y estado
+operativo; la persistencia comprueba y registra la ocupación en una transacción
+local. El contrato describe el comportamiento previsto para su implementación.
+
+Utilizo recursos en plural bajo \texttt{/api/v1}: \texttt{reservas} y
+\texttt{disponibilidades}. GET consulta, POST crea y PATCH cancela mediante
+un cambio de estado. La cancelación conserva el motivo y el historial, libera
+la ocupación y registra la fecha y el responsable. El listado usa
+\texttt{pagina} desde cero y \texttt{tamano} entre 1 y 100, con orden por
+identificador. Una consulta de disponibilidad devuelve un resultado para una
+franja, con hasta tres alternativas; no es un listado paginado de reservas.
+
+Defino los intervalos como [inicio, fin), en el mismo día y en
+America/Guayaquil (UTC-05:00), con hora final posterior a la inicial. Antes de
+crear se verifican catálogo, capacidad, referencias académicas y ausencia de
+solapamientos con reservas vigentes, bloqueos y barreras operativas. Las
+alternativas orientan al solicitante; la creación vuelve a verificar el cupo.
+
+\subsection{Autenticación y códigos de estado}
+Aplico Bearer JWT a las cinco operaciones. El propietario procede del token;
+no acepto un identificador de usuario enviado en el cuerpo. Las consultas y
+cancelaciones se limitan al propietario o a un rol autorizado.
+
+Uso 200 para consultas, cancelación y recuperación de una creación ya
+registrada; 201 para una nueva reserva, con su URI en \texttt{Location}.
+POST exige \texttt{Idempotency-Key}: durante 24 horas, el mismo usuario,
+clave y cuerpo recuperan la respuesta original con 200 sin duplicar efectos.
+Una clave reutilizada con otro cuerpo produce 409. La clave y la reserva
+se registran en la misma transacción; los reintentos no amplían su vigencia.
+
+Distingo datos inválidos (400), token ausente o inválido (401), permiso
+insuficiente (403), recurso inexistente (404), conflicto de horario o estado
+(409), fallo interno (500) y dependencia no disponible (503). Una búsqueda
+sin resultados devuelve 200 con contenido vacío; una franja ocupada también
+responde 200 e informa su disponibilidad y alternativas.
+
+\subsection{Formato uniforme de errores}
+Todos los errores usan el esquema \texttt{Error}: \texttt{codigo},
+\texttt{mensaje}, \texttt{ruta} y \texttt{fechaHora}, con fecha y hora ISO 8601
+y desplazamiento horario. Un conflicto de agenda añade \texttt{alternativas},
+vacío si no existen. Evito exponer detalles internos. La cancelación repetida
+con el mismo motivo devuelve el resultado anterior; con otro motivo produce 409.
+
+\section{Trazabilidad funcional}
+Relaciono las operaciones con las historias de E1 en \path{docs/Byron.tex} y
+los RF de origen de la Tabla 4 del informe antecedente, conservado en
+\path{evidencias/antecedentes/CLAB-informe-original-2026.pdf}, páginas 14 y 15.
+RF-01/HU-01 y RF-02/HU-02 se aplican transversalmente a autenticación y permisos.
+
+{\small
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{1.4cm}|>{\raggedright\arraybackslash}p{5.7cm}|X|}
+\hline
+\textbf{Método} & \textbf{Ruta} & \textbf{Requisito atendido} \\ \hline
+GET & \path{/api/v1/reservas} & RF-05/HU-05: consultar reservas propias mediante un listado paginado. \\ \hline
+POST & \path{/api/v1/reservas} & RF-05/HU-05: crear reservas; RF-06/HU-06: evitar conflictos y ofrecer alternativas; RF-16/HU-16: asociar datos académicos. \\ \hline
+GET & \path|/api/v1/reservas/{idReserva}| & RF-05/HU-05: consultar una reserva identificada. \\ \hline
+PATCH & \path|/api/v1/reservas/{idReserva}| & RF-05/HU-05: cancelar con motivo; RF-14/HU-14: registrar la operación y su responsable. \\ \hline
+GET & \path{/api/v1/disponibilidades} & RF-04/HU-04: consultar disponibilidad por laboratorio, fecha y franja; RF-06/HU-06: consultar alternativas. \\ \hline
+\end{tabularx}}
+
+\section{Aportes registrados}
+{\small
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3cm}|X|>{\raggedright\arraybackslash}p{3.4cm}|}
+\hline
+\textbf{Integrante} & \textbf{Aporte registrado} & \textbf{Evidencia} \\ \hline
+Byron Daniel Loor Mendoza & Registro de la base del contrato, colección y documentos; incorporación de exclusiones de temporales LaTeX. & \texttt{b2749da}, 01/12/2026; \texttt{7370253}, 02/12/2026. \\ \hline
+Byron Daniel Loor Mendoza & Revisión personal del contrato en Swagger Editor; importación, revisión de ejemplos y exportación de la colección y el entorno en Postman. & Captura de Swagger y carpeta \path{evidencias/postman/}, 03/12/2026. \\ \hline
+\end{tabularx}}
+
+\section{Declaración de uso de inteligencia artificial}
+Utilicé OpenAI Codex como herramienta de consulta para aclarar dudas sobre OpenAPI 3, métodos HTTP, códigos de respuesta y organización
+ de la documentación. También recibí observaciones sobre claridad, ortografía, formato y consistencia terminológica del informe, además
+  de orientación sobre las rutas de entrega y la relación entre el repositorio del taller y el del PFC. En este actividad, la herramienta 
+  no elaboró el contrato, la colección ni el contenido principal del documento. 
+\end{document}
