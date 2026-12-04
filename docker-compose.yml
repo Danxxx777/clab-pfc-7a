@@ -1,2 +1,39 @@
 name: clab-e2
-services: {}
+
+services:
+  laboratorios:
+    build:
+      context: .
+      dockerfile: src/servicio-laboratorios/Dockerfile
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "4", "http://127.0.0.1:8081/api/laboratorios/info"]
+      interval: 5s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - clab
+
+  reservas:
+    build:
+      context: .
+      dockerfile: src/servicio-reservas/Dockerfile
+    environment:
+      LABORATORIOS_URL: http://laboratorios:8081
+    depends_on:
+      laboratorios:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CLAB_RESERVAS_HOST_PORT:-18082}:8082"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "4", "http://127.0.0.1:8082/api/reservas/comunicacion"]
+      interval: 5s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    networks:
+      - clab
+
+networks:
+  clab:
+    driver: bridge

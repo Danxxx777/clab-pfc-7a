@@ -165,10 +165,35 @@ La asignación aún requiere confirmación y faltan endpoints/eventos.
 También registra la diferencia entre los identificadores RF-P de arquitectura
 y los RF/HU de la sección funcional.
 
-api/openapi.yaml no contiene operaciones; docker-compose.yml no define
-servicios y .env.example está vacío. No hay una prueba Docker de E2 todavía.
-Los ADR-003, ADR-004 y ADR-005 tienen solo estructura. Las declaraciones de
-E1 se conservan y la sección nueva de E2 queda sin redactar.
+`api/openapi.yaml` todavía carece de operaciones y los ADR-003 y ADR-004
+mantienen su estructura inicial. El ADR-005 recoge la propuesta de
+contenerización del esqueleto. Las declaraciones de E1 se conservan y
+la sección nueva de E2 queda sin redactar.
+
+### Verificar el esqueleto con Docker Compose
+
+Desde la raíz, con el motor Docker y Compose disponibles, ejecuta:
+
+```sh
+docker compose config --quiet
+docker compose up --build --wait --wait-timeout 120
+docker compose ps
+curl -i http://127.0.0.1:18082/api/reservas/comunicacion
+```
+
+El resultado esperado es HTTP 200 con información de Laboratorios. Si el
+puerto 18082 está ocupado, copia `.env.example` a `.env`, cambia
+`CLAB_RESERVAS_HOST_PORT` y usa ese puerto en las consultas.
+
+Para la prueba de fallo, ejecuta `docker compose stop laboratorios` y
+repite la consulta. El resultado esperado es HTTP 503. Ejecuta
+`docker compose start laboratorios`, espera a que vuelva a estar saludable
+y repite la consulta para comprobar la recuperación a HTTP 200. Al terminar,
+ejecuta `docker compose down`.
+
+Esta prueba accede directamente a Reservas desde el equipo local. La
+demostración de E2 por el Gateway requiere integrar la autenticación y la
+persistencia de los servicios. [Orden de arranque en Compose](https://docs.docker.com/compose/how-tos/startup-order/)
 
 Faltan la revisión de FORM-TL-02, las decisiones del equipo, la actualización
 de portada a versión 2.0, la implementación, las fuentes nuevas, las evidencias
