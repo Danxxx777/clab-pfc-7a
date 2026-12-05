@@ -1,0 +1,59 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{tabularx}
+\newcommand{\ruta}[1]{\texttt{#1}}
+\begin{document}
+\begin{center}
+{\Large\bfseries Diseño del API REST de Reservas y Agenda}\par
+GA-TL-03 SUM · ISR-701 Aplicaciones Distribuidas · CLAB\par
+Juliana Romina Emanuel Pino · 7mo Software A
+\end{center}
+
+\section*{Decisiones de diseño}
+Las rutas agrupan los recursos en plural bajo \ruta{/api/v1}. GET consulta
+reservas y disponibilidad. POST registra una reserva. PATCH cancela una
+reserva y conserva su identificador. El listado usa paginación desde la página
+1 con parámetros \ruta{pagina} y \ruta{limite}. Las rutas están protegidas
+mediante Bearer JWT.
+
+Una creación responde 201 y devuelve la ruta de consulta en \ruta{Location}.
+El 200 corresponde a consultas y cancelaciones. Para POST se propone devolver
+200 cuando el cliente reintenta una solicitud ya resuelta con la misma clave
+de idempotencia y el mismo contenido. Esta decisión queda por confirmar con
+el equipo antes de implementar. Los errores incluyen \ruta{codigo} y
+\ruta{mensaje}. Ante una franja ocupada, 409 incluye las alternativas de
+horario, o una lista vacía si no se encontraron.
+
+\section*{Trazabilidad}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\textbf{Operación (prefijo /api/v1)} & \textbf{Requisito} & \textbf{Motivo}\\
+\hline
+GET /reservas & RF-05 & Listar reservas propias con paginación.\\
+POST /reservas & RF-05, RF-06 & Registrar la reserva y comunicar conflictos.\\
+GET /reservas/\{idReserva\} & RF-05 & Consultar una reserva por identificador.\\
+PATCH /reservas/\{idReserva\} & RF-05 & Registrar la cancelación y liberar la franja.\\
+GET /disponibilidades & RF-04, RF-06 & Consultar una franja y mostrar alternativas.\\
+\end{tabularx}
+
+\section*{Aportes del equipo}
+\begin{tabularx}{\linewidth}{@{}p{5.3cm} X@{}}
+\textbf{Integrante} & \textbf{Aporte documentado en GA-TL-03}\\
+\hline
+Juliana Romina Emanuel Pino & Publicó su contrato (\ruta{dcb2d12}), la colección y el entorno (\ruta{a9f7975}) y sus capturas de Swagger Editor y Postman (\ruta{39c630f}).\\
+Byron Daniel Loor Mendoza & Integró y organizó su entrega individual con contrato, colección, informe y evidencias (\ruta{37fc46d} y \ruta{7c893e6}).\\
+Roger Steven García Sangoquiza & Pendiente.\\
+Carlos Alexander Manotoa Alava & Pendiente.\\
+\end{tabularx}
+
+\section*{Declaración de uso de inteligencia artificial}
+Utilicé OpenAI Codex (GPT-6) para aclarar dudas sobre REST y preparar el
+borrador de OpenAPI, los archivos de Postman a partir del YAML y el borrador
+del informe. Se verificaron las referencias internas del contrato y se
+compararon con él las cinco solicitudes y las once respuestas de ejemplo.
+Swagger Editor mostró cero errores y cero advertencias con el YAML
+corregido. En Postman se importaron la colección y el entorno CLAB, se
+seleccionó el entorno y se revisaron los ejemplos guardados sin ejecutar
+solicitudes al servicio.
+\end{document}
