@@ -1,3 +1,13 @@
 \section{Resiliencia}
 \subsection{Tiempos de espera, reintentos y circuit breaker}
+Se mantienen 2 segundos de conexión y 2 segundos de lectura en la consulta
+de Reservas a Laboratorios. Las consultas de autorización de los servicios
+usan los mismos límites. Gateway configura 2 segundos de conexión y
+5 segundos de lectura por llamada saliente. No se trata de un límite total
+de la solicitud. No se implementan reintentos ni circuit breaker en esta base.
+
 \subsection{Respuesta visible ante fallos}
+Ante una dependencia inaccesible se devuelve 503; sin token se devuelve 401.
+La consulta inicial es un diagnóstico sin escritura. Por ello, observar
+503 no valida todavía que una confirmación fallida no registre reservas.
+Se conserva como propuesta de ADR-004 no confirmar cuando falla el catálogo.

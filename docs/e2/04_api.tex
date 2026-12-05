@@ -1,5 +1,35 @@
 \section{Contrato del API REST}
 \subsection{Recursos, versionado y paginación}
+La versión 0.1.0 de \texttt{api/openapi.yaml} documenta la emisión de token,
+las dos consultas protegidas de diagnóstico y la salud del Gateway.
+Se usa el prefijo \texttt{/api/v1} para las rutas públicas, JSON y errores
+con campo \texttt{codigo}. No se necesita paginación en estas consultas
+unitarias. Los contratos individuales de GA-TL-03 se conservan sin cambios.
+Este incremento no constituye todavía el contrato grupal completo de los
+dieciséis requisitos de E1; su ampliación y la matriz definitiva siguen pendientes.
+
 \subsection{Formato único de errores y seguridad}
+Los errores controlados de las rutas iniciales contienen \texttt{codigo}.
+Se distinguen 400 para JSON ilegible, 401 para autenticación inválida,
+403 para alcance insuficiente, 429 para cuota agotada y 503 para dependencia
+indisponible. Las rutas de diagnóstico requieren Bearer JWT; el inicio
+de sesión y la salud del Gateway no lo requieren.
+
 \subsection{Endpoints representativos}
+\begin{itemize}
+\item \texttt{POST /api/v1/auth/token}: recibe \texttt{usuario} y
+\texttt{password}; devuelve \texttt{access\_token}, tipo Bearer y
+\texttt{expires\_in=900}. La respuesta no debe almacenarse en caché.
+\item \texttt{GET /api/v1/laboratorios/info}: devuelve el nombre del
+servicio y su mensaje de diagnóstico, con sesión válida.
+\item \texttt{GET /api/v1/reservas/comunicacion}: devuelve el diagnóstico
+anidado de Laboratorios; si la dependencia falla devuelve 503.
+\end{itemize}
+Los ejemplos completos y los esquemas están en el archivo OpenAPI.
+Ninguna de estas consultas crea una reserva.
+
 \subsection{Validación del contrato}
+La validación automatizada del incremento inicial comprueba OpenAPI y
+los cuerpos de nueve solicitudes contra cuatro procesos Java reales, usando
+tres bases H2 independientes en memoria como apoyo de prueba.
+No equivale a validar PostgreSQL, Compose ni la cobertura funcional completa.

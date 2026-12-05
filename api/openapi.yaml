@@ -1,9 +1,182 @@
-{
-  "openapi": "3.0.3",
-  "info": {
-    "title": "CLAB API",
-    "version": "0.0.0",
-    "description": "Contrato inicial sin operaciones definidas."
-  },
-  "paths": {}
-}
+openapi: 3.0.3
+info:
+  title: CLAB API — base ejecutable E2
+  version: 0.1.0
+  description: |
+    Documento el incremento inicial ejecutable del Gateway. No presento este
+    archivo como contrato completo de los dieciséis requisitos de E1.
+    Conservo los contratos individuales de GA-TL-03 en sus rutas originales.
+    Las consultas de diagnóstico no crean reservas ni consultan disponibilidad.
+servers:
+  - url: http://127.0.0.1:8080
+    description: Ejecución local; no exponer credenciales por HTTP en redes públicas.
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: saludGateway
+      summary: Compruebo que el proceso Gateway responde
+      description: No compruebo aquí la salud de las dependencias.
+      security: []
+      responses:
+        '200':
+          description: Proceso disponible.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [estado]
+                properties:
+                  estado: {type: string, enum: [UP]}
+              example: {estado: UP}
+  /api/v1/auth/token:
+    post:
+      operationId: emitirToken
+      summary: Obtengo una sesión de diagnóstico
+      x-requisitos: [RF-01, HU-01]
+      x-alcance: Autenticación mínima; no equivale a gestión completa de usuarios.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [usuario, password]
+              properties:
+                usuario: {type: string}
+                password: {type: string, format: password, writeOnly: true}
+            example: {usuario: usuario-local, password: EJEMPLO_NO_ES_UNA_CREDENCIAL_REAL}
+      responses:
+        '200':
+          description: Sesión persistida en Identidad; no almacenar en caché.
+          headers:
+            Cache-Control:
+              schema: {type: string}
+              example: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [access_token, token_type, expires_in]
+                properties:
+                  access_token: {type: string}
+                  token_type: {type: string, enum: [Bearer]}
+                  expires_in: {type: integer, enum: [900]}
+              example: {access_token: JWT_OMITIDO, token_type: Bearer, expires_in: 900}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '429': {$ref: '#/components/responses/RateLimit'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /api/v1/laboratorios/info:
+    get:
+      operationId: informacionLaboratorios
+      summary: Consulto el diagnóstico protegido de Laboratorios
+      x-requisitos: [RF-01, RF-02]
+      x-alcance: Infraestructura de autenticación; no implemento RF-03 con esta consulta.
+      responses:
+        '200':
+          description: Diagnóstico de Laboratorios.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InformacionLaboratorios'}
+              example: {servicio: laboratorios, mensaje: Servicio de laboratorios de CLAB disponible}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/RateLimit'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /api/v1/reservas/comunicacion:
+    get:
+      operationId: comunicacionReservas
+      summary: Compruebo el flujo Gateway a Reservas a Laboratorios
+      description: |
+        No escribo reservas. Si Laboratorios no responde, devuelvo 503.
+        La ausencia de escritura en esta consulta no valida la atomicidad
+        de una confirmación de reserva todavía no implementada.
+      x-requisitos: [RF-01, RF-02]
+      x-alcance: Diagnóstico; no implemento RF-04, RF-05 ni RF-06.
+      responses:
+        '200':
+          description: Comunicación disponible.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [servicio, laboratorios]
+                properties:
+                  servicio: {type: string, enum: [reservas]}
+                  laboratorios: {$ref: '#/components/schemas/InformacionLaboratorios'}
+              example:
+                servicio: reservas
+                laboratorios:
+                  servicio: laboratorios
+                  mensaje: Servicio de laboratorios de CLAB disponible
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '429': {$ref: '#/components/responses/RateLimit'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Obtengo el JWT mediante POST /api/v1/auth/token. Identidad verifica
+        firma HS256, emisor clab-identidad, audiencia clab-api, vigencia,
+        sesión no revocada y usuario activo. Gateway y servicios consultan
+        Identidad y exigen diagnostico:leer. No comparto la clave JWT con ellos.
+  schemas:
+    InformacionLaboratorios:
+      type: object
+      required: [servicio, mensaje]
+      properties:
+        servicio: {type: string, enum: [laboratorios]}
+        mensaje: {type: string}
+    Error:
+      type: object
+      required: [codigo]
+      properties:
+        codigo:
+          type: string
+          enum: [SOLICITUD_INVALIDA, NO_AUTENTICADO, NO_AUTORIZADO, LIMITE_EXCEDIDO, DEPENDENCIA_NO_DISPONIBLE]
+  responses:
+    BadRequest:
+      description: JSON ilegible o solicitud inválida.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {codigo: SOLICITUD_INVALIDA}
+    Unauthorized:
+      description: Credenciales incorrectas o sesión ausente, inválida o revocada.
+      headers:
+        WWW-Authenticate:
+          schema: {type: string}
+          example: Bearer
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {codigo: NO_AUTENTICADO}
+    Forbidden:
+      description: Sesión sin el alcance de diagnóstico requerido.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {codigo: NO_AUTORIZADO}
+    RateLimit:
+      description: Límite global por proceso de Gateway; 120 solicitudes por ventana de 60 s por defecto.
+      headers:
+        Retry-After:
+          schema: {type: integer}
+          example: 60
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {codigo: LIMITE_EXCEDIDO}
+    Unavailable:
+      description: No puedo completar la llamada por indisponibilidad de una dependencia.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {codigo: DEPENDENCIA_NO_DISPONIBLE}

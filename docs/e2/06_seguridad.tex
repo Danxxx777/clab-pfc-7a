@@ -1,3 +1,19 @@
 \section{Seguridad entre servicios}
 \subsection{Emisión, verificación y renovación de tokens}
+Identidad custodia hashes BCrypt y sesiones en su propia base.
+Se emiten JWT HS256 con vigencia de 900 segundos, emisor
+\texttt{clab-identidad} y audiencia \texttt{clab-api}. La clave de firma
+solo se inyecta en Identidad; Gateway y los servicios consultan una interfaz
+interna autenticada con una clave independiente. Se verifican firma, vigencia,
+audiencia, emisor, sesión no revocada y usuario activo.
+La renovación y el cierre de sesión por API siguen pendientes; una vez
+vencido el token se necesita otro inicio de sesión.
+
 \subsection{Credenciales y protección de secretos}
+Los secretos se inyectan por entorno, sin valores predeterminados reales
+en el repositorio. Se exige una clave JWT aleatoria de al menos 32 bytes
+y una clave interna independiente de al menos 32 caracteres.
+La cuenta local de diagnóstico se inserta únicamente si todavía no existe;
+reiniciar el servicio no reemplaza su hash.
+HTTP queda limitado al
+entorno local aislado; TLS no está implementado en este incremento.

@@ -1,4 +1,24 @@
 \section{API Gateway}
 \subsection{Rutas y métodos}
+La base ejecutable incorpora \texttt{gateway/} como módulo Maven, con puerto
+predeterminado 8080. Se conservan los servicios de E1 y se añade un perfil
+\texttt{e2} protegido. Las rutas externas iniciales son:
+\begin{itemize}
+\item \texttt{POST /api/v1/auth/token}: emisión de sesión en Identidad.
+\item \texttt{GET /api/v1/laboratorios/info}: diagnóstico de Laboratorios.
+\item \texttt{GET /api/v1/reservas/comunicacion}: diagnóstico de Reservas
+con consulta a Laboratorios.
+\end{itemize}
+Estas consultas no implementan creación de reservas ni disponibilidad.
 \subsection{Autenticación JWT}
+El Gateway consulta Identidad antes de reenviar cada petición protegida.
+Los servicios también consultan Identidad cuando se activa el perfil E2.
+Se exige una sesión válida y el alcance \texttt{diagnostico:leer}.
 \subsection{Límites y errores}
+Se aplica una ventana fija global por proceso de 120 solicitudes por minuto
+en \texttt{/api/}, configurable mediante
+\texttt{GATEWAY\_REQUESTS\_PER\_MINUTE}. El exceso devuelve 429 y
+\texttt{Retry-After: 60}; la salud del proceso queda excluida.
+La ausencia de token devuelve 401, los permisos insuficientes 403
+y la indisponibilidad de una dependencia 503. No se afirma que esta cuota
+sea distribuida ni que el Gateway esté integrado todavía en Compose.

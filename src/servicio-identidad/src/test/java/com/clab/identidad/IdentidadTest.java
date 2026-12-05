@@ -1,0 +1,111 @@
+package com.clab.identidad;
+
+import java.util.*;
+import java.security.SecureRandom;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.*;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class IdentidadTest {
+    static final String PASSWORD = UUID.randomUUID().toString();
+    static final String INTERNAL = UUID.randomUUID().toString();
+    static final String SECRET;
+    static {
+        byte[] bytes = new byte[32]; new SecureRandom().nextBytes(bytes);
+        SECRET = Base64.getEncoder().encodeToString(bytes);
+    }
+    @DynamicPropertySource
+    static void configuration(DynamicPropertyRegistry properties) {
+        properties.add("spring.datasource.url", () -> "jdbc:h2:mem:identidad;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE");
+        properties.add("spring.datasource.username", () -> "sa");
+        properties.add("spring.datasource.password", () -> "");
+        properties.add("CLAB_JWT_SECRET_BASE64", () -> SECRET);
+        properties.add("CLAB_INTERNAL_KEY", () -> INTERNAL);
+        properties.add("CLAB_BOOTSTRAP_USER", () -> "prueba");
+        properties.add("CLAB_BOOTSTRAP_PASSWORD_HASH", () -> new BCryptPasswordEncoder().encode(PASSWORD));
+    }
+    @Autowired TestRestTemplate http;
+    @Autowired JdbcTemplate db;
+
+    @Test
+    void emiteVerificaYRechazaSesionRevocada() {
+        var response = http.postForEntity("/api/v1/auth/token",
+                Map.of("usuario", "prueba", "password", PASSWORD), Map.class);
+        assertEquals(200, response.getStatusCode().value());
+        String token = (String) response.getBody().get("access_token");
+        var headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        headers.set("X-Clab-Internal-Key", INTERNAL);
+        var request = new HttpEntity<>(null, headers);
+        assertEquals(200, http.postForEntity("/internal/auth/verificar", request, Map.class).getStatusCode().value());
+        db.update("UPDATE clab_sesion SET revocada=TRUE");
+        assertEquals(401, http.postForEntity("/internal/auth/verificar", request, Map.class).getStatusCode().value());
+    }
+
+    @Test
+    void rechazaPasswordIncorrectaYClaveInternaAusente() {
+        assertEquals(401, http.postForEntity("/api/v1/auth/token",
+                Map.of("usuario", "prueba", "password", "incorrecta"), Map.class).getStatusCode().value());
+        assertEquals(403, http.postForEntity("/internal/auth/verificar", Map.of(), Map.class).getStatusCode().value());
+    }
+
+    @Test
+    void rechazaFirmaInvalidaYCompruebaBase() {
+        var headers = new HttpHeaders();
+        headers.setBearerAuth("no.es.jwt");
+        headers.set("X-Clab-Internal-Key", INTERNAL);
+        assertEquals(401, http.postForEntity("/internal/auth/verificar",
+                new HttpEntity<>(null, headers), Map.class).getStatusCode().value());
+        assertEquals(200, http.getForEntity("/health", Map.class).getStatusCode().value());
+    }
+
+    @Test
+    void rechazaCredencialesIncompletas() {
+        assertEquals(400, http.postForEntity("/api/v1/auth/token",
+                Map.of("usuario", "prueba"), Map.class).getStatusCode().value());
+    }
+
+    @Test
+    void rechazaTokenFirmadoConAudienciaIncorrectaOExpirado() {
+        var response = http.postForEntity("/api/v1/auth/token",
+                Map.of("usuario", "prueba", "password", PASSWORD), Map.class);
+        String valid = (String) response.getBody().get("access_token");
+        String payload = new String(Base64.getUrlDecoder().decode(valid.split("\\.")[1]),
+                java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            var parsed = new com.fasterxml.jackson.databind.ObjectMapper().readTree(payload);
+            String id = parsed.get("jti").asText();
+            for (boolean expired : new boolean[]{false, true}) {
+                var secret = new javax.crypto.spec.SecretKeySpec(Base64.getDecoder().decode(SECRET), "HmacSHA256");
+                var encoder = new org.springframework.security.oauth2.jwt.NimbusJwtEncoder(
+                        new com.nimbusds.jose.jwk.source.ImmutableSecret<>(secret));
+                var now = java.time.Instant.now();
+                var claims = org.springframework.security.oauth2.jwt.JwtClaimsSet.builder()
+                        .issuer("clab-identidad").subject("prueba").id(id)
+                        .audience(List.of(expired ? "clab-api" : "otra-api"))
+                        .issuedAt(now.minusSeconds(300)).expiresAt(expired ? now.minusSeconds(120) : now.plusSeconds(300))
+                        .claim("scope", "diagnostico:leer").build();
+                var header = org.springframework.security.oauth2.jwt.JwsHeader
+                        .with(org.springframework.security.oauth2.jose.jws.MacAlgorithm.HS256).build();
+                String token = encoder.encode(org.springframework.security.oauth2.jwt.JwtEncoderParameters
+                        .from(header, claims)).getTokenValue();
+                var headers = new HttpHeaders();
+                headers.setBearerAuth(token);
+                headers.set("X-Clab-Internal-Key", INTERNAL);
+                assertEquals(401, http.postForEntity("/internal/auth/verificar",
+                        new HttpEntity<>(null, headers), Map.class).getStatusCode().value());
+            }
+        } catch (com.fasterxml.jackson.core.JsonProcessingException error) {
+            throw new AssertionError(error);
+        }
+    }
+}
