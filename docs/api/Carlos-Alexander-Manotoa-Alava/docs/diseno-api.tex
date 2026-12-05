@@ -1,0 +1,125 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{texgyretermes-regular.otf}[
+    BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[letterpaper,left=20mm,right=20mm,top=18mm,bottom=18mm]{geometry}
+\usepackage{microtype}
+\usepackage{array,booktabs,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{babel}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Diseño del API de Reservas y Agenda},pdfauthor={Carlos Alexander Manotoa Alava}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.03}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\apartado}[1]{%
+  \par\addvspace{4pt}%
+  \noindent{\bfseries\fontsize{14pt}{16pt}\selectfont #1\par}%
+  \nobreak\vspace{1pt}}
+\newcommand{\rt}[1]{\mbox{#1}}
+
+\begin{document}
+{\small UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO \enspace\textbar\enspace APLICACIONES DISTRIBUIDAS\par}
+\apartado{Diseño del API de Reservas y Agenda}
+{\small CLAB · GA-TL-03 · EGLM · Diciembre de 2026 \enspace\textbar\enspace Estudiante: Carlos Alexander Manotoa Alava\par}
+
+\apartado{Decisiones de diseño}
+El C4 de E2 ubica el Gateway delante de Agenda. Para confirmar una reserva, Agenda comprueba los permisos en Identidad y consulta el catálogo. La comprobación y el registro de la ocupación comparten una transacción con bloqueo por laboratorio [1]. Véase el \hyperref[anexo:c4]{anexo A}.
+
+\rt{/reservas} agrupa la creación, la consulta y la cancelación. \rt{/disponibilidades} consulta una franja. Las rutas usan \rt{/api/v1}. El listado se ordena por identificador y admite hasta 100 resultados por página [2, 3].
+
+La creación devuelve \rt{201} y \rt{Location}. Misma clave y mismo cuerpo recuperan el resultado original durante 24 horas. Si hay solapamiento, el \rt{409} ofrece hasta tres franjas equivalentes en los cinco días hábiles siguientes. Una consulta de disponibilidad responde \rt{200} incluso si la franja está ocupada [2, 4].
+
+Una reserva aprobada pasa a \rt{completada} al llegar a su hora de fin en America/Guayaquil y sigue visible. CU-02 impide cancelarla y usa \rt{400}. En esta API, \rt{PATCH} devuelve \rt{409} para esa transición incompatible y \rt{400} si faltan datos como el motivo [2, 4].
+
+Las rutas usan Bearer JWT. \rt{401} exige \rt{WWW-Authenticate: Bearer}, \rt{403} indica falta de permiso, \rt{404} un recurso inexistente, \rt{500} un fallo interno y \rt{503} una dependencia indisponible. Los errores comparten código, mensaje, ruta y fecha-hora [3, 4].
+
+\apartado{Trazabilidad del contrato}
+\begin{tabularx}{\linewidth}{@{}p{0.09\linewidth}p{0.27\linewidth}Y@{}}
+\toprule
+\textbf{Método} & \textbf{Ruta bajo \rt{/api/v1}} & \textbf{Requisito del PFC [2]} \\
+\midrule
+GET & \rt{/reservas} & RF-05. Listar reservas. RF-01 y RF-02 son transversales. \\
+POST & \rt{/reservas} & RF-05, RF-06 y RF-16. Reserva, conflictos y asignatura. \\
+GET & \rt{/reservas/\{idReserva\}} & RF-05. Consultar por ID. RF-02 es transversal. \\
+PATCH & \rt{/reservas/\{idReserva\}} & RF-05 y RF-14. Cancelar y registrar la acción. \\
+GET & \rt{/disponibilidades} & RF-04 y RF-06. Consultar una franja y sus alternativas. \\
+\bottomrule
+\end{tabularx}
+
+\apartado{Aporte y verificación}
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}Y@{}}
+\toprule
+\textbf{Integrante} & \textbf{Aporte y evidencia} \\
+\midrule
+Carlos Alexander Manotoa Alava & Revisión del contrato y la colección. \href{https://github.com/CarlosManotoa007/GA-TL-03-SUM/commits/main/}{Historial de la entrega individual}. \\
+\bottomrule
+\end{tabularx}
+
+Se cotejaron 47 ejemplos de respuesta con el YAML. La ejecución requiere el servicio [5]. La base de OpenAPI y Postman procede de Byron Daniel Loor Mendoza (\href{https://github.com/Danxxx777/clab-pfc-7a/commit/b2749daf}{\rt{b2749da}} y \href{https://github.com/Danxxx777/clab-pfc-7a/commit/37fc46d6}{\rt{37fc46d}}).
+
+\apartado{Declaración de uso de inteligencia artificial}
+En este trabajo, la inteligencia artificial fue un apoyo, nunca quien hizo el trabajo. La usé para ayudarme a resolver algunas tareas, para buscar y filtrar información y para encontrar y corregir errores humanos. Todo lo que me aportó lo revisé y lo adapté, y el resultado final lo elaboré únicamente yo, Carlos Manotoa, autor del trabajo.
+
+\apartado{Referencias}
+{\small
+[1] CLAB, \href{https://github.com/Danxxx777/clab-pfc-7a/blob/e478a74/docs/diagramas/c4-componentes-reservas-e2.md}{C4 de Reservas y Agenda, E2}.
+[2] CLAB, \href{https://github.com/Danxxx777/clab-pfc-7a/blob/e478a74/docs/Byron.tex#L197-L305}{historias de E1} e \href{https://github.com/Danxxx777/clab-pfc-7a/blob/e478a74/evidencias/antecedentes/CLAB-informe-original-2026.pdf#page=24}{informe original, pp.~24--26}.
+[3] OpenAPI Initiative, \href{https://spec.openapis.org/oas/v3.0.4.html}{OpenAPI 3.0.4}, 2024.
+[4] Fielding et al., \href{https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5}{RFC 9110, §15.5}, 2022, \href{https://doi.org/10.17487/RFC9110}{DOI 10.17487/RFC9110}.
+[5] Kim et al., ISSTA 2022, \href{https://doi.org/10.1145/3533767.3534401}{DOI 10.1145/3533767.3534401}. \href{https://arxiv.org/abs/2204.08348}{Acceso gratuito}.\par}
+
+\clearpage
+\phantomsection
+\label{anexo:c4}
+\apartado{Anexo A. Diagrama de referencia de Reservas y Agenda}
+El taller toma como referencia el C4 de componentes de Reservas y Agenda de E2, que describe el flujo propuesto de confirmación. Agenda verifica los permisos y el estado del laboratorio antes de abrir su transacción local. En esa transacción bloquea por laboratorio, comprueba solapamientos y guarda la ocupación [1].
+
+\begin{center}
+\begin{tikzpicture}[
+  componente/.style={draw,align=center,inner sep=5pt,minimum height=9mm},
+  flujo/.style={->,semithick}
+]
+  \draw[dashed] (0,-6.40) rectangle (16,-0.95);
+  \node[anchor=west] at (0.3,-1.32) {\textbf{Frontera de Reservas y Agenda}};
+  \node[componente] (gateway) at (8,0) {Gateway};
+  \node[componente] (api) at (8,-1.98) {API de reservas};
+  \node[componente] (confirmacion) at (8,-3.36) {Confirmación de reservas};
+  \node[componente] (autorizacion) at (2.65,-5.45) {Cliente de autorización};
+  \node[componente] (catalogo) at (8,-5.45) {Cliente de catálogo};
+  \node[componente] (agenda) at (13.35,-5.45) {Persistencia de agenda};
+  \node[componente] (identidad) at (2.65,-8.22) {Identidad y Académico};
+  \node[componente] (laboratorios) at (8,-8.22) {Laboratorios y Recursos};
+  \node[componente] (base) at (13.35,-8.22) {PostgreSQL de Reservas};
+  \draw[flujo] (gateway) -- node[pos=0.16,right] {Reenvía la solicitud autenticada por HTTP} (api);
+  \draw[flujo] (api) -- node[right] {Solicita confirmar la franja} (confirmacion);
+  \draw[semithick] (confirmacion) -- (8,-4.40);
+  \draw[flujo] (8,-4.40) -| (autorizacion.north);
+  \draw[flujo] (8,-4.40) -- (catalogo.north);
+  \draw[flujo] (8,-4.40) -| (agenda.north);
+  \draw[flujo] (autorizacion) -- node[pos=0.72,right,align=left] {Consulta permisos\\por HTTP} (identidad);
+  \draw[flujo] (catalogo) -- node[pos=0.72,right,align=left] {Consulta el catálogo\\por HTTP} (laboratorios);
+  \draw[flujo] (agenda) -- node[pos=0.72,right,align=left] {SQL en una\\transacción local} (base);
+\end{tikzpicture}
+\end{center}
+
+\apartado{Relación con el contrato individual}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.40\linewidth}Y@{}}
+\toprule
+\textbf{Operación bajo \rt{/api/v1}} & \textbf{Responsabilidad de Agenda} \\
+\midrule
+\rt{POST /reservas} & Confirma la franja y registra la ocupación. Es el flujo que documenta el C4 de E2. \\
+\rt{GET /reservas}\newline\rt{GET /reservas/\{idReserva\}} & Consultan reservas dentro del ámbito autorizado. \\
+\rt{GET /disponibilidades} & Verifica el laboratorio y consulta la ocupación de la franja. \\
+\rt{PATCH /reservas/\{idReserva\}} & Verifica permiso y estado, registra la cancelación y libera la franja cuando procede. \\
+\bottomrule
+\end{tabularx}
+La vista editable que acompaña al taller amplía el flujo de E2 con las consultas y la cancelación. Está en \rt{docs/diagramas/c4-componentes-reservas.drawio}, en el repositorio del taller.
+\end{document}
