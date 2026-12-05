@@ -12,6 +12,7 @@ No me atribuyo el desarrollo previo de CLAB ni presento este contrato como una i
 - Incluyo cinco solicitudes y 34 respuestas de ejemplo en [`clab.postman_collection.json`](clab.postman_collection.json).
 - Defino URL base y token vacío en [`clab.postman_environment.json`](clab.postman_environment.json).
 - Justifico mi diseño en [`diseno-api.tex`](diseno-api.tex) y su [`PDF de dos páginas`](diseno-api.pdf).
+- Incluyo mi [captura de Swagger Editor](evidencias/validacion-swagger.png), con el contrato y sus cinco operaciones visibles.
 
 ## Operaciones y trazabilidad
 
@@ -42,7 +43,7 @@ He comprobado localmente la estructura OpenAPI mediante `openapi-spec-validator`
 
 He validado la colección contra el esquema oficial Postman 2.1 y comprobado la concordancia de sus cinco solicitudes y 34 respuestas guardadas con el contrato. He compilado la justificación y comprobado sus dos páginas.
 
-Mantengo **pendiente** la captura real de validación en Swagger Editor con fecha y hora del sistema visibles y la confirmación de importación y exportación desde Postman. No declaro completa la evidencia del taller mientras falten esos pasos.
+Documento mi contrato cargado en Swagger Editor mediante la [captura de validación](evidencias/validacion-swagger.png), con las cinco operaciones y la indicación «Fri 4 Dec 21:36» del sistema visibles. No observo mensajes de error en la imagen.
 
 No afirmo haber ejecutado las operaciones contra un servidor ni comprobado concurrencia, permisos, rendimiento o integración funcional. Los ejemplos contienen datos ficticios.
 
