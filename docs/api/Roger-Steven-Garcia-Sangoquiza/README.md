@@ -2,13 +2,18 @@
 
 ## Propósito y alcance
 
-Documento mi propuesta del API REST de **Reservas y Agenda** de CLAB para el taller individual GA-TL-03. Tomo como referencia los requisitos RF-04, RF-05 y RF-06 del informe de CLAB y el [C4 de componentes de E2](../../diagramas/c4-componentes-reservas-e2.md).
+Documento mi propuesta del API REST de **Reservas y Agenda** de CLAB para el taller individual GA-TL-03. Tomo como referencia RF-04, RF-05 y RF-06 del informe de CLAB y el [C4 de componentes de E2](../../diagramas/c4-componentes-reservas-e2.md).
 
 No me atribuyo el desarrollo previo de CLAB ni presento este contrato como una integración con su servidor. Delimito reservas individuales, sin cubrir la planificación semestral completa.
 
-## Contrato
+## Archivos de mi entrega
 
-Publico mi diseño en [`openapi.yaml`](openapi.yaml), con OpenAPI 3.0.3.
+- Documento el contrato OpenAPI 3.0.3 en [`openapi.yaml`](openapi.yaml).
+- Incluyo cinco solicitudes y 34 respuestas de ejemplo en [`clab.postman_collection.json`](clab.postman_collection.json).
+- Defino URL base y token vacío en [`clab.postman_environment.json`](clab.postman_environment.json).
+- Justifico mi diseño en [`diseno-api.tex`](diseno-api.tex) y su [`PDF de dos páginas`](diseno-api.pdf).
+
+## Operaciones y trazabilidad
 
 | Método | Ruta | Requisito |
 |---|---|---|
@@ -18,21 +23,28 @@ Publico mi diseño en [`openapi.yaml`](openapi.yaml), con OpenAPI 3.0.3.
 | PATCH | `/api/v1/reservas/{reservaId}` | RF-05: cancelación |
 | GET | `/api/v1/laboratorios/{laboratorioId}/disponibilidades` | RF-04: disponibilidad |
 
-Aplico Bearer JWT a las cinco operaciones y distingo autenticación (401) de autorización (403). Mantengo un único esquema de error. Uso 409 para conflictos de disponibilidad, estado o clave de idempotencia.
+Aplico Bearer JWT a las cinco operaciones y distingo autenticación (401) de autorización (403). Mantengo un único esquema de error. Uso 409 para conflictos de disponibilidad, estado o clave de idempotencia. Uso 201 en creaciones nuevas y 200 en POST solo para reproducir una creación previa con igual clave y cuerpo.
 
-## Consulta en Swagger Editor
+## Consulta y uso
 
-1. Abro [Swagger Editor](https://editor.swagger.io/).
-2. Importo `openapi.yaml` mediante la opción de importar archivo.
-3. Reviso los errores del editor antes de registrar la evidencia.
+1. Abro [Swagger Editor](https://editor.swagger.io/), importo `openapi.yaml` y reviso los errores del editor.
+2. Importo la colección y el entorno JSON en Postman; selecciono el entorno **CLAB — Roger — entorno de ejemplo**.
+3. Consulto las respuestas guardadas como ejemplos documentales, no como resultados de ejecución.
+4. Solo para probar un servidor compatible configuro `baseUrl` con su origen, sin `/api/v1` ni barra final, y `token` con un JWT válido obtenido del servicio de identidad.
 
-Uso `https://reservas.clab.example` como dirección ilustrativa, no como servidor operativo. Los ejemplos contienen datos ficticios y no son resultados experimentales. Para probar contra una implementación necesitaré configurar una URL real y obtener un JWT del servicio de identidad.
+Uso `https://reservas.clab.example` como dirección ilustrativa, no como servidor operativo. Mantengo el token vacío en los archivos públicos. Antes de una prueba futura adapto los identificadores y las franjas, porque las fechas fijas de ejemplo no representan datos vigentes indefinidamente. En POST cambio `Idempotency-Key` para una creación nueva y conservo la clave solo al reintentar el mismo intento lógico.
 
-## Estado y limitaciones
+Para recompilar mi justificación ejecuto `pdflatex -interaction=nonstopmode -halt-on-error diseno-api.tex` dos veces en esta carpeta, con una distribución TeX que incluya español, `geometry`, `tabularx`, `booktabs` y `hyperref`.
 
-He comprobado localmente la estructura OpenAPI mediante `openapi-spec-validator` 0.9.0 y 27 ejemplos de parámetros, cuerpos y respuestas mediante `openapi-schema-validator` 0.9.0. También he comprobado las cinco operaciones, sus códigos obligatorios, las referencias internas, JWT global y el esquema uniforme de error. Estas comprobaciones no sustituyen la validación en Swagger Editor ni las pruebas contra un servidor.
+## Comprobaciones y estado
 
-He preparado el contrato y su documentación inicial. Mantengo pendientes la colección Postman, la justificación LaTeX con PDF y la captura real de validación en Swagger Editor con fecha y hora visibles. No afirmo haber ejecutado las operaciones contra un servidor ni comprobado concurrencia, permisos o integración funcional.
+He comprobado localmente la estructura OpenAPI mediante `openapi-spec-validator` 0.9.0 y 27 ejemplos de parámetros, cuerpos y respuestas mediante `openapi-schema-validator` 0.9.0. También he comprobado las cinco operaciones, sus códigos obligatorios, las referencias internas, JWT global y el esquema uniforme de error.
+
+He validado la colección contra el esquema oficial Postman 2.1 y comprobado la concordancia de sus cinco solicitudes y 34 respuestas guardadas con el contrato. He compilado la justificación y comprobado sus dos páginas.
+
+Mantengo **pendiente** la captura real de validación en Swagger Editor con fecha y hora del sistema visibles y la confirmación de importación y exportación desde Postman. No declaro completa la evidencia del taller mientras falten esos pasos.
+
+No afirmo haber ejecutado las operaciones contra un servidor ni comprobado concurrencia, permisos, rendimiento o integración funcional. Los ejemplos contienen datos ficticios.
 
 ## Autoría y uso de IA
 

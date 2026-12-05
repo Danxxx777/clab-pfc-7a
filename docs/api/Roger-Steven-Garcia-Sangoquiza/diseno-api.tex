@@ -1,0 +1,128 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{tabularx,array,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\ruta}[1]{{\small\texttt{\detokenize{#1}}}}
+\begin{document}
+\begin{center}
+{\large\bfseries GA-TL-03: Diseño del API de Reservas y Agenda}\\[4pt]
+Roger Steven Garcia Sangoquiza\\
+Universidad Técnica Estatal de Quevedo\\
+Facultad de Ciencias de la Computación -- Carrera de Software\\
+Séptimo semestre, paralelo A -- Aplicaciones Distribuidas\\
+Docente: Dr. Guerrero Ulloa Gleiston Ciceron
+\end{center}
+
+\section*{1. Alcance y referencia del diseño}
+Propongo un contrato OpenAPI 3.0.3 para reservas individuales del dominio CLAB.
+Tomo RF-04, RF-05 y RF-06 del informe de referencia y delimito el servicio según
+el C4 de componentes de Reservas y Agenda de E2 [1--2]. No me atribuyo el
+desarrollo previo de CLAB ni afirmo haber integrado este contrato con su servidor.
+No incluyo recurrencias semestrales, emisión de JWT ni una implementación del backend.
+
+\section*{2. Decisiones REST, seguridad y errores}
+Uso sustantivos plurales, el prefijo \ruta{/api/v1} y métodos con semántica
+HTTP: GET para consultar, POST para crear y PATCH para cancelar sin eliminar
+el historial. En el listado uso \texttt{page} desde cero y \texttt{size} entre
+1 y 100; devuelvo elementos y totales. Una página sin resultados devuelve 200,
+no 404. Consulto disponibilidad para una sola franja, por lo que no la pagino.
+
+Uso 200 para consultas y cancelación; en creación uso 201 con
+\texttt{Location}. Incluyo 200 en POST únicamente para reproducir una creación
+previa con igual \texttt{Idempotency-Key} y cuerpo. Propongo conservar la clave
+por usuario durante 24 horas y devolver 409 si reutilizo la clave con otro cuerpo.
+Distingo 400 para entradas inválidas, 401 para JWT ausente o inválido, 403 para
+falta de permiso, 404 para recursos referenciados inexistentes y 500 para fallos
+internos. En el listado, un 404 corresponde al laboratorio del filtro inexistente.
+Uso 409 para indisponibilidad o transición de estado inválida.
+
+Aplico Bearer JWT en las cinco operaciones. Propongo verificar firma, emisor,
+audiencia y vigencia; obtengo la identidad del token, no del cuerpo. Distingo
+permisos de docente, coordinador, administrador de laboratorio y administrador
+del sistema según RF-02. No publico tokens ni credenciales.
+
+Mantengo un único objeto de error con \texttt{codigo}, \texttt{mensaje},
+\texttt{detalles} y \texttt{alternativas}. Devuelvo ambos arreglos incluso
+cuando estén vacíos y evito trazas o datos sensibles. En conflictos de
+disponibilidad incluyo alternativas orientativas, sin garantizar su ocupación.
+
+\section*{3. Reglas del dominio}
+Represento franjas como intervalos semiabiertos $[inicio,fin)$ para admitir
+reservas contiguas. Exijo inicio futuro, fin posterior, capacidad suficiente y
+laboratorio operativo. Propongo verificar solapamientos y registrar la ocupación
+en una transacción local con exclusión por laboratorio, alineada con el C4.
+No presento esa estrategia como concurrencia probada. La disponibilidad
+consultada puede cambiar antes de crear la reserva.
+
+Permito cancelar una reserva confirmada antes del inicio y conservo el motivo.
+Propongo registrar usuario y fecha en la implementación. Repetir la misma
+cancelación devuelve 200; cambiar el motivo después de cancelar devuelve 409.
+
+\newpage
+\section*{4. Trazabilidad funcional}
+Relaciono mis cinco operaciones con los requisitos del PFC:
+
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.35cm}X p{4.1cm}@{}}
+\toprule
+\textbf{Método} & \textbf{Ruta} & \textbf{Requisito y propósito}\\
+\midrule
+GET & \ruta{/api/v1/reservas} & RF-05: consulto reservas con paginación.\\[5pt]
+POST & \ruta{/api/v1/reservas} & RF-05 y RF-06: creo reservas y describo conflictos con alternativas.\\[5pt]
+GET & \ruta{/api/v1/reservas/{reservaId}} & RF-05: consulto por identificador.\\[5pt]
+PATCH & \ruta{/api/v1/reservas/{reservaId}} & RF-05: cancelo sin borrar el recurso.\\[5pt]
+GET & \ruta{/api/v1/laboratorios/}\newline\ruta{{laboratorioId}/disponibilidades} & RF-04: consulto disponibilidad de una franja.\\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\section*{5. Comprobaciones y limitaciones}
+He comprobado localmente la estructura y referencias con
+\texttt{openapi-spec-validator} 0.9.0 y 27 ejemplos de parámetros, cuerpos y
+respuestas con \texttt{openapi-schema-validator} 0.9.0. En la colección he
+comprobado cinco solicitudes y 34 respuestas guardadas contra el contrato y el
+esquema oficial Postman 2.1. Mantengo URL base ilustrativa y token vacío.
+
+Identifico las respuestas guardadas como ejemplos sintéticos, no como
+ejecuciones reales. No afirmo haber probado el servidor, la integración, los
+permisos, la concurrencia ni el rendimiento. Mantengo pendiente la evidencia
+de validación en Swagger Editor con fecha y hora visibles y la confirmación
+de importación y exportación desde Postman. Distingo esas actividades de
+las validaciones locales ya realizadas.
+
+\section*{6. Aporte individual}
+Presento este taller individualmente. No incorporo aportes de otros estudiantes
+como propios y no modifico sus carpetas.
+
+\begin{tabularx}{\textwidth}{@{}p{4.1cm}X@{}}
+\toprule
+\textbf{Responsable} & \textbf{Aporte de esta entrega}\\
+\midrule
+Roger Steven Garcia Sangoquiza &
+Preparo, con asistencia de IA, el contrato de cinco operaciones, la colección,
+el entorno, esta justificación y la documentación de mi carpeta.
+Mantengo a mi cargo los commits y la evidencia personal pendiente.\\
+\bottomrule
+\end{tabularx}
+
+\section*{7. Declaración de uso de inteligencia artificial}
+Declaro el uso de un asistente de IA para preparar el contrato, la documentación
+y las comprobaciones. No presento esa asistencia como revisión personal,
+autoría del PFC previo ni evidencia experimental. Mantengo la responsabilidad
+de revisar lo publicado y comprender las decisiones del contrato.
+
+\section*{Referencias del proyecto}
+\small
+[1] Tomo como antecedente el informe original de CLAB, cuya copia consulto en
+\href{https://github.com/Danxxx777/clab-pfc-7a/blob/main/evidencias/antecedentes/CLAB-informe-original-2026.pdf}{la carpeta de antecedentes del repositorio del PFC}.
+Extraigo RF-02, RF-04, RF-05 y RF-06 del material de CLAB proporcionado.
+
+[2] Consulto el
+\href{https://github.com/Danxxx777/clab-pfc-7a/blob/main/docs/diagramas/c4-componentes-reservas-e2.md}{C4 de componentes de Reservas y Agenda de E2},
+en \texttt{docs/diagramas/c4-componentes-reservas-e2.md}.
+\end{document}
