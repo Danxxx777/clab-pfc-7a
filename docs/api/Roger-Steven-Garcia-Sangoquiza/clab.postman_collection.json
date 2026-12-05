@@ -1,0 +1,1889 @@
+{
+  "info": {
+    "_postman_id": "ba610ef8-985d-4eb7-9208-d73d4dc91c93",
+    "name": "CLAB — Reservas y Agenda — Roger Garcia",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Documento mis cinco operaciones de Reservas y Agenda de GA-TL-03. Derivo los ejemplos de mi contrato OpenAPI 1.0.0. Conservo las respuestas como ejemplos sintéticos, no como resultados de ejecución. Importo también el entorno y configuro baseUrl y token solo para probar un servidor real. Uso un dominio ilustrativo y un token vacío; no incluyo credenciales. Mantengo fechas fijas para coincidir con el contrato; antes de una ejecución futura debo adaptar las franjas y elegir identificadores reales. En POST reutilizo Idempotency-Key solo para reintentar el mismo intento lógico; para otra creación elijo una clave nueva. No implemento autenticación ni servidor."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "listarReservas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas?page=0&size=20&laboratorioId=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0",
+              "description": "Índice de página basado en cero"
+            },
+            {
+              "key": "size",
+              "value": "20",
+              "description": "Uso el valor de ejemplo del contrato."
+            },
+            {
+              "key": "laboratorioId",
+              "value": "3",
+              "description": "Uso el valor de ejemplo del contrato."
+            }
+          ]
+        },
+        "description": "Documento esta operación según mi contrato.\n\nPropongo que un docente consulte solo sus reservas; un coordinador, las de\nsu carrera; un administrador de laboratorio, las de sus laboratorios;\ny un administrador del sistema, todas. Ordeno por inicio e id ascendentes.\nUn listado sin coincidencias devuelve 200 con items vacío; 404 corresponde\na un laboratorioId de filtro inexistente, no a una página vacía.\n"
+      },
+      "response": [
+        {
+          "name": "200 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?page=0&size=20&laboratorioId=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Índice de página basado en cero"
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "laboratorioId",
+                  "value": "3",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo que un docente consulte solo sus reservas; un coordinador, las de\nsu carrera; un administrador de laboratorio, las de sus laboratorios;\ny un administrador del sistema, todas. Ordeno por inicio e id ascendentes.\nUn listado sin coincidencias devuelve 200 con items vacío; 404 corresponde\na un laboratorioId de filtro inexistente, no a una página vacía.\n"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"items\": [\n    {\n      \"id\": 42,\n      \"laboratorioId\": 3,\n      \"solicitanteCorreo\": \"docente@example.edu\",\n      \"inicio\": \"2026-12-07T08:00:00-05:00\",\n      \"fin\": \"2026-12-07T10:00:00-05:00\",\n      \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n      \"participantes\": 25,\n      \"estado\": \"CONFIRMADA\"\n    }\n  ],\n  \"page\": 0,\n  \"size\": 20,\n  \"totalElements\": 1,\n  \"totalPages\": 1\n}"
+        },
+        {
+          "name": "400 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?page=0&size=0&laboratorioId=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Índice de página basado en cero"
+                },
+                {
+                  "key": "size",
+                  "value": "0",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "laboratorioId",
+                  "value": "3",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo que un docente consulte solo sus reservas; un coordinador, las de\nsu carrera; un administrador de laboratorio, las de sus laboratorios;\ny un administrador del sistema, todas. Ordeno por inicio e id ascendentes.\nUn listado sin coincidencias devuelve 200 con items vacío; 404 corresponde\na un laboratorioId de filtro inexistente, no a una página vacía.\n\nUso aquí una solicitud inválida de ejemplo."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene datos inválidos\",\n  \"detalles\": [\n    \"fin debe ser posterior a inicio\"\n  ],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "401 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?page=0&size=20&laboratorioId=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Índice de página basado en cero"
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "laboratorioId",
+                  "value": "3",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo que un docente consulte solo sus reservas; un coordinador, las de\nsu carrera; un administrador de laboratorio, las de sus laboratorios;\ny un administrador del sistema, todas. Ordeno por inicio e id ascendentes.\nUn listado sin coincidencias devuelve 200 con items vacío; 404 corresponde\na un laboratorioId de filtro inexistente, no a una página vacía.\n",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token JWT válido\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "403 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?page=0&size=20&laboratorioId=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Índice de página basado en cero"
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "laboratorioId",
+                  "value": "3",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo que un docente consulte solo sus reservas; un coordinador, las de\nsu carrera; un administrador de laboratorio, las de sus laboratorios;\ny un administrador del sistema, todas. Ordeno por inicio e id ascendentes.\nUn listado sin coincidencias devuelve 200 con items vacío; 404 corresponde\na un laboratorioId de filtro inexistente, no a una página vacía.\n"
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No cuenta con permiso para esta operación\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "404 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?page=0&size=20&laboratorioId=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Índice de página basado en cero"
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "laboratorioId",
+                  "value": "3",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo que un docente consulte solo sus reservas; un coordinador, las de\nsu carrera; un administrador de laboratorio, las de sus laboratorios;\ny un administrador del sistema, todas. Ordeno por inicio e id ascendentes.\nUn listado sin coincidencias devuelve 200 con items vacío; 404 corresponde\na un laboratorioId de filtro inexistente, no a una página vacía.\n"
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"El recurso solicitado no existe\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "500 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?page=0&size=20&laboratorioId=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Índice de página basado en cero"
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "laboratorioId",
+                  "value": "3",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo que un docente consulte solo sus reservas; un coordinador, las de\nsu carrera; un administrador de laboratorio, las de sus laboratorios;\ny un administrador del sistema, todas. Ordeno por inicio e id ascendentes.\nUn listado sin coincidencias devuelve 200 con items vacío; 404 corresponde\na un laboratorioId de filtro inexistente, no a una página vacía.\n"
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No fue posible completar la operación\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "crearReserva",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "roger-reserva-demo-0001"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas"
+          ]
+        },
+        "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta operación a docentes, coordinadores y administradores\ndel sistema. Obtengo la identidad del solicitante del JWT validado, nunca\nde un correo proporcionado en el cuerpo. Exijo inicio futuro, fin posterior\nal inicio, capacidad suficiente y laboratorio operativo. Interpreto la franja\ncomo [inicio, fin): dos reservas contiguas no se solapan.\nCompruebo disponibilidad y registro la ocupación en una transacción local\ncon exclusión por laboratorio para evitar dobles reservas concurrentes.\nUn bloqueo, un cierre operativo o un solapamiento devuelve 409, con\nalternativas consultables que no constituyen una garantía de reserva.\nUso 201 para una creación nueva y 200 únicamente para reproducir una\ncreación previa con la misma Idempotency-Key y el mismo cuerpo.\nPropongo conservar la clave por usuario durante 24 horas; reutilizarla\ncon otro cuerpo devuelve 409. Un reintento posterior a ese plazo es nuevo.\n",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"laboratorioId\": 3,\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "roger-reserva-demo-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta operación a docentes, coordinadores y administradores\ndel sistema. Obtengo la identidad del solicitante del JWT validado, nunca\nde un correo proporcionado en el cuerpo. Exijo inicio futuro, fin posterior\nal inicio, capacidad suficiente y laboratorio operativo. Interpreto la franja\ncomo [inicio, fin): dos reservas contiguas no se solapan.\nCompruebo disponibilidad y registro la ocupación en una transacción local\ncon exclusión por laboratorio para evitar dobles reservas concurrentes.\nUn bloqueo, un cierre operativo o un solapamiento devuelve 409, con\nalternativas consultables que no constituyen una garantía de reserva.\nUso 201 para una creación nueva y 200 únicamente para reproducir una\ncreación previa con la misma Idempotency-Key y el mismo cuerpo.\nPropongo conservar la clave por usuario durante 24 horas; reutilizarla\ncon otro cuerpo devuelve 409. Un reintento posterior a ese plazo es nuevo.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 3,\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/reservas/42"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 42,\n  \"laboratorioId\": 3,\n  \"solicitanteCorreo\": \"docente@example.edu\",\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25,\n  \"estado\": \"CONFIRMADA\"\n}"
+        },
+        {
+          "name": "201 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "roger-reserva-demo-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta operación a docentes, coordinadores y administradores\ndel sistema. Obtengo la identidad del solicitante del JWT validado, nunca\nde un correo proporcionado en el cuerpo. Exijo inicio futuro, fin posterior\nal inicio, capacidad suficiente y laboratorio operativo. Interpreto la franja\ncomo [inicio, fin): dos reservas contiguas no se solapan.\nCompruebo disponibilidad y registro la ocupación en una transacción local\ncon exclusión por laboratorio para evitar dobles reservas concurrentes.\nUn bloqueo, un cierre operativo o un solapamiento devuelve 409, con\nalternativas consultables que no constituyen una garantía de reserva.\nUso 201 para una creación nueva y 200 únicamente para reproducir una\ncreación previa con la misma Idempotency-Key y el mismo cuerpo.\nPropongo conservar la clave por usuario durante 24 horas; reutilizarla\ncon otro cuerpo devuelve 409. Un reintento posterior a ese plazo es nuevo.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 3,\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/reservas/42"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 42,\n  \"laboratorioId\": 3,\n  \"solicitanteCorreo\": \"docente@example.edu\",\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25,\n  \"estado\": \"CONFIRMADA\"\n}"
+        },
+        {
+          "name": "400 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "roger-reserva-demo-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta operación a docentes, coordinadores y administradores\ndel sistema. Obtengo la identidad del solicitante del JWT validado, nunca\nde un correo proporcionado en el cuerpo. Exijo inicio futuro, fin posterior\nal inicio, capacidad suficiente y laboratorio operativo. Interpreto la franja\ncomo [inicio, fin): dos reservas contiguas no se solapan.\nCompruebo disponibilidad y registro la ocupación en una transacción local\ncon exclusión por laboratorio para evitar dobles reservas concurrentes.\nUn bloqueo, un cierre operativo o un solapamiento devuelve 409, con\nalternativas consultables que no constituyen una garantía de reserva.\nUso 201 para una creación nueva y 200 únicamente para reproducir una\ncreación previa con la misma Idempotency-Key y el mismo cuerpo.\nPropongo conservar la clave por usuario durante 24 horas; reutilizarla\ncon otro cuerpo devuelve 409. Un reintento posterior a ese plazo es nuevo.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 3,\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T08:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene datos inválidos\",\n  \"detalles\": [\n    \"fin debe ser posterior a inicio\"\n  ],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "401 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "roger-reserva-demo-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta operación a docentes, coordinadores y administradores\ndel sistema. Obtengo la identidad del solicitante del JWT validado, nunca\nde un correo proporcionado en el cuerpo. Exijo inicio futuro, fin posterior\nal inicio, capacidad suficiente y laboratorio operativo. Interpreto la franja\ncomo [inicio, fin): dos reservas contiguas no se solapan.\nCompruebo disponibilidad y registro la ocupación en una transacción local\ncon exclusión por laboratorio para evitar dobles reservas concurrentes.\nUn bloqueo, un cierre operativo o un solapamiento devuelve 409, con\nalternativas consultables que no constituyen una garantía de reserva.\nUso 201 para una creación nueva y 200 únicamente para reproducir una\ncreación previa con la misma Idempotency-Key y el mismo cuerpo.\nPropongo conservar la clave por usuario durante 24 horas; reutilizarla\ncon otro cuerpo devuelve 409. Un reintento posterior a ese plazo es nuevo.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 3,\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token JWT válido\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "403 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "roger-reserva-demo-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta operación a docentes, coordinadores y administradores\ndel sistema. Obtengo la identidad del solicitante del JWT validado, nunca\nde un correo proporcionado en el cuerpo. Exijo inicio futuro, fin posterior\nal inicio, capacidad suficiente y laboratorio operativo. Interpreto la franja\ncomo [inicio, fin): dos reservas contiguas no se solapan.\nCompruebo disponibilidad y registro la ocupación en una transacción local\ncon exclusión por laboratorio para evitar dobles reservas concurrentes.\nUn bloqueo, un cierre operativo o un solapamiento devuelve 409, con\nalternativas consultables que no constituyen una garantía de reserva.\nUso 201 para una creación nueva y 200 únicamente para reproducir una\ncreación previa con la misma Idempotency-Key y el mismo cuerpo.\nPropongo conservar la clave por usuario durante 24 horas; reutilizarla\ncon otro cuerpo devuelve 409. Un reintento posterior a ese plazo es nuevo.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 3,\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No cuenta con permiso para esta operación\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "404 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "roger-reserva-demo-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta operación a docentes, coordinadores y administradores\ndel sistema. Obtengo la identidad del solicitante del JWT validado, nunca\nde un correo proporcionado en el cuerpo. Exijo inicio futuro, fin posterior\nal inicio, capacidad suficiente y laboratorio operativo. Interpreto la franja\ncomo [inicio, fin): dos reservas contiguas no se solapan.\nCompruebo disponibilidad y registro la ocupación en una transacción local\ncon exclusión por laboratorio para evitar dobles reservas concurrentes.\nUn bloqueo, un cierre operativo o un solapamiento devuelve 409, con\nalternativas consultables que no constituyen una garantía de reserva.\nUso 201 para una creación nueva y 200 únicamente para reproducir una\ncreación previa con la misma Idempotency-Key y el mismo cuerpo.\nPropongo conservar la clave por usuario durante 24 horas; reutilizarla\ncon otro cuerpo devuelve 409. Un reintento posterior a ese plazo es nuevo.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 3,\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"El recurso solicitado no existe\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "409 — solapamiento — ejemplo del contrato",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "roger-reserva-demo-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta operación a docentes, coordinadores y administradores\ndel sistema. Obtengo la identidad del solicitante del JWT validado, nunca\nde un correo proporcionado en el cuerpo. Exijo inicio futuro, fin posterior\nal inicio, capacidad suficiente y laboratorio operativo. Interpreto la franja\ncomo [inicio, fin): dos reservas contiguas no se solapan.\nCompruebo disponibilidad y registro la ocupación en una transacción local\ncon exclusión por laboratorio para evitar dobles reservas concurrentes.\nUn bloqueo, un cierre operativo o un solapamiento devuelve 409, con\nalternativas consultables que no constituyen una garantía de reserva.\nUso 201 para una creación nueva y 200 únicamente para reproducir una\ncreación previa con la misma Idempotency-Key y el mismo cuerpo.\nPropongo conservar la clave por usuario durante 24 horas; reutilizarla\ncon otro cuerpo devuelve 409. Un reintento posterior a ese plazo es nuevo.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 3,\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"FRANJA_NO_DISPONIBLE\",\n  \"mensaje\": \"El laboratorio ya tiene una reserva en esa franja\",\n  \"detalles\": [],\n  \"alternativas\": [\n    {\n      \"laboratorioId\": 3,\n      \"inicio\": \"2026-12-07T10:00:00-05:00\",\n      \"fin\": \"2026-12-07T12:00:00-05:00\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "409 — clave — ejemplo del contrato",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "roger-reserva-demo-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta operación a docentes, coordinadores y administradores\ndel sistema. Obtengo la identidad del solicitante del JWT validado, nunca\nde un correo proporcionado en el cuerpo. Exijo inicio futuro, fin posterior\nal inicio, capacidad suficiente y laboratorio operativo. Interpreto la franja\ncomo [inicio, fin): dos reservas contiguas no se solapan.\nCompruebo disponibilidad y registro la ocupación en una transacción local\ncon exclusión por laboratorio para evitar dobles reservas concurrentes.\nUn bloqueo, un cierre operativo o un solapamiento devuelve 409, con\nalternativas consultables que no constituyen una garantía de reserva.\nUso 201 para una creación nueva y 200 únicamente para reproducir una\ncreación previa con la misma Idempotency-Key y el mismo cuerpo.\nPropongo conservar la clave por usuario durante 24 horas; reutilizarla\ncon otro cuerpo devuelve 409. Un reintento posterior a ese plazo es nuevo.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 3,\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"CLAVE_REUTILIZADA\",\n  \"mensaje\": \"La clave ya está asociada a otro cuerpo de solicitud\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "500 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "roger-reserva-demo-0001"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta operación a docentes, coordinadores y administradores\ndel sistema. Obtengo la identidad del solicitante del JWT validado, nunca\nde un correo proporcionado en el cuerpo. Exijo inicio futuro, fin posterior\nal inicio, capacidad suficiente y laboratorio operativo. Interpreto la franja\ncomo [inicio, fin): dos reservas contiguas no se solapan.\nCompruebo disponibilidad y registro la ocupación en una transacción local\ncon exclusión por laboratorio para evitar dobles reservas concurrentes.\nUn bloqueo, un cierre operativo o un solapamiento devuelve 409, con\nalternativas consultables que no constituyen una garantía de reserva.\nUso 201 para una creación nueva y 200 únicamente para reproducir una\ncreación previa con la misma Idempotency-Key y el mismo cuerpo.\nPropongo conservar la clave por usuario durante 24 horas; reutilizarla\ncon otro cuerpo devuelve 409. Un reintento posterior a ese plazo es nuevo.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 3,\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No fue posible completar la operación\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "consultarReserva",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas/42",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas",
+            "42"
+          ]
+        },
+        "description": "Documento esta operación según mi contrato.\n\nAplico el mismo alcance de visibilidad que en el listado; devuelvo 403 ante falta de permiso."
+      },
+      "response": [
+        {
+          "name": "200 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nAplico el mismo alcance de visibilidad que en el listado; devuelvo 403 ante falta de permiso."
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 42,\n  \"laboratorioId\": 3,\n  \"solicitanteCorreo\": \"docente@example.edu\",\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25,\n  \"estado\": \"CONFIRMADA\"\n}"
+        },
+        {
+          "name": "400 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "0"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nAplico el mismo alcance de visibilidad que en el listado; devuelvo 403 ante falta de permiso.\nUso aquí una solicitud inválida de ejemplo."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene datos inválidos\",\n  \"detalles\": [\n    \"fin debe ser posterior a inicio\"\n  ],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "401 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nAplico el mismo alcance de visibilidad que en el listado; devuelvo 403 ante falta de permiso.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token JWT válido\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "403 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nAplico el mismo alcance de visibilidad que en el listado; devuelvo 403 ante falta de permiso."
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No cuenta con permiso para esta operación\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "404 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nAplico el mismo alcance de visibilidad que en el listado; devuelvo 403 ante falta de permiso."
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"El recurso solicitado no existe\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "500 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nAplico el mismo alcance de visibilidad que en el listado; devuelvo 403 ante falta de permiso."
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No fue posible completar la operación\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "cancelarReserva",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas/42",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas",
+            "42"
+          ]
+        },
+        "description": "Documento esta operación según mi contrato.\n\nPropongo permitir al docente cancelar su reserva, al coordinador las de su\ncarrera y al administrador del sistema cualquiera. No permito cancelar a\nun administrador de laboratorio por ese rol únicamente.\nAdmito exclusivamente la transición CONFIRMADA a CANCELADA antes del inicio.\nConservo la reserva y registro motivo, usuario y fecha de cancelación.\nRepetir la misma cancelación y motivo devuelve 200 sin duplicar el registro;\notro motivo para una reserva ya cancelada o cancelar tras el inicio devuelve 409.\n",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"CANCELADA\",\n  \"motivoCancelacion\": \"Reprogramación de la actividad académica\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir al docente cancelar su reserva, al coordinador las de su\ncarrera y al administrador del sistema cualquiera. No permito cancelar a\nun administrador de laboratorio por ese rol únicamente.\nAdmito exclusivamente la transición CONFIRMADA a CANCELADA antes del inicio.\nConservo la reserva y registro motivo, usuario y fecha de cancelación.\nRepetir la misma cancelación y motivo devuelve 200 sin duplicar el registro;\notro motivo para una reserva ya cancelada o cancelar tras el inicio devuelve 409.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\",\n  \"motivoCancelacion\": \"Reprogramación de la actividad académica\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 42,\n  \"laboratorioId\": 3,\n  \"solicitanteCorreo\": \"docente@example.edu\",\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"actividad\": \"Práctica de Aplicaciones Distribuidas\",\n  \"participantes\": 25,\n  \"estado\": \"CANCELADA\",\n  \"motivoCancelacion\": \"Reprogramación de la actividad académica\",\n  \"canceladaEn\": \"2026-12-04T18:30:00-05:00\"\n}"
+        },
+        {
+          "name": "400 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir al docente cancelar su reserva, al coordinador las de su\ncarrera y al administrador del sistema cualquiera. No permito cancelar a\nun administrador de laboratorio por ese rol únicamente.\nAdmito exclusivamente la transición CONFIRMADA a CANCELADA antes del inicio.\nConservo la reserva y registro motivo, usuario y fecha de cancelación.\nRepetir la misma cancelación y motivo devuelve 200 sin duplicar el registro;\notro motivo para una reserva ya cancelada o cancelar tras el inicio devuelve 409.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\",\n  \"motivoCancelacion\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene datos inválidos\",\n  \"detalles\": [\n    \"fin debe ser posterior a inicio\"\n  ],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "401 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir al docente cancelar su reserva, al coordinador las de su\ncarrera y al administrador del sistema cualquiera. No permito cancelar a\nun administrador de laboratorio por ese rol únicamente.\nAdmito exclusivamente la transición CONFIRMADA a CANCELADA antes del inicio.\nConservo la reserva y registro motivo, usuario y fecha de cancelación.\nRepetir la misma cancelación y motivo devuelve 200 sin duplicar el registro;\notro motivo para una reserva ya cancelada o cancelar tras el inicio devuelve 409.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\",\n  \"motivoCancelacion\": \"Reprogramación de la actividad académica\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token JWT válido\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "403 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir al docente cancelar su reserva, al coordinador las de su\ncarrera y al administrador del sistema cualquiera. No permito cancelar a\nun administrador de laboratorio por ese rol únicamente.\nAdmito exclusivamente la transición CONFIRMADA a CANCELADA antes del inicio.\nConservo la reserva y registro motivo, usuario y fecha de cancelación.\nRepetir la misma cancelación y motivo devuelve 200 sin duplicar el registro;\notro motivo para una reserva ya cancelada o cancelar tras el inicio devuelve 409.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\",\n  \"motivoCancelacion\": \"Reprogramación de la actividad académica\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No cuenta con permiso para esta operación\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "404 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir al docente cancelar su reserva, al coordinador las de su\ncarrera y al administrador del sistema cualquiera. No permito cancelar a\nun administrador de laboratorio por ese rol únicamente.\nAdmito exclusivamente la transición CONFIRMADA a CANCELADA antes del inicio.\nConservo la reserva y registro motivo, usuario y fecha de cancelación.\nRepetir la misma cancelación y motivo devuelve 200 sin duplicar el registro;\notro motivo para una reserva ya cancelada o cancelar tras el inicio devuelve 409.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\",\n  \"motivoCancelacion\": \"Reprogramación de la actividad académica\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"El recurso solicitado no existe\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "409 — estado — ejemplo del contrato",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir al docente cancelar su reserva, al coordinador las de su\ncarrera y al administrador del sistema cualquiera. No permito cancelar a\nun administrador de laboratorio por ese rol únicamente.\nAdmito exclusivamente la transición CONFIRMADA a CANCELADA antes del inicio.\nConservo la reserva y registro motivo, usuario y fecha de cancelación.\nRepetir la misma cancelación y motivo devuelve 200 sin duplicar el registro;\notro motivo para una reserva ya cancelada o cancelar tras el inicio devuelve 409.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\",\n  \"motivoCancelacion\": \"Reprogramación de la actividad académica\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"TRANSICION_INVALIDA\",\n  \"mensaje\": \"No es posible cancelar la reserva en su estado actual\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "500 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/42",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "42"
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir al docente cancelar su reserva, al coordinador las de su\ncarrera y al administrador del sistema cualquiera. No permito cancelar a\nun administrador de laboratorio por ese rol únicamente.\nAdmito exclusivamente la transición CONFIRMADA a CANCELADA antes del inicio.\nConservo la reserva y registro motivo, usuario y fecha de cancelación.\nRepetir la misma cancelación y motivo devuelve 200 sin duplicar el registro;\notro motivo para una reserva ya cancelada o cancelar tras el inicio devuelve 409.\n",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\",\n  \"motivoCancelacion\": \"Reprogramación de la actividad académica\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No fue posible completar la operación\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        }
+      ]
+    },
+    {
+      "name": "consultarDisponibilidad",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/laboratorios/3/disponibilidades?inicio=2026-12-07T08%3A00%3A00-05%3A00&fin=2026-12-07T10%3A00%3A00-05%3A00",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "laboratorios",
+            "3",
+            "disponibilidades"
+          ],
+          "query": [
+            {
+              "key": "inicio",
+              "value": "2026-12-07T08:00:00-05:00",
+              "description": "Uso el valor de ejemplo del contrato."
+            },
+            {
+              "key": "fin",
+              "value": "2026-12-07T10:00:00-05:00",
+              "description": "Uso el valor de ejemplo del contrato."
+            }
+          ]
+        },
+        "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta consulta a los cuatro roles institucionales.\nConsulto una sola franja, no un listado; por eso no aplico paginación.\nExijo fin posterior al inicio e inicio futuro. Una franja ocupada devuelve\n200 con disponible false, no 404 ni 409. La consulta no bloquea el recurso\ny la disponibilidad puede cambiar antes de crear la reserva.\nIncluyo reservas confirmadas, bloqueos y estado operativo en la evaluación.\n"
+      },
+      "response": [
+        {
+          "name": "200 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/laboratorios/3/disponibilidades?inicio=2026-12-07T08%3A00%3A00-05%3A00&fin=2026-12-07T10%3A00%3A00-05%3A00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "laboratorios",
+                "3",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2026-12-07T08:00:00-05:00",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "fin",
+                  "value": "2026-12-07T10:00:00-05:00",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta consulta a los cuatro roles institucionales.\nConsulto una sola franja, no un listado; por eso no aplico paginación.\nExijo fin posterior al inicio e inicio futuro. Una franja ocupada devuelve\n200 con disponible false, no 404 ni 409. La consulta no bloquea el recurso\ny la disponibilidad puede cambiar antes de crear la reserva.\nIncluyo reservas confirmadas, bloqueos y estado operativo en la evaluación.\n"
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"laboratorioId\": 3,\n  \"inicio\": \"2026-12-07T08:00:00-05:00\",\n  \"fin\": \"2026-12-07T10:00:00-05:00\",\n  \"disponible\": true,\n  \"motivo\": \"LIBRE\"\n}"
+        },
+        {
+          "name": "400 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/laboratorios/3/disponibilidades?inicio=2026-12-07T08%3A00%3A00-05%3A00&fin=fecha-invalida",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "laboratorios",
+                "3",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2026-12-07T08:00:00-05:00",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "fin",
+                  "value": "fecha-invalida",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta consulta a los cuatro roles institucionales.\nConsulto una sola franja, no un listado; por eso no aplico paginación.\nExijo fin posterior al inicio e inicio futuro. Una franja ocupada devuelve\n200 con disponible false, no 404 ni 409. La consulta no bloquea el recurso\ny la disponibilidad puede cambiar antes de crear la reserva.\nIncluyo reservas confirmadas, bloqueos y estado operativo en la evaluación.\n\nUso aquí una solicitud inválida de ejemplo."
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"SOLICITUD_INVALIDA\",\n  \"mensaje\": \"La solicitud contiene datos inválidos\",\n  \"detalles\": [\n    \"fin debe ser posterior a inicio\"\n  ],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "401 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/laboratorios/3/disponibilidades?inicio=2026-12-07T08%3A00%3A00-05%3A00&fin=2026-12-07T10%3A00%3A00-05%3A00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "laboratorios",
+                "3",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2026-12-07T08:00:00-05:00",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "fin",
+                  "value": "2026-12-07T10:00:00-05:00",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta consulta a los cuatro roles institucionales.\nConsulto una sola franja, no un listado; por eso no aplico paginación.\nExijo fin posterior al inicio e inicio futuro. Una franja ocupada devuelve\n200 con disponible false, no 404 ni 409. La consulta no bloquea el recurso\ny la disponibilidad puede cambiar antes de crear la reserva.\nIncluyo reservas confirmadas, bloqueos y estado operativo en la evaluación.\n",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "WWW-Authenticate",
+              "value": "Bearer"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Se requiere un token JWT válido\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "403 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/laboratorios/3/disponibilidades?inicio=2026-12-07T08%3A00%3A00-05%3A00&fin=2026-12-07T10%3A00%3A00-05%3A00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "laboratorios",
+                "3",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2026-12-07T08:00:00-05:00",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "fin",
+                  "value": "2026-12-07T10:00:00-05:00",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta consulta a los cuatro roles institucionales.\nConsulto una sola franja, no un listado; por eso no aplico paginación.\nExijo fin posterior al inicio e inicio futuro. Una franja ocupada devuelve\n200 con disponible false, no 404 ni 409. La consulta no bloquea el recurso\ny la disponibilidad puede cambiar antes de crear la reserva.\nIncluyo reservas confirmadas, bloqueos y estado operativo en la evaluación.\n"
+          },
+          "status": "Forbidden",
+          "code": 403,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ACCESO_DENEGADO\",\n  \"mensaje\": \"No cuenta con permiso para esta operación\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "404 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/laboratorios/3/disponibilidades?inicio=2026-12-07T08%3A00%3A00-05%3A00&fin=2026-12-07T10%3A00%3A00-05%3A00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "laboratorios",
+                "3",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2026-12-07T08:00:00-05:00",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "fin",
+                  "value": "2026-12-07T10:00:00-05:00",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta consulta a los cuatro roles institucionales.\nConsulto una sola franja, no un listado; por eso no aplico paginación.\nExijo fin posterior al inicio e inicio futuro. Una franja ocupada devuelve\n200 con disponible false, no 404 ni 409. La consulta no bloquea el recurso\ny la disponibilidad puede cambiar antes de crear la reserva.\nIncluyo reservas confirmadas, bloqueos y estado operativo en la evaluación.\n"
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"RECURSO_NO_ENCONTRADO\",\n  \"mensaje\": \"El recurso solicitado no existe\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "500 — ejemplo — ejemplo del contrato",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/laboratorios/3/disponibilidades?inicio=2026-12-07T08%3A00%3A00-05%3A00&fin=2026-12-07T10%3A00%3A00-05%3A00",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "laboratorios",
+                "3",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "inicio",
+                  "value": "2026-12-07T08:00:00-05:00",
+                  "description": "Uso el valor de ejemplo del contrato."
+                },
+                {
+                  "key": "fin",
+                  "value": "2026-12-07T10:00:00-05:00",
+                  "description": "Uso el valor de ejemplo del contrato."
+                }
+              ]
+            },
+            "description": "Documento esta operación según mi contrato.\n\nPropongo permitir esta consulta a los cuatro roles institucionales.\nConsulto una sola franja, no un listado; por eso no aplico paginación.\nExijo fin posterior al inicio e inicio futuro. Una franja ocupada devuelve\n200 con disponible false, no 404 ni 409. La consulta no bloquea el recurso\ny la disponibilidad puede cambiar antes de crear la reserva.\nIncluyo reservas confirmadas, bloqueos y estado operativo en la evaluación.\n"
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"No fue posible completar la operación\",\n  \"detalles\": [],\n  \"alternativas\": []\n}"
+        }
+      ]
+    }
+  ]
+}
