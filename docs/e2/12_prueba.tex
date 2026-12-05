@@ -12,6 +12,62 @@ Después de una corrección se repetirán el caso afectado y los casos
 que compartan su ruta o dependencia. La selección de pruebas de
 regresión según las dependencias entre servicios se apoya en
 Chen y colaboradores \cite{chen2023RegresionMicroservicios}.
+
+El 5 de diciembre de 2026 se realizó una ejecución asistida desde un
+clon limpio del commit \texttt{30e4471}, con Docker Engine 29.10.0,
+Docker Compose 5.8.0 y \texttt{openapi-spec-validator} 0.9.0. Se usó
+una cuenta local de diagnóstico y se omitieron el token y las
+contraseñas de las capturas.
+
 \subsection{Arranque y estado de los contenedores}
+La figura~\ref{fig:e2-arranque-saludable} muestra los siete contenedores
+en estado saludable. El Gateway fue la única entrada publicada en el
+anfitrión. La figura~\ref{fig:e2-validacion-openapi} registra la validación
+del contrato OpenAPI 0.2.0 en \texttt{210aabd}, mediante
+\path{scripts/validar_openapi.py}. El validador comprobó 68 operaciones
+en 49 rutas. El contrato identifica cinco operaciones implementadas y
+63 diseñadas.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\linewidth]{../evidencias/capturas/01-arranque-saludable.png}
+  \caption{Arranque de CLAB E2 con Docker Compose y siete contenedores saludables.}
+  \label{fig:e2-arranque-saludable}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\linewidth]{../evidencias/capturas/02-openapi.png}
+  \caption{Validación de \texttt{api/openapi.yaml} en el commit \texttt{210aabd}.}
+  \label{fig:e2-validacion-openapi}
+\end{figure}
+
 \subsection{Solicitud autenticada y rechazo sin token}
+La operación \texttt{GET} \path{/api/v1/reservas/comunicacion} devolvió HTTP~200
+con una sesión válida y HTTP~401 al omitir la cabecera de autorización.
+En ambos casos el cuerpo JSON cumplió el esquema del contrato.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\linewidth]{../evidencias/capturas/03-consulta-autenticada.png}
+  \caption{Respuesta HTTP 200 del Gateway a la consulta autenticada.}
+  \label{fig:e2-consulta-autenticada}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\linewidth]{../evidencias/capturas/04-consulta-sin-token.png}
+  \caption{Rechazo HTTP 401 del Gateway con la cabecera \texttt{WWW-Authenticate}.}
+  \label{fig:e2-consulta-sin-token}
+\end{figure}
+
 \subsection{Resultados y evidencias}
+La ejecución sobre \texttt{210aabd} confirmó los siete contenedores
+saludables y las respuestas HTTP~200 y HTTP~401 del Gateway frente al
+contrato actualizado. También se detuvo Laboratorios y el Gateway devolvió
+HTTP~503. El cuerpo indicó \texttt{DEPENDENCIA\_NO\_DISPONIBLE}.
+Al restaurar Laboratorios, la consulta recuperó el HTTP~200 sin reiniciar
+Reservas. Una sesión ya emitida siguió válida tras recrear
+Identidad sobre su misma base PostgreSQL. Estos resultados corresponden
+al flujo de diagnóstico. La confirmación de una reserva requiere una
+operación de escritura que sigue pendiente.
