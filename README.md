@@ -228,7 +228,7 @@ de E1. Los límites de los servicios conservan el estado propuesto de ADR-001.
 La matriz distingue siete requisitos relacionados con el contrato individual
 y nueve sin contrato localizado, y registra la diferencia entre RF-P y RF/HU.
 
-`api/openapi.yaml` todavía carece de operaciones. El contrato individual de
+`api/openapi.yaml` describe las rutas del incremento de diagnóstico de E2. El contrato individual de
 GA-TL-03 está en `docs/api/Byron-Daniel-Loor-Mendoza/openapi.yaml`.
 La matriz de E2 transcribe sus cinco operaciones y sus campos
 `x-requisitos`, sin presentarlos como contrato grupal aprobado.
@@ -249,30 +249,58 @@ pdflatex -interaction=nonstopmode -halt-on-error sga-e2.tex
 La página identificativa enlaza el repositorio acumulativo. El documento
 técnico acumulativo se compila por separado desde `docs/main.tex`.
 
-### Verificar el esqueleto con Docker Compose
+### Levantar y comprobar el incremento de E2 con Docker Compose
 
-Desde la raíz, con el motor Docker y Compose disponibles, ejecuta:
+Usa Docker Engine activo y Compose v2 o posterior. Desde la raíz, crea el
+archivo local de configuración. Si ya tienes un .env para E2, conserva
+sus valores para seguir usando los mismos volúmenes.
 
-```sh
-docker compose config --quiet
-docker compose up --build --wait --wait-timeout 120
-docker compose ps
-curl -i http://127.0.0.1:18082/api/reservas/comunicacion
+```fish
+cp -n .env.example .env
+chmod 600 .env
+docker build -f src/servicio-identidad/Dockerfile -t clab-e2-identidad .
+docker run --rm -it --entrypoint java clab-e2-identidad \
+    -Dloader.main=com.clab.identidad.GenerarHash -cp app.jar \
+    org.springframework.boot.loader.launch.PropertiesLauncher
 ```
 
-El resultado esperado es HTTP 200 con información de Laboratorios. Si el
-puerto 18082 está ocupado, copia `.env.example` a `.env`, cambia
-`CLAB_RESERVAS_HOST_PORT` y usa ese puerto en las consultas.
+Completa .env en un editor local. Define tres contraseñas distintas para
+las bases, una clave interna aleatoria (32 caracteres como mínimo),
+un secreto JWT generado con `openssl rand -base64 32` y el nombre de
+usuario de prueba. Coloca el hash BCrypt generado entre comillas simples.
+Haz esta preparación fuera de la grabación de evidencias. Identidad crea
+la cuenta al iniciar por primera vez. El hash de una cuenta ya creada
+no se actualiza al editar .env. PostgreSQL también aplica sus variables
+de inicialización al crear el volumen por primera vez.
 
-Para la prueba de fallo, ejecuta `docker compose stop laboratorios` y
-repite la consulta. El resultado esperado es HTTP 503. Ejecuta
-`docker compose start laboratorios`, espera a que vuelva a estar saludable
-y repite la consulta para comprobar la recuperación a HTTP 200. Al terminar,
-ejecuta `docker compose down`.
+```fish
+docker compose config --quiet
+and docker compose up --build --wait --wait-timeout 180
+and docker compose ps
+```
 
-Esta prueba accede directamente a Reservas desde el equipo local. La
-demostración de E2 por el Gateway requiere integrar la autenticación y la
-persistencia de los servicios. [Orden de arranque en Compose](https://docs.docker.com/compose/how-tos/startup-order/)
+El Gateway escucha en `127.0.0.1:8080` por defecto. Si ese puerto ya está
+ocupado, cambia `CLAB_GATEWAY_HOST_PORT` y usa el nuevo puerto en las
+solicitudes. El [procedimiento de Desarrollo](docs/desarrollo/integracion-e2.md#token-y-ruta-protegida)
+permite solicitar un token y hacer la consulta protegida sin imprimirlo.
+
+Para la aceptación, valida `api/openapi.yaml` y comprueba
+`GET /api/v1/reservas/comunicacion` con token (200) y sin token (401).
+Con Laboratorios detenido, repite la llamada autenticada y comprueba el
+503 documentado. Restaura Laboratorios y repite la llamada para comprobar
+la recuperación.
+
+```fish
+docker compose stop laboratorios
+# Tras comprobar el 503:
+docker compose start --wait --wait-timeout 120 laboratorios
+# Tras comprobar la recuperación:
+docker compose down
+```
+
+El desmontaje conserva los volúmenes de las tres bases. El diagnóstico
+protegido verifica autenticación y comunicación, con tablas de negocio
+todavía sin operaciones de confirmación de reservas.
 
 La portada identifica E2, versión 2.0. Siguen pendientes la acreditación de
 FORM-TL-02 de CLAB, las decisiones definitivas, el contrato grupal completo,
