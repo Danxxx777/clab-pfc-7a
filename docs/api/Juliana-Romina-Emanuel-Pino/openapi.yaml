@@ -1,0 +1,542 @@
+# Borrador de diseño de GA-TL-03. Validación en Swagger Editor pendiente.
+openapi: 3.0.3
+info:
+  title: CLAB - API de Reservas y Agenda
+  version: 1.0.0
+  description: Diseño del API de CLAB para consultar disponibilidad y gestionar reservas de laboratorios.
+paths:
+  /api/v1/reservas:
+    get:
+      operationId: listarReservas
+      summary: Listar las reservas propias
+      x-requisitos:
+      - RF-05
+      security:
+      - bearerJwt: []
+      responses:
+        '200':
+          description: Página de reservas propias. Si no hay coincidencias, la lista está vacía.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaReservas'
+              example:
+                reservas:
+                - &id001
+                  idReserva: 427
+                  laboratorioId: 8
+                  franja: &id002
+                    fecha: '2026-12-08'
+                    inicio: 09:00
+                    fin: '10:30'
+                pagina: 1
+                limite: 10
+                total: 1
+        '400':
+          description: Los filtros o datos enviados no tienen un formato válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Falta un token válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: La cuenta no tiene permiso para consultar o modificar este recurso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '404':
+          description: No se encontró el laboratorio indicado como filtro.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '500':
+          description: No se pudo completar la operación por un error interno.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+      parameters:
+      - name: pagina
+        in: query
+        required: false
+        description: Primera página numerada como 1.
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: limite
+        in: query
+        required: false
+        description: Cantidad máxima de reservas por página.
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+      - name: laboratorioId
+        in: query
+        required: false
+        description: Filtrar por laboratorio.
+        schema: &id003
+          type: integer
+          minimum: 1
+    post:
+      operationId: crearReserva
+      summary: Solicitar una reserva de laboratorio
+      description: 'La fecha y las horas corresponden a Ecuador continental. El inicio debe ser anterior
+        al fin. El servicio verifica el permiso del docente y comprueba la ocupación antes de registrar
+        la solicitud.
+
+        '
+      x-requisitos:
+      - RF-05
+      - RF-06
+      security:
+      - bearerJwt: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudReserva'
+            example:
+              laboratorioId: 8
+              franja:
+                fecha: '2026-12-08'
+                inicio: 09:00
+                fin: '10:30'
+      responses:
+        '201':
+          description: Solicitud registrada en la agenda.
+          headers:
+            Location:
+              description: Ruta para consultar la reserva creada.
+              schema:
+                type: string
+              example: /api/v1/reservas/427
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservaRegistrada'
+              example:
+                idReserva: 427
+                laboratorioId: 8
+                franja:
+                  fecha: '2026-12-08'
+                  inicio: 09:00
+                  fin: '10:30'
+        '400':
+          description: Solicitud inválida. Por ejemplo, la hora de fin precede a la de inicio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: El token está ausente o no es válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: El docente autenticado carece de permiso para reservar.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '404':
+          description: No se encontró el laboratorio solicitado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '409':
+          description: La franja está ocupada. Una lista vacía indica que no hay alternativas. Si se repite
+            una clave con otros datos, también se devuelve un conflicto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+              examples:
+                conAlternativas:
+                  value:
+                    codigo: FRANJA_OCUPADA
+                    mensaje: El laboratorio ya está reservado durante parte del intervalo.
+                    alternativas:
+                    - fecha: '2026-12-08'
+                      inicio: '11:00'
+                      fin: '12:30'
+                sinAlternativas:
+                  value:
+                    codigo: FRANJA_OCUPADA
+                    mensaje: No hay otra franja disponible para ese laboratorio en la fecha solicitada.
+                    alternativas: []
+                claveReutilizada:
+                  value:
+                    codigo: CLAVE_REUTILIZADA
+                    mensaje: La clave ya identifica una solicitud con otros datos.
+        '500':
+          description: Fallo interno al registrar la reserva.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '200':
+          description: La misma clave y solicitud ya registraron esta reserva. Se devuelve el resultado
+            original.
+          headers:
+            Location:
+              description: Ruta para consultar la reserva creada.
+              schema:
+                type: string
+              example: /api/v1/reservas/427
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservaRegistrada'
+              example:
+                idReserva: 427
+                laboratorioId: 8
+                franja:
+                  fecha: '2026-12-08'
+                  inicio: 09:00
+                  fin: '10:30'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: false
+        description: Clave UUID para repetir la misma intención de creación sin duplicar la reserva.
+        schema:
+          type: string
+          format: uuid
+  /api/v1/reservas/{idReserva}:
+    parameters:
+    - name: idReserva
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    get:
+      operationId: consultarReserva
+      summary: Consultar una reserva propia
+      x-requisitos:
+      - RF-05
+      security:
+      - bearerJwt: []
+      responses:
+        '200':
+          description: Datos de la reserva solicitada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservaRegistrada'
+              example: *id001
+        '400':
+          description: Los filtros o datos enviados no tienen un formato válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Falta un token válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: La cuenta no tiene permiso para consultar o modificar este recurso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '404':
+          description: No existe una reserva con ese identificador visible para la cuenta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '500':
+          description: No se pudo completar la operación por un error interno.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+    patch:
+      operationId: cancelarReserva
+      summary: Cancelar una reserva propia
+      x-requisitos:
+      - RF-05
+      security:
+      - bearerJwt: []
+      responses:
+        '200':
+          description: Cancelación registrada y franja liberada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservaCancelada'
+              example:
+                idReserva: 427
+                laboratorioId: 8
+                franja: *id002
+                estado: cancelada
+                motivo: La práctica fue reprogramada.
+        '400':
+          description: Los filtros o datos enviados no tienen un formato válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Falta un token válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: La cuenta no tiene permiso para consultar o modificar este recurso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '404':
+          description: No existe una reserva con ese identificador visible para la cuenta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '500':
+          description: No se pudo completar la operación por un error interno.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '409':
+          description: El estado actual de la reserva no permite cancelarla.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+              example:
+                codigo: ESTADO_NO_CANCELABLE
+                mensaje: Solo se pueden cancelar reservas pendientes o confirmadas.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCancelacion'
+            example:
+              motivo: La práctica fue reprogramada.
+  /api/v1/disponibilidades:
+    get:
+      operationId: consultarDisponibilidad
+      summary: Consultar una franja del laboratorio
+      x-requisitos:
+      - RF-04
+      - RF-06
+      security:
+      - bearerJwt: []
+      responses:
+        '200':
+          description: Disponibilidad de la franja y alternativas si está ocupada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Disponibilidad'
+              examples:
+                libre:
+                  value:
+                    laboratorioId: 8
+                    franja: *id002
+                    disponible: true
+                    alternativas: []
+                ocupada:
+                  value:
+                    laboratorioId: 8
+                    franja: *id002
+                    disponible: false
+                    alternativas:
+                    - fecha: '2026-12-08'
+                      inicio: '11:00'
+                      fin: '12:30'
+        '400':
+          description: Los filtros o datos enviados no tienen un formato válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '401':
+          description: Falta un token válido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '403':
+          description: La cuenta no tiene permiso para consultar o modificar este recurso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '404':
+          description: El laboratorio consultado no existe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+        '500':
+          description: No se pudo completar la operación por un error interno.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorApi'
+      parameters:
+      - name: laboratorioId
+        in: query
+        required: true
+        description: Laboratorio consultado.
+        schema: *id003
+      - name: fecha
+        in: query
+        required: true
+        description: Fecha local en Ecuador continental.
+        schema:
+          type: string
+          format: date
+      - name: inicio
+        in: query
+        required: true
+        description: Inicio de la franja en formato HH:MM.
+        schema: &id004
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+      - name: fin
+        in: query
+        required: true
+        description: Fin de la franja en formato HH:MM, posterior a inicio.
+        schema: *id004
+components:
+  securitySchemes:
+    bearerJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    SolicitudReserva:
+      type: object
+      required:
+      - laboratorioId
+      - franja
+      properties:
+        laboratorioId:
+          type: integer
+          minimum: 1
+        franja:
+          $ref: '#/components/schemas/Franja'
+    ReservaRegistrada:
+      allOf:
+      - $ref: '#/components/schemas/SolicitudReserva'
+      - type: object
+        required:
+        - idReserva
+        properties:
+          idReserva:
+            type: integer
+            minimum: 1
+    Franja:
+      type: object
+      required:
+      - fecha
+      - inicio
+      - fin
+      properties:
+        fecha:
+          type: string
+          format: date
+        inicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        fin:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+    ErrorApi:
+      type: object
+      required:
+      - codigo
+      - mensaje
+      properties:
+        codigo:
+          type: string
+        mensaje:
+          type: string
+        alternativas:
+          type: array
+          description: Se incluye al rechazar la reserva por ocupación de la franja.
+          items:
+            $ref: '#/components/schemas/Franja'
+    PaginaReservas:
+      type: object
+      required:
+      - reservas
+      - pagina
+      - limite
+      - total
+      properties:
+        reservas:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReservaRegistrada'
+        pagina: *id003
+        limite: *id003
+        total:
+          type: integer
+          minimum: 0
+    SolicitudCancelacion:
+      type: object
+      required:
+      - motivo
+      properties:
+        motivo:
+          type: string
+          minLength: 1
+          maxLength: 240
+    ReservaCancelada:
+      allOf:
+      - $ref: '#/components/schemas/ReservaRegistrada'
+      - type: object
+        required:
+        - estado
+        - motivo
+        properties:
+          estado:
+            type: string
+            enum:
+            - cancelada
+          motivo:
+            type: string
+            minLength: 1
+            maxLength: 240
+    Disponibilidad:
+      type: object
+      required:
+      - laboratorioId
+      - franja
+      - disponible
+      - alternativas
+      properties:
+        laboratorioId: *id003
+        franja:
+          $ref: '#/components/schemas/Franja'
+        disponible:
+          type: boolean
+        alternativas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Franja'
