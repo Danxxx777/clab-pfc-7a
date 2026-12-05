@@ -1,0 +1,1327 @@
+openapi: 3.0.3
+info:
+  title: CLAB - API de Reservas y Agenda
+  version: 1.0.0
+  description: Contrato del servicio de Reservas y Agenda para consultas de disponibilidad, creación,
+    consulta y cancelación de reservas académicas. Fechas y horas de agenda en America/Guayaquil (UTC-05:00),
+    con intervalos semiabiertos [inicio, fin) del mismo día. Los ejemplos son datos ilustrativos, no ejecuciones.
+    En E2 el consumidor accede mediante el API Gateway. Su URL se configurará al desplegarlo.
+servers:
+- url: http://localhost:8082
+  description: Acceso directo previsto para desarrollo local de Reservas. En E2 se usa la URL HTTPS del Gateway.
+tags:
+- name: Reservas
+  description: Reservas propias y acceso administrativo según permisos.
+- name: Disponibilidades
+  description: Disponibilidad del laboratorio e intervalos alternativos.
+security:
+- bearerAuth: []
+paths:
+  /api/v1/reservas:
+    get:
+      tags:
+      - Reservas
+      operationId: listarReservas
+      summary: Listar reservas
+      x-requisitos:
+      - RF-05 / HU-05
+      - RF-01 / HU-01 y RF-02 / HU-02
+      responses:
+        '200':
+          description: Listado paginado. Una búsqueda sin coincidencias devuelve una colección vacía.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaReservas'
+              examples:
+                conResultados:
+                  value:
+                    contenido:
+                    - codLaboratorio: 1
+                      idPeriodo: 1
+                      idAsignatura: 12
+                      idTipoReserva: 1
+                      fechaReserva: '2026-12-04'
+                      horaInicio: '08:00:00'
+                      horaFin: '10:00:00'
+                      motivo: Práctica de Aplicaciones Distribuidas
+                      numeroEstudiantes: 25
+                      descripcion: Diseño y validación de contratos REST.
+                      idReserva: 101
+                      idUsuario: 7
+                      correoSolicitante: docente.clab@example.edu.ec
+                      estado: aprobada
+                      motivoCancelacion: null
+                      fechaCancelacion: null
+                    pagina: 0
+                    tamano: 10
+                    totalElementos: 1
+                    totalPaginas: 1
+                sinResultados:
+                  value:
+                    contenido: []
+                    pagina: 0
+                    tamano: 10
+                    totalElementos: 0
+                    totalPaginas: 0
+                conCompletada:
+                  value:
+                    contenido:
+                    - codLaboratorio: 1
+                      idPeriodo: 1
+                      idAsignatura: 12
+                      idTipoReserva: 1
+                      fechaReserva: '2026-12-02'
+                      horaInicio: '08:00:00'
+                      horaFin: '10:00:00'
+                      motivo: Práctica de mensajería entre servicios.
+                      numeroEstudiantes: 24
+                      idReserva: 100
+                      idUsuario: 7
+                      correoSolicitante: docente.clab@example.edu.ec
+                      estado: completada
+                      motivoCancelacion: null
+                      fechaCancelacion: null
+                    pagina: 0
+                    tamano: 10
+                    totalElementos: 1
+                    totalPaginas: 1
+        '400':
+          description: Solicitud inválida. El tamaño de página debe estar entre 1 y 100.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: SOLICITUD_INVALIDA
+                    mensaje: "El tamaño de página debe estar entre 1 y 100."
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '401':
+          description: Se requiere un token Bearer válido.
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/DesafioBearer'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: NO_AUTENTICADO
+                    mensaje: Se requiere un token Bearer válido.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '403':
+          description: No tiene permiso para acceder al recurso solicitado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: ACCESO_DENEGADO
+                    mensaje: No tiene permiso para acceder al recurso solicitado.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '404':
+          description: No existe el laboratorio indicado en el filtro.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: RECURSO_NO_ENCONTRADO
+                    mensaje: "No existe el laboratorio indicado en el filtro."
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '500':
+          description: No se pudo procesar la solicitud.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: ERROR_INTERNO
+                    mensaje: No se pudo procesar la solicitud.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '503':
+          description: No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: DEPENDENCIA_NO_DISPONIBLE
+                    mensaje: No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+      parameters:
+      - $ref: '#/components/parameters/pagina'
+      - $ref: '#/components/parameters/tamano'
+      - $ref: '#/components/parameters/codLaboratorio'
+      - $ref: '#/components/parameters/fechaReserva'
+      description: Devuelve solo las reservas del sujeto autenticado; los roles con permiso administrativo
+        pueden consultar el conjunto autorizado. Orden estable por idReserva ascendente. Un filtro de
+        laboratorio inexistente devuelve 404; una página sin coincidencias devuelve 200 y contenido vacío.
+        Las reservas completadas siguen disponibles para consulta. Una reserva aprobada se muestra como
+        completada desde el final de su franja, en America/Guayaquil.
+    post:
+      tags:
+      - Reservas
+      operationId: crearReserva
+      summary: Crear una reserva
+      x-requisitos:
+      - RF-05 / HU-05
+      - RF-06 / HU-06
+      - RF-16 / HU-16
+      responses:
+        '201':
+          description: Reserva creada y confirmada al validar las condiciones de agenda.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                creada:
+                  value:
+                    codLaboratorio: 1
+                    idPeriodo: 1
+                    idAsignatura: 12
+                    idTipoReserva: 1
+                    fechaReserva: '2026-12-04'
+                    horaInicio: '08:00:00'
+                    horaFin: '10:00:00'
+                    motivo: Práctica de Aplicaciones Distribuidas
+                    numeroEstudiantes: 25
+                    descripcion: Diseño y validación de contratos REST.
+                    idReserva: 101
+                    idUsuario: 7
+                    correoSolicitante: docente.clab@example.edu.ec
+                    estado: aprobada
+                    motivoCancelacion: null
+                    fechaCancelacion: null
+                creadaSinAsignatura:
+                  value:
+                    codLaboratorio: 1
+                    idPeriodo: 1
+                    idAsignatura: null
+                    idTipoReserva: 2
+                    fechaReserva: '2026-12-07'
+                    horaInicio: '10:00:00'
+                    horaFin: '12:00:00'
+                    motivo: Taller de orientación para estudiantes
+                    numeroEstudiantes: 15
+                    idReserva: 102
+                    idUsuario: 7
+                    correoSolicitante: docente.clab@example.edu.ec
+                    estado: aprobada
+                    motivoCancelacion: null
+                    fechaCancelacion: null
+          headers:
+            Location:
+              description: URI del recurso creado por la solicitud original.
+              schema:
+                type: string
+              example: /api/v1/reservas/101
+        '200':
+          description: 'Reintento reconocido: se devuelve el resultado original, sin crear otra reserva.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                reintento:
+                  value:
+                    codLaboratorio: 1
+                    idPeriodo: 1
+                    idAsignatura: 12
+                    idTipoReserva: 1
+                    fechaReserva: '2026-12-04'
+                    horaInicio: '08:00:00'
+                    horaFin: '10:00:00'
+                    motivo: Práctica de Aplicaciones Distribuidas
+                    numeroEstudiantes: 25
+                    descripcion: Diseño y validación de contratos REST.
+                    idReserva: 101
+                    idUsuario: 7
+                    correoSolicitante: docente.clab@example.edu.ec
+                    estado: aprobada
+                    motivoCancelacion: null
+                    fechaCancelacion: null
+          headers:
+            Location:
+              description: URI del recurso creado por la solicitud original.
+              schema:
+                type: string
+              example: /api/v1/reservas/101
+        '400':
+          description: Solicitud inválida. La hora de fin debe ser posterior a la de inicio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: SOLICITUD_INVALIDA
+                    mensaje: "La hora de fin debe ser posterior a la de inicio."
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+                asignaturaRequerida:
+                  value:
+                    codigo: ASIGNATURA_REQUERIDA
+                    mensaje: El tipo de reserva seleccionado requiere idAsignatura.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '401':
+          description: Se requiere un token Bearer válido.
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/DesafioBearer'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: NO_AUTENTICADO
+                    mensaje: Se requiere un token Bearer válido.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '403':
+          description: No tiene permiso para acceder al recurso solicitado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: ACCESO_DENEGADO
+                    mensaje: No tiene permiso para acceder al recurso solicitado.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '404':
+          description: No existe el laboratorio solicitado para la reserva.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: RECURSO_NO_ENCONTRADO
+                    mensaje: "No existe el laboratorio solicitado para la reserva."
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '500':
+          description: No se pudo procesar la solicitud.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: ERROR_INTERNO
+                    mensaje: No se pudo procesar la solicitud.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '503':
+          description: No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: DEPENDENCIA_NO_DISPONIBLE
+                    mensaje: No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '409':
+          description: Conflicto de horario, estado o reutilización incompatible de una clave.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                horario:
+                  value:
+                    codigo: CONFLICTO_RESERVA
+                    mensaje: El horario se superpone con una reserva o un bloqueo vigente.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+                    alternativas:
+                    - codLaboratorio: 1
+                      fechaReserva: '2026-12-07'
+                      horaInicio: '10:00:00'
+                      horaFin: '12:00:00'
+                sinAlternativas:
+                  value:
+                    codigo: CONFLICTO_RESERVA
+                    mensaje: El horario se superpone con una reserva o un bloqueo vigente.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+                    alternativas: []
+                claveReutilizada:
+                  value:
+                    codigo: CLAVE_REUTILIZADA
+                    mensaje: La clave ya corresponde a una solicitud con contenido diferente.
+                    ruta: /api/v1/reservas
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      description: El sujeto del JWT fija el propietario. Verificar laboratorio activo, período y tipo de
+        reserva, capacidad, fecha no pasada y horaFin posterior a horaInicio. El tipo de reserva determina
+        si idAsignatura es obligatorio. Si el tipo la exige y el campo se omite, devolver 400.
+        Si el tipo no admite asignatura, devolver 400 cuando se envíe idAsignatura. Bajo exclusión por laboratorio,
+        verificar que el intervalo no se superponga con reservas pendientes/aprobadas, bloqueos ni la
+        barrera operativa. Si está libre, confirmar la reserva con estado aprobada. Ante un conflicto
+        de horario, ofrecer hasta tres franjas del mismo laboratorio y duración en los cinco días hábiles
+        siguientes a la fecha solicitada, según el calendario institucional, en orden de fecha y hora.
+        Si no hay opciones, devolver un arreglo de alternativas vacío. Registrar reserva y clave en una misma
+        transacción local. La clave se vincula al usuario y al cuerpo normalizado, se conserva
+        24 horas y su plazo no se extiende con reintentos. En ese plazo, mismo usuario, clave y cuerpo
+        devuelven 200 con la respuesta original sin repetir efectos; una clave con otro cuerpo devuelve
+        409. Resolver solicitudes simultáneas de la misma clave de forma serial. Si no se confirma el
+        resultado, reintentar con la misma clave dentro de ese plazo; después consultar las reservas antes
+        de emitir una solicitud nueva.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaSolicitud'
+            examples:
+              conAsignatura:
+                value:
+                  codLaboratorio: 1
+                  idPeriodo: 1
+                  idAsignatura: 12
+                  idTipoReserva: 1
+                  fechaReserva: '2026-12-04'
+                  horaInicio: '08:00:00'
+                  horaFin: '10:00:00'
+                  motivo: Práctica de Aplicaciones Distribuidas
+                  numeroEstudiantes: 25
+                  descripcion: Diseño y validación de contratos REST.
+              sinAsignatura:
+                value:
+                  codLaboratorio: 1
+                  idPeriodo: 1
+                  idTipoReserva: 2
+                  fechaReserva: '2026-12-07'
+                  horaInicio: '10:00:00'
+                  horaFin: '12:00:00'
+                  motivo: Taller de orientación para estudiantes
+                  numeroEstudiantes: 15
+  /api/v1/reservas/{idReserva}:
+    get:
+      tags:
+      - Reservas
+      operationId: obtenerReserva
+      summary: Consultar una reserva por identificador
+      x-requisitos:
+      - RF-05 / HU-05
+      - RF-02 / HU-02
+      responses:
+        '200':
+          description: Reserva encontrada, incluidas las reservas canceladas y completadas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                reserva:
+                  value:
+                    codLaboratorio: 1
+                    idPeriodo: 1
+                    idAsignatura: 12
+                    idTipoReserva: 1
+                    fechaReserva: '2026-12-04'
+                    horaInicio: '08:00:00'
+                    horaFin: '10:00:00'
+                    motivo: Práctica de Aplicaciones Distribuidas
+                    numeroEstudiantes: 25
+                    descripcion: Diseño y validación de contratos REST.
+                    idReserva: 101
+                    idUsuario: 7
+                    correoSolicitante: docente.clab@example.edu.ec
+                    estado: aprobada
+                    motivoCancelacion: null
+                    fechaCancelacion: null
+                completada:
+                  value:
+                    codLaboratorio: 1
+                    idPeriodo: 1
+                    idAsignatura: 12
+                    idTipoReserva: 1
+                    fechaReserva: '2026-12-02'
+                    horaInicio: '08:00:00'
+                    horaFin: '10:00:00'
+                    motivo: Práctica de mensajería entre servicios.
+                    numeroEstudiantes: 24
+                    idReserva: 100
+                    idUsuario: 7
+                    correoSolicitante: docente.clab@example.edu.ec
+                    estado: completada
+                    motivoCancelacion: null
+                    fechaCancelacion: null
+        '400':
+          description: Solicitud inválida. El identificador de la reserva debe ser un entero positivo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: SOLICITUD_INVALIDA
+                    mensaje: "El identificador de la reserva debe ser un entero positivo."
+                    ruta: /api/v1/reservas/0
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '401':
+          description: Se requiere un token Bearer válido.
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/DesafioBearer'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: NO_AUTENTICADO
+                    mensaje: Se requiere un token Bearer válido.
+                    ruta: /api/v1/reservas/101
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '403':
+          description: No tiene permiso para acceder al recurso solicitado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: ACCESO_DENEGADO
+                    mensaje: No tiene permiso para acceder al recurso solicitado.
+                    ruta: /api/v1/reservas/101
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '404':
+          description: No existe la reserva solicitada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: RECURSO_NO_ENCONTRADO
+                    mensaje: "No existe la reserva solicitada."
+                    ruta: /api/v1/reservas/987654
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '500':
+          description: No se pudo procesar la solicitud.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: ERROR_INTERNO
+                    mensaje: No se pudo procesar la solicitud.
+                    ruta: /api/v1/reservas/101
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '503':
+          description: No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: DEPENDENCIA_NO_DISPONIBLE
+                    mensaje: No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.
+                    ruta: /api/v1/reservas/101
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+      parameters:
+      - $ref: '#/components/parameters/idReserva'
+      description: El propietario o un rol autorizado puede consultar la reserva. Un identificador inexistente
+        devuelve 404; acceder a una reserva ajena sin permiso devuelve 403.
+        Una reserva aprobada se muestra como completada desde el final de su franja, en America/Guayaquil.
+    patch:
+      tags:
+      - Reservas
+      operationId: cancelarReserva
+      summary: Cancelar una reserva
+      x-requisitos:
+      - RF-05 / HU-05
+      - RF-14 / HU-14
+      responses:
+        '200':
+          description: Reserva cancelada; se conserva el motivo, la fecha y el historial.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                cancelada:
+                  value:
+                    codLaboratorio: 1
+                    idPeriodo: 1
+                    idAsignatura: 12
+                    idTipoReserva: 1
+                    fechaReserva: '2026-12-04'
+                    horaInicio: '08:00:00'
+                    horaFin: '10:00:00'
+                    motivo: Práctica de Aplicaciones Distribuidas
+                    numeroEstudiantes: 25
+                    descripcion: Diseño y validación de contratos REST.
+                    idReserva: 101
+                    idUsuario: 7
+                    correoSolicitante: docente.clab@example.edu.ec
+                    estado: cancelada
+                    motivoCancelacion: La práctica se reprogramó para otra fecha.
+                    fechaCancelacion: '2026-12-03T16:00:00-05:00'
+        '400':
+          description: Solicitud inválida. El motivo de cancelación es obligatorio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: SOLICITUD_INVALIDA
+                    mensaje: "El motivo de cancelación es obligatorio."
+                    ruta: /api/v1/reservas/101
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '401':
+          description: Se requiere un token Bearer válido.
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/DesafioBearer'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: NO_AUTENTICADO
+                    mensaje: Se requiere un token Bearer válido.
+                    ruta: /api/v1/reservas/101
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '403':
+          description: No tiene permiso para acceder al recurso solicitado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: ACCESO_DENEGADO
+                    mensaje: No tiene permiso para acceder al recurso solicitado.
+                    ruta: /api/v1/reservas/101
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '404':
+          description: No existe la reserva que se desea cancelar.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: RECURSO_NO_ENCONTRADO
+                    mensaje: "No existe la reserva que se desea cancelar."
+                    ruta: /api/v1/reservas/987654
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '500':
+          description: No se pudo procesar la solicitud.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: ERROR_INTERNO
+                    mensaje: No se pudo procesar la solicitud.
+                    ruta: /api/v1/reservas/101
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '503':
+          description: No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: DEPENDENCIA_NO_DISPONIBLE
+                    mensaje: No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.
+                    ruta: /api/v1/reservas/101
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '409':
+          description: El estado actual impide cancelar la reserva o repetir la cancelación con otro motivo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                conflicto:
+                  value:
+                    codigo: ESTADO_INCOMPATIBLE
+                    mensaje: La reserva no puede cancelarse en su estado actual o ya tiene otro motivo
+                      de cancelación.
+                    ruta: /api/v1/reservas/101
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+                reservaCompletada:
+                  value:
+                    codigo: ESTADO_INCOMPATIBLE
+                    mensaje: La franja de la reserva ya terminó. La reserva completada no puede cancelarse.
+                    ruta: /api/v1/reservas/100
+                    fechaHora: '2026-12-02T10:00:00-05:00'
+      parameters:
+      - $ref: '#/components/parameters/idReserva'
+      description: Verificar que el actor sea propietario o tenga permiso antes de informar el estado.
+        Solo se pueden cancelar reservas pendientes o aprobadas. Comprobar la transición en la misma
+        transacción que guarda el motivo, la fecha, el responsable y la auditoría y libera la ocupación.
+        Desde el final de la franja, en America/Guayaquil, una reserva aprobada se considera completada.
+        Una reserva completada o rechazada devuelve 409 sin registrar una cancelación ni modificar la reserva.
+        Repetir la misma cancelación devuelve 200 sin alterar fecha, motivo ni auditoría; repetirla
+        con otro motivo devuelve 409. Se conserva la reserva y su historial.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaCancelacion'
+            example:
+              estado: cancelada
+              motivoCancelacion: La práctica se reprogramó para otra fecha.
+  /api/v1/disponibilidades:
+    get:
+      tags:
+      - Disponibilidades
+      operationId: consultarDisponibilidad
+      summary: Consultar disponibilidad y alternativas
+      x-requisitos:
+      - RF-04 / HU-04
+      - RF-06 / HU-06
+      responses:
+        '200':
+          description: Consulta completada. La ausencia de disponibilidad es un resultado normal, no un
+            error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Disponibilidad'
+              examples:
+                ocupada:
+                  value:
+                    codLaboratorio: 1
+                    fechaReserva: '2026-12-04'
+                    horaInicio: '08:00:00'
+                    horaFin: '10:00:00'
+                    disponible: false
+                    motivo: El intervalo coincide con una reserva vigente.
+                    alternativas:
+                    - codLaboratorio: 1
+                      fechaReserva: '2026-12-04'
+                      horaInicio: '10:00:00'
+                      horaFin: '12:00:00'
+                libre:
+                  value:
+                    codLaboratorio: 1
+                    fechaReserva: '2026-12-04'
+                    horaInicio: '10:00:00'
+                    horaFin: '12:00:00'
+                    disponible: true
+                    motivo: null
+                    alternativas: []
+        '400':
+          description: Solicitud inválida. La hora de fin debe ser posterior a la de inicio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: SOLICITUD_INVALIDA
+                    mensaje: "La hora de fin debe ser posterior a la de inicio."
+                    ruta: /api/v1/disponibilidades
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '401':
+          description: Se requiere un token Bearer válido.
+          headers:
+            WWW-Authenticate:
+              $ref: '#/components/headers/DesafioBearer'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: NO_AUTENTICADO
+                    mensaje: Se requiere un token Bearer válido.
+                    ruta: /api/v1/disponibilidades
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '403':
+          description: No tiene permiso para acceder al recurso solicitado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: ACCESO_DENEGADO
+                    mensaje: No tiene permiso para acceder al recurso solicitado.
+                    ruta: /api/v1/disponibilidades
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '404':
+          description: No existe el laboratorio consultado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: RECURSO_NO_ENCONTRADO
+                    mensaje: "No existe el laboratorio consultado."
+                    ruta: /api/v1/disponibilidades
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '500':
+          description: No se pudo procesar la solicitud.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: ERROR_INTERNO
+                    mensaje: No se pudo procesar la solicitud.
+                    ruta: /api/v1/disponibilidades
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+        '503':
+          description: No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                error:
+                  value:
+                    codigo: DEPENDENCIA_NO_DISPONIBLE
+                    mensaje: No se pudo verificar la identidad o el catálogo; la operación no se ejecutó.
+                    ruta: /api/v1/disponibilidades
+                    fechaHora: '2026-12-03T15:00:00-05:00'
+      parameters:
+      - name: codLaboratorio
+        in: query
+        required: true
+        description: Laboratorio usado como filtro; si no existe, devuelve 404.
+        schema:
+          type: integer
+          format: int32
+          minimum: 1
+        example: 1
+      - name: fechaReserva
+        in: query
+        required: true
+        description: Filtra por fecha local en America/Guayaquil.
+        schema:
+          type: string
+          format: date
+        example: '2026-12-04'
+      - name: horaInicio
+        in: query
+        required: true
+        description: Inicio incluido de la franja solicitada.
+        schema:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$
+          description: Hora local HH:mm:ss en America/Guayaquil (UTC-05:00).
+        example: 08:00:00
+      - name: horaFin
+        in: query
+        required: true
+        description: Final excluido, posterior al inicio y en el mismo día.
+        schema:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$
+          description: Hora local HH:mm:ss en America/Guayaquil (UTC-05:00).
+        example: '10:00:00'
+      description: 'Consulta la agenda autoritativa de Reservas y el catálogo de Laboratorios. Considera
+        reservas pendientes/aprobadas, bloqueos y barrera operativa del laboratorio. No devuelve datos
+        de otros solicitantes. Un laboratorio inexistente devuelve 404. Para una fecha pasada o intervalo
+        inválido devuelve 400. Si no está disponible, devuelve hasta tres alternativas del mismo laboratorio
+        y fecha que admitan la misma duración; si no existen, alternativas es vacío. Las opciones se ordenan
+        por inicio y no garantizan cupo: la creación vuelve a comprobar la disponibilidad bajo exclusión.
+        La respuesta contiene un único resultado de consulta, no un listado paginado de recursos.'
+components:
+  headers:
+    DesafioBearer:
+      description: Esquema de autenticación requerido para acceder al recurso.
+      required: true
+      schema:
+        type: string
+      example: Bearer
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token obtenido del servicio de Identidad. Verificar firma, expiración, sujeto y permisos
+        antes de acceder al recurso.
+  parameters:
+    idReserva:
+      name: idReserva
+      in: path
+      required: true
+      description: Identificador de la reserva.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+      example: 101
+    pagina:
+      name: pagina
+      in: query
+      required: false
+      description: Índice de página desde cero.
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+      example: 0
+    tamano:
+      name: tamano
+      in: query
+      required: false
+      description: Cantidad máxima de elementos por página.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+      example: 10
+    codLaboratorio:
+      name: codLaboratorio
+      in: query
+      required: false
+      description: Laboratorio usado como filtro; si no existe, devuelve 404.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+      example: 1
+    fechaReserva:
+      name: fechaReserva
+      in: query
+      required: false
+      description: Filtra por fecha local en America/Guayaquil.
+      schema:
+        type: string
+        format: date
+      example: '2026-12-04'
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID generado por el cliente para una intención de creación. Reutilizarlo solo al reintentar
+        exactamente el mismo cuerpo.
+      schema:
+        type: string
+        format: uuid
+      example: ea627853-a7b5-450a-a620-fd99dc601c83
+  schemas:
+    ReservaSolicitud:
+      type: object
+      additionalProperties: false
+      required:
+      - codLaboratorio
+      - idPeriodo
+      - idTipoReserva
+      - fechaReserva
+      - horaInicio
+      - horaFin
+      - motivo
+      - numeroEstudiantes
+      properties:
+        codLaboratorio:
+          type: integer
+          format: int32
+          minimum: 1
+        idPeriodo:
+          type: integer
+          format: int32
+          minimum: 1
+        idAsignatura:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Obligatoria si el tipo de reserva requiere una asignatura. Omitir si no aplica.
+        idTipoReserva:
+          type: integer
+          format: int32
+          minimum: 1
+        fechaReserva:
+          type: string
+          format: date
+          description: Fecha local en America/Guayaquil.
+        horaInicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$
+          description: Hora local HH:mm:ss en America/Guayaquil (UTC-05:00).
+        horaFin:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$
+          description: Hora local HH:mm:ss en America/Guayaquil (UTC-05:00).
+        motivo:
+          type: string
+          minLength: 1
+          maxLength: 250
+          pattern: .*\S.*
+        numeroEstudiantes:
+          type: integer
+          format: int32
+          minimum: 1
+        descripcion:
+          type: string
+          maxLength: 1000
+      description: El solicitante procede del JWT. Solo se admiten los campos declarados; no se reciben
+        idUsuario, estado ni correoSolicitante.
+      example:
+        codLaboratorio: 1
+        idPeriodo: 1
+        idAsignatura: 12
+        idTipoReserva: 1
+        fechaReserva: '2026-12-04'
+        horaInicio: '08:00:00'
+        horaFin: '10:00:00'
+        motivo: Práctica de Aplicaciones Distribuidas
+        numeroEstudiantes: 25
+        descripcion: Diseño y validación de contratos REST.
+    Reserva:
+      type: object
+      additionalProperties: false
+      required:
+      - codLaboratorio
+      - idPeriodo
+      - idAsignatura
+      - idTipoReserva
+      - fechaReserva
+      - horaInicio
+      - horaFin
+      - motivo
+      - numeroEstudiantes
+      - idReserva
+      - idUsuario
+      - correoSolicitante
+      - estado
+      - motivoCancelacion
+      - fechaCancelacion
+      properties:
+        codLaboratorio:
+          type: integer
+          format: int32
+          minimum: 1
+        idPeriodo:
+          type: integer
+          format: int32
+          minimum: 1
+        idAsignatura:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+          description: Identificador de la asignatura o null cuando no aplica.
+        idTipoReserva:
+          type: integer
+          format: int32
+          minimum: 1
+        fechaReserva:
+          type: string
+          format: date
+          description: Fecha local en America/Guayaquil.
+        horaInicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$
+          description: Hora local HH:mm:ss en America/Guayaquil (UTC-05:00).
+        horaFin:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$
+          description: Hora local HH:mm:ss en America/Guayaquil (UTC-05:00).
+        motivo:
+          type: string
+          minLength: 1
+          maxLength: 250
+          pattern: .*\S.*
+        numeroEstudiantes:
+          type: integer
+          format: int32
+          minimum: 1
+        descripcion:
+          type: string
+          maxLength: 1000
+        idReserva:
+          type: integer
+          format: int32
+          minimum: 1
+        idUsuario:
+          type: integer
+          format: int32
+          minimum: 1
+        correoSolicitante:
+          type: string
+          format: email
+          readOnly: true
+          description: Correo de la identidad autenticada, visible solo para el propietario y roles autorizados.
+        estado:
+          type: string
+          enum:
+          - pendiente
+          - aprobada
+          - rechazada
+          - cancelada
+          - completada
+          description: Aprobada representa una reserva confirmada. Una reserva aprobada se considera
+            completada cuando el instante actual alcanza o supera la fechaReserva y horaFin en
+            America/Guayaquil. Las reservas completadas permanecen consultables y no admiten cancelación.
+            Pendiente y aprobada ocupan su intervalo. Rechazada y cancelada lo liberan.
+        motivoCancelacion:
+          type: string
+          nullable: true
+          maxLength: 500
+        fechaCancelacion:
+          type: string
+          format: date-time
+          nullable: true
+      example:
+        codLaboratorio: 1
+        idPeriodo: 1
+        idAsignatura: 12
+        idTipoReserva: 1
+        fechaReserva: '2026-12-04'
+        horaInicio: '08:00:00'
+        horaFin: '10:00:00'
+        motivo: Práctica de Aplicaciones Distribuidas
+        numeroEstudiantes: 25
+        descripcion: Diseño y validación de contratos REST.
+        idReserva: 101
+        idUsuario: 7
+        correoSolicitante: docente.clab@example.edu.ec
+        estado: aprobada
+        motivoCancelacion: null
+        fechaCancelacion: null
+    ReservaCancelacion:
+      type: object
+      additionalProperties: false
+      required:
+      - estado
+      - motivoCancelacion
+      properties:
+        estado:
+          type: string
+          enum:
+          - cancelada
+        motivoCancelacion:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: .*\S.*
+      example:
+        estado: cancelada
+        motivoCancelacion: La práctica se reprogramó para otra fecha.
+    PaginaReservas:
+      type: object
+      additionalProperties: false
+      required:
+      - contenido
+      - pagina
+      - tamano
+      - totalElementos
+      - totalPaginas
+      properties:
+        contenido:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reserva'
+        pagina:
+          type: integer
+          format: int32
+          minimum: 0
+        tamano:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 100
+        totalElementos:
+          type: integer
+          format: int64
+          minimum: 0
+        totalPaginas:
+          type: integer
+          format: int32
+          minimum: 0
+      example:
+        contenido:
+        - codLaboratorio: 1
+          idPeriodo: 1
+          idAsignatura: 12
+          idTipoReserva: 1
+          fechaReserva: '2026-12-04'
+          horaInicio: '08:00:00'
+          horaFin: '10:00:00'
+          motivo: Práctica de Aplicaciones Distribuidas
+          numeroEstudiantes: 25
+          descripcion: Diseño y validación de contratos REST.
+          idReserva: 101
+          idUsuario: 7
+          correoSolicitante: docente.clab@example.edu.ec
+          estado: aprobada
+          motivoCancelacion: null
+          fechaCancelacion: null
+        pagina: 0
+        tamano: 10
+        totalElementos: 1
+        totalPaginas: 1
+    Franja:
+      type: object
+      additionalProperties: false
+      required:
+      - codLaboratorio
+      - fechaReserva
+      - horaInicio
+      - horaFin
+      properties:
+        codLaboratorio:
+          type: integer
+          format: int32
+          minimum: 1
+        fechaReserva:
+          type: string
+          format: date
+          description: Fecha local en America/Guayaquil.
+        horaInicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$
+          description: Hora local HH:mm:ss en America/Guayaquil (UTC-05:00).
+        horaFin:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$
+          description: Hora local HH:mm:ss en America/Guayaquil (UTC-05:00).
+      example:
+        codLaboratorio: 1
+        fechaReserva: '2026-12-04'
+        horaInicio: '10:00:00'
+        horaFin: '12:00:00'
+    Disponibilidad:
+      type: object
+      additionalProperties: false
+      required:
+      - codLaboratorio
+      - fechaReserva
+      - horaInicio
+      - horaFin
+      - disponible
+      - motivo
+      - alternativas
+      properties:
+        codLaboratorio:
+          type: integer
+          format: int32
+          minimum: 1
+        fechaReserva:
+          type: string
+          format: date
+          description: Fecha local en America/Guayaquil.
+        horaInicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$
+          description: Hora local HH:mm:ss en America/Guayaquil (UTC-05:00).
+        horaFin:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$
+          description: Hora local HH:mm:ss en America/Guayaquil (UTC-05:00).
+        disponible:
+          type: boolean
+        motivo:
+          type: string
+          nullable: true
+          maxLength: 500
+        alternativas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Franja'
+          maxItems: 3
+          description: Hasta tres alternativas para el mismo laboratorio y fecha, ordenadas por hora de
+            inicio. Vacío si está disponible o no existen alternativas.
+      example:
+        codLaboratorio: 1
+        fechaReserva: '2026-12-04'
+        horaInicio: '08:00:00'
+        horaFin: '10:00:00'
+        disponible: false
+        motivo: El intervalo coincide con una reserva vigente.
+        alternativas:
+        - codLaboratorio: 1
+          fechaReserva: '2026-12-04'
+          horaInicio: '10:00:00'
+          horaFin: '12:00:00'
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - codigo
+      - mensaje
+      - ruta
+      - fechaHora
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+        mensaje:
+          type: string
+          minLength: 1
+        ruta:
+          type: string
+          pattern: ^/api/v1/
+        fechaHora:
+          type: string
+          format: date-time
+        alternativas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Franja'
+          maxItems: 3
+          description: Solo se incluye en conflictos de horario al crear una reserva. Las franjas
+            pertenecen al mismo laboratorio y a los cinco días hábiles siguientes a la fecha solicitada.
+            El arreglo queda vacío si el servicio no encuentra opciones en ese período.

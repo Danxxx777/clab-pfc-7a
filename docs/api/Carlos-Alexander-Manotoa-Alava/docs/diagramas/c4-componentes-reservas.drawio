@@ -1,0 +1,83 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="reservas-agenda" name="C4 N3 · Reservas y Agenda">
+    <mxGraphModel dx="1430" dy="865" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1420" pageHeight="880" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="titulo" value="CLAB · Reservas y Agenda" style="text;html=1;align=left;fontSize=30;fontStyle=1;fontColor=#152b3b;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="900" height="46" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitulo" value="C4 · Nivel 3 · Vista ampliada del C4 de Reservas y Agenda de E2" style="text;html=1;align=left;fontSize=16;fontColor=#496173;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="42" y="70" width="900" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="frontera" value="&lt;b&gt;CLAB&lt;/b&gt;" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingTop=12;spacingLeft=16;fillColor=#f8fafc;strokeColor=#657e93;dashed=1;fontSize=17;fontColor=#152b3b;" vertex="1" parent="1">
+          <mxGeometry x="240" y="118" width="1138" height="660" as="geometry"/>
+        </mxCell>
+        <mxCell id="servicio" value="&lt;b&gt;Reservas y Agenda&lt;/b&gt;&lt;br&gt;Contenedor Spring Boot · Autoridad sobre la ocupación" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingTop=11;spacingLeft=14;fillColor=#ecf6f7;strokeColor=#287681;strokeWidth=2;fontSize=15;fontColor=#153a40;" vertex="1" parent="1">
+          <mxGeometry x="406" y="170" width="674" height="458" as="geometry"/>
+        </mxCell>
+        <mxCell id="personas" value="&lt;b&gt;Docente&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Administrador&lt;br&gt;del sistema&lt;/b&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#657e93;fontSize=15;fontColor=#152b3b;" vertex="1" parent="1">
+          <mxGeometry x="32" y="265" width="158" height="116" as="geometry"/>
+        </mxCell>
+        <mxCell id="spa" value="&lt;b&gt;SPA de CLAB&lt;/b&gt;&lt;br&gt;Angular" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2edf7;strokeColor=#527593;fontSize=14;fontColor=#152b3b;" vertex="1" parent="1">
+          <mxGeometry x="266" y="290" width="108" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="gateway" value="&lt;b&gt;API Gateway&lt;/b&gt;&lt;br&gt;Entrada prevista en E2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2edf7;strokeColor=#527593;fontSize=14;fontColor=#152b3b;" vertex="1" parent="1">
+          <mxGeometry x="252" y="181" width="142" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="&lt;b&gt;API pública de agenda&lt;/b&gt;&lt;br&gt;Valida solicitudes y aplica&lt;br&gt;permisos por operación" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#176675;strokeColor=#176675;fontColor=#ffffff;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="434" y="273" width="191" height="101" as="geometry"/>
+        </mxCell>
+        <mxCell id="consultas" value="&lt;b&gt;Consultas de agenda&lt;/b&gt;&lt;br&gt;Disponibilidad, listado y detalle" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#287681;fontColor=#153a40;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="688" y="260" width="201" height="73" as="geometry"/>
+        </mxCell>
+        <mxCell id="operaciones" value="&lt;b&gt;Operaciones de agenda&lt;/b&gt;&lt;br&gt;Confirmación y cancelación&lt;br&gt;Control de solapamientos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#287681;fontColor=#153a40;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="668" y="391" width="241" height="91" as="geometry"/>
+        </mxCell>
+        <mxCell id="interno" value="&lt;b&gt;Interfaz interna&lt;/b&gt;&lt;br&gt;Barrera operativa I13&lt;br&gt;Cambios durables I12" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#287681;fontColor=#153a40;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="924" y="470" width="131" height="108" as="geometry"/>
+        </mxCell>
+        <mxCell id="persistencia" value="&lt;b&gt;Persistencia de agenda&lt;/b&gt;&lt;br&gt;Ocupación, auditoría&lt;br&gt;y cambios durables" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d9eee8;strokeColor=#428067;fontColor=#183d32;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="661" y="535" width="255" height="71" as="geometry"/>
+        </mxCell>
+        <mxCell id="identidad" value="&lt;b&gt;Identidad y Académico&lt;/b&gt;&lt;br&gt;Sesión, usuario y permisos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2edf7;strokeColor=#527593;fontColor=#152b3b;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1126" y="174" width="221" height="73" as="geometry"/>
+        </mxCell>
+        <mxCell id="laboratorios" value="&lt;b&gt;Laboratorios y Recursos&lt;/b&gt;&lt;br&gt;Catálogo y estado operativo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2edf7;strokeColor=#527593;fontColor=#152b3b;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1126" y="370" width="221" height="84" as="geometry"/>
+        </mxCell>
+        <mxCell id="avisos" value="&lt;b&gt;Información y Avisos&lt;/b&gt;&lt;br&gt;Proyecciones y notificaciones" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2edf7;strokeColor=#527593;fontColor=#152b3b;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="1126" y="529" width="221" height="84" as="geometry"/>
+        </mxCell>
+        <mxCell id="bd" value="&lt;b&gt;PostgreSQL de Agenda&lt;/b&gt;&lt;br&gt;Almacén propio" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#d9eee8;strokeColor=#428067;fontColor=#183d32;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="681" y="664" width="215" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="persona-spa" value="Navegador" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#496173;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="personas" target="spa"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="spa-gateway" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#176675;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="spa" target="gateway"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="i04" value="I04" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#176675;endArrow=block;endFill=1;exitX=1;exitY=0.82;entryX=0.3;entryY=0;labelBackgroundColor=#ffffff;fontStyle=1;" edge="1" parent="1" source="gateway" target="api">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="400" y="235"/><mxPoint x="400" y="255"/><mxPoint x="491" y="255"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="api-consultas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#176675;endArrow=block;endFill=1;exitX=1;exitY=0.23;entryX=0;entryY=0.5;" edge="1" parent="1" source="api" target="consultas"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="api-operaciones" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#176675;endArrow=block;endFill=1;exitX=0.67;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="api" target="operaciones"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="consultas-persistencia" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#176675;endArrow=block;endFill=1;exitX=0;exitY=0.8;entryX=0;entryY=0.55;" edge="1" parent="1" source="consultas" target="persistencia">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="642" y="319"/><mxPoint x="642" y="574"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="operaciones-persistencia" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#176675;endArrow=block;endFill=1;" edge="1" parent="1" source="operaciones" target="persistencia"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="interno-persistencia" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#496173;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=1;entryY=0.87;" edge="1" parent="1" source="interno" target="persistencia"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="i07" value="I07 · Verifica autorización" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#496173;endArrow=block;endFill=1;exitX=0.5;exitY=0;entryX=0;entryY=0.87;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="api" target="identidad">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="530" y="238"/><mxPoint x="1092" y="238"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="i09" value="I09 · Valida catálogo al reservar" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#496173;endArrow=block;endFill=1;exitX=1;exitY=0.18;entryX=0;entryY=0.44;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="operaciones" target="laboratorios"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="i09-consulta" value="I09 · Consulta el laboratorio indicado" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#496173;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="consultas" target="laboratorios">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1236" y="296"/></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="i13" value="I13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#496173;endArrow=block;endFill=1;dashed=1;exitX=0;exitY=0.87;entryX=1;entryY=0.25;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="laboratorios" target="interno"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="i12" value="I12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#496173;endArrow=block;endFill=1;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.77;labelBackgroundColor=#f8fafc;" edge="1" parent="1" source="avisos" target="interno"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="sql" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#428067;endArrow=block;endFill=1;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="persistencia" target="bd"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="nota" value="I04 representa la ruta SPA → Gateway → Agenda para las cinco operaciones documentadas. I07 e I09 usan REST/JSON.&lt;br&gt;I12 lee cambios de agenda en segundo plano. I13 aplica la barrera en Agenda sin volver a llamar al catálogo por I09." style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;fontSize=14;fontColor=#496173;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="40" y="798" width="1310" height="46" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
