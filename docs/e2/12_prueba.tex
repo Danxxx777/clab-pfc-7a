@@ -1,5 +1,17 @@
 \section{Prueba de concepto}
 \subsection{Entorno y procedimiento}
+Para aceptar el flujo de E2, Calidad comparará el código HTTP, el tipo
+de contenido y el esquema del cuerpo de cada respuesta real con el
+contrato OpenAPI. La prueba de fallo repetirá la misma solicitud antes
+de detener la dependencia, durante la caída y tras restablecerla.
+Giamattei y colaboradores utilizan contratos de API como base para
+pruebas funcionales y de robustez de microservicios
+\cite{giamattei2024PruebasMicroservicios}.
+
+Después de una corrección se repetirán el caso afectado y los casos
+que compartan su ruta o dependencia. La selección de pruebas de
+regresión según las dependencias entre servicios se apoya en
+Chen y colaboradores \cite{chen2023RegresionMicroservicios}.
 \subsection{Arranque y estado de los contenedores}
 \subsection{Solicitud autenticada y rechazo sin token}
 \subsection{Resultados y evidencias}
