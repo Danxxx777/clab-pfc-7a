@@ -6,6 +6,13 @@ La fuente editable del flujo propuesto de confirmación está en
 los componentes internos de Reservas y sus dependencias de autorización,
 catálogo y persistencia.
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\textwidth,height=.75\textheight,keepaspectratio]{figuras/c4-componentes-reservas-e2.png}
+\caption{C4 nivel 3 de Reservas y Agenda: propuesta de confirmación de una reserva.}
+\label{fig:c4-componentes-reservas-e2}
+\end{figure}
+
 \subsection{Descomposición del negocio}
 
 Este borrador desarrolla los límites de Laboratorios y Reservas propuestos
@@ -37,3 +44,8 @@ Queda por acordar con Desarrollo el contrato para validar el estado operativo
 y el tratamiento de errores. Con Calidad queda por confirmar la configuración
 y la prueba de persistencia de cada almacén. También queda pendiente cotejar
 estos límites con la retroalimentación de FORM-TL-02.
+
+\subsection{Revisión personal del flujo propuesto}
+\textbf{Byron Daniel Loor Mendoza, responsable de Documentación.}
+
+La petición llega al Gateway, que la manda a la API de reservas, y esta se la pasa al componente de Confirmación de reservas, que es el que coordina todo. Antes de guardar, Confirmación consulta a Identidad y Académico para ver si el usuario tiene permiso, y a Laboratorios y Recursos para ver si el laboratorio está operativo. Si todo está bien, la persistencia de agenda comprueba que no se solape con otra reserva y la guarda en el PostgreSQL de Reservas. Entiendo bien el recorrido general, pero me queda la duda de qué pasa si el servicio de Laboratorios no responde: si Reservas espera, se queda cargando o sigue de todos modos. El diagrama no lo muestra, y vi que ADR-004 propone no confirmar la reserva si falla la consulta, pero sigue como propuesta y no sé cuánto tiempo se espera antes de cortar.

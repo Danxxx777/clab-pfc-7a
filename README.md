@@ -222,16 +222,32 @@ Continuamos E2 en este repositorio, conservando el código, el documento,
 las referencias, los ADR y las evidencias de E1. El documento acumulativo
 sigue siendo docs/main.tex e incorpora docs/e2/index.tex.
 
-docs/e2/ contiene la estructura por secciones. La matriz 09_trazabilidad.tex
-recupera las 16 historias de E1 y sugiere su dominio según ADR-001.
-La asignación aún requiere confirmación y faltan endpoints/eventos.
-También registra la diferencia entre los identificadores RF-P de arquitectura
-y los RF/HU de la sección funcional.
+docs/e2/ integra la estructura de E2, el C4 de componentes, los aportes
+recibidos, un registro de cambios con fuentes y la matriz de las 16 historias
+de E1. Los límites de los servicios conservan el estado propuesto de ADR-001.
+La matriz distingue siete requisitos relacionados con el contrato individual
+y nueve sin contrato localizado, y registra la diferencia entre RF-P y RF/HU.
 
-`api/openapi.yaml` todavía carece de operaciones y los ADR-003 y ADR-004
-mantienen su estructura inicial. El ADR-005 recoge la propuesta de
-contenerización del esqueleto. Las declaraciones de E1 se conservan y
-la sección nueva de E2 queda sin redactar.
+`api/openapi.yaml` todavía carece de operaciones. El contrato individual de
+GA-TL-03 está en `docs/api/Byron-Daniel-Loor-Mendoza/openapi.yaml`.
+La matriz de E2 transcribe sus cinco operaciones y sus campos
+`x-requisitos`, sin presentarlos como contrato grupal aprobado.
+
+ADR-003 todavía no registra una decisión. ADR-004 contiene una propuesta
+para el fallo de catálogo y ADR-005 documenta la contenerización inicial.
+Las declaraciones de E1 se conservan; la sección de E2 contiene los textos
+recibidos de Arquitectura, sin sustituir las declaraciones de los demás.
+
+### PDF identificativo de E2 para el SGA
+
+Fuente: `docs/sga-e2.tex`. Compilar desde `docs/`:
+
+```powershell
+pdflatex -interaction=nonstopmode -halt-on-error sga-e2.tex
+```
+
+La página identificativa enlaza el repositorio acumulativo. El documento
+técnico acumulativo se compila por separado desde `docs/main.tex`.
 
 ### Verificar el esqueleto con Docker Compose
 
@@ -258,9 +274,12 @@ Esta prueba accede directamente a Reservas desde el equipo local. La
 demostración de E2 por el Gateway requiere integrar la autenticación y la
 persistencia de los servicios. [Orden de arranque en Compose](https://docs.docker.com/compose/how-tos/startup-order/)
 
-Faltan la revisión de FORM-TL-02, las decisiones del equipo, la actualización
-de portada a versión 2.0, la implementación, las fuentes nuevas, las evidencias
-y el video de E2. Esta preparación no constituye la entrega terminada.
+La portada identifica E2, versión 2.0. Siguen pendientes la acreditación de
+FORM-TL-02 de CLAB, las decisiones definitivas, el contrato grupal completo,
+la prueba autenticada con Gateway y bases de datos, las fuentes nuevas,
+las evidencias de E2, los issues y el video. El registro de cambios aún
+requiere las observaciones descartadas y sus motivos comunicados por el equipo.
+Esta preparación no constituye la entrega terminada.
 
 </details>
 
@@ -281,8 +300,9 @@ Repositorio adicional de E2:
 https://github.com/Danxxx777/TA-PFC-E2-PFC-Entrega-2
 
 El repositorio acumulativo conserva E1 y añade E2, conforme a la guía.
-El repositorio adicional contiene la preparación separada de E2 y no sustituye
-la entrega acumulativa. Las secciones nuevas y los ADR se mantienen iguales;
-la matriz de trazabilidad es preliminar y sus endpoints/eventos siguen sin definir.
+El repositorio adicional contiene una copia de respaldo de E2 y no sustituye
+la entrega acumulativa. Los avances se publican en ambos repositorios para
+mantener el respaldo actualizado. La trazabilidad conserva sus relaciones
+propuestas hasta la aprobación del contrato grupal.
 
 </details>

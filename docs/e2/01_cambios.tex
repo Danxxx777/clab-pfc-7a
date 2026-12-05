@@ -1,5 +1,40 @@
 \section{Registro de cambios respecto de E1}
-\begin{longtable}{|p{.20\textwidth}|p{.25\textwidth}|p{.22\textwidth}|p{.17\textwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.18\textwidth}|>{\raggedright\arraybackslash}p{.25\textwidth}|>{\raggedright\arraybackslash}p{.28\textwidth}|>{\raggedright\arraybackslash}p{.14\textwidth}|}
+\caption{Cambios y propuestas documentados en el repositorio. Las propuestas conservan su estado de origen.}
+\\ \hline
+Base de E1 & Observación o evidencia & Registro actual de E2 & ADR \\ \hline
+\endfirsthead
 \hline
-Decisión anterior & Observación o evidencia & Cambio o motivo de no aplicación & ADR \\ \hline
+Base de E1 & Observación o evidencia & Registro actual de E2 & ADR \\ \hline
+\endhead
+C4 de contexto y contenedores.
+&
+Evaluación E1, indicador 3.3: «Niveles 1 y 2 en draw.io».
+Fuente nueva: \href{https://github.com/Danxxx777/clab-pfc-7a/commit/96f6598}{\texttt{96f6598}}.
+&
+Fuente del C4 nivel 3: «Propuesta para la confirmación de una reserva en E2, basada en ADR-001».
+\path{docs/diagramas/c4-componentes-reservas-e2.md}.
+&
+ADR-003: sin decisión registrada.
+\\ \hline
+Modelo REST de E1.
+&
+Evaluación E1, indicador 2.2: «sin cubrir cada interacción del diagrama de contenedores».
+Fuente nueva: \href{https://github.com/Danxxx777/clab-pfc-7a/commit/55d2dcf}{\texttt{55d2dcf}}.
+&
+ADR-004: «Si la consulta falla o agota su tiempo de espera, Reservas interrumpe la confirmación antes de registrar la reserva».
+Estado del ADR: propuesta.
+&
+\href{https://github.com/Danxxx777/clab-pfc-7a/blob/main/docs/adr/ADR-004.md}{ADR-004}
+\\ \hline
+Ejecución de los dos JAR desde terminales independientes, según README de E1.
+&
+Dockerfiles y Compose: \href{https://github.com/Danxxx777/clab-pfc-7a/commit/8b29b7e}{\texttt{8b29b7e}}.
+Registro de la prueba: \href{https://github.com/Danxxx777/clab-pfc-7a/commit/67d2b70}{\texttt{67d2b70}}.
+&
+ADR-005: «Una imagen multietapa por servicio, construida desde la raíz para acceder al Wrapper y al POM padre».
+Estado: propuesto para E2; verificación inicial de dos servicios, sin Gateway ni persistencia.
+&
+\href{https://github.com/Danxxx777/clab-pfc-7a/blob/main/docs/adr/ADR-005.md}{ADR-005}
+\\ \hline
 \end{longtable}

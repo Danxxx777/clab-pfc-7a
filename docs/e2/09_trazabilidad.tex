@@ -6,27 +6,27 @@ ni implementación de las operaciones.
 
 \begin{longtable}{|p{.13\textwidth}|p{.24\textwidth}|p{.29\textwidth}|p{.18\textwidth}|}
 \hline
-RF / HU & Alcance de E1 & Servicio propuesto & Contrato E2 \\ \hline
+RF / HU & Alcance de E1 & Servicio propuesto & Contrato localizado \\ \hline
 \endfirsthead
 \hline
-RF / HU & Alcance de E1 & Servicio propuesto & Contrato E2 \\ \hline
+RF / HU & Alcance de E1 & Servicio propuesto & Contrato localizado \\ \hline
 \endhead
-RF-01 / HU-01 & Autenticación & Identidad y Académico & Sin definir \\ \hline
-RF-02 / HU-02 & Permisos por rol & Identidad y Académico & Sin definir \\ \hline
-RF-03 / HU-03 & Catálogo de laboratorios & Laboratorios y Recursos & Sin definir \\ \hline
-RF-04 / HU-04 & Disponibilidad & Reservas y Agenda & Sin definir \\ \hline
-RF-05 / HU-05 & Gestión de reservas & Reservas y Agenda & Sin definir \\ \hline
-RF-06 / HU-06 & Conflictos de horario & Reservas y Agenda & Sin definir \\ \hline
-RF-07 / HU-07 & Inventario & Laboratorios y Recursos & Sin definir \\ \hline
-RF-08 / HU-08 & Estado de equipos & Laboratorios y Recursos & Sin definir \\ \hline
-RF-09 / HU-09 & Reporte de fallas & Laboratorios y Recursos & Sin definir \\ \hline
-RF-10 / HU-10 & Seguimiento de fallas & Laboratorios y Recursos & Sin definir \\ \hline
-RF-11 / HU-11 & Bloqueos institucionales & Reservas y Agenda & Sin definir \\ \hline
-RF-12 / HU-12 & Asistencia & Reservas y Agenda & Sin definir \\ \hline
-RF-13 / HU-13 & Reportes de uso & Información y Avisos & Sin definir \\ \hline
-RF-14 / HU-14 & Auditoría & Origen en cada servicio; vista en Información y Avisos & Sin definir \\ \hline
-RF-15 / HU-15 & Avisos internos & Información y Avisos & Sin definir \\ \hline
-RF-16 / HU-16 & Información académica & Identidad y Académico & Sin definir \\ \hline
+\mbox{RF-01}\newline \mbox{HU-01} & Autenticación & Identidad y Académico & Propuesta individual \\ \hline
+\mbox{RF-02}\newline \mbox{HU-02} & Permisos por rol & Identidad y Académico & Propuesta individual \\ \hline
+\mbox{RF-03}\newline \mbox{HU-03} & Catálogo de laboratorios & Laboratorios y Recursos & Sin contrato localizado \\ \hline
+\mbox{RF-04}\newline \mbox{HU-04} & Disponibilidad & Reservas y Agenda & Propuesta individual \\ \hline
+\mbox{RF-05}\newline \mbox{HU-05} & Gestión de reservas & Reservas y Agenda & Propuesta individual \\ \hline
+\mbox{RF-06}\newline \mbox{HU-06} & Conflictos de horario & Reservas y Agenda & Propuesta individual \\ \hline
+\mbox{RF-07}\newline \mbox{HU-07} & Inventario & Laboratorios y Recursos & Sin contrato localizado \\ \hline
+\mbox{RF-08}\newline \mbox{HU-08} & Estado de equipos & Laboratorios y Recursos & Sin contrato localizado \\ \hline
+\mbox{RF-09}\newline \mbox{HU-09} & Reporte de fallas & Laboratorios y Recursos & Sin contrato localizado \\ \hline
+\mbox{RF-10}\newline \mbox{HU-10} & Seguimiento de fallas & Laboratorios y Recursos & Sin contrato localizado \\ \hline
+\mbox{RF-11}\newline \mbox{HU-11} & Bloqueos institucionales & Reservas y Agenda & Sin contrato localizado \\ \hline
+\mbox{RF-12}\newline \mbox{HU-12} & Asistencia & Reservas y Agenda & Sin contrato localizado \\ \hline
+\mbox{RF-13}\newline \mbox{HU-13} & Reportes de uso & Información y Avisos & Sin contrato localizado \\ \hline
+\mbox{RF-14}\newline \mbox{HU-14} & Auditoría & Origen en cada servicio; vista en Información y Avisos & Propuesta individual \\ \hline
+\mbox{RF-15}\newline \mbox{HU-15} & Avisos internos & Información y Avisos & Sin contrato localizado \\ \hline
+\mbox{RF-16}\newline \mbox{HU-16} & Información académica & Identidad y Académico & Propuesta individual \\ \hline
 \end{longtable}
 
 \subsection{Dependencias y cierre de la matriz}
@@ -35,16 +35,36 @@ de Laboratorios y autorización de Identidad. La auditoría se registra en el
 servicio que modifica los datos; su vista central no sustituye al registro local.
 Estas reglas proceden de la propuesta de ADR-001.
 
-Para cerrar esta matriz necesitamos que Arquitectura confirme los límites y
-la propiedad de los datos en ADR-003. Después, Desarrollo debe relacionar cada
-fila con las operaciones de \texttt{api/openapi.yaml} o con los eventos de
-ADR-004. Calidad debe comprobar la correspondencia con el contrato y la prueba.
-Mientras esas relaciones estén sin definir, la trazabilidad de E2 está incompleta.
+ADR-003 no registra todavía una decisión sobre los límites y la propiedad
+de los datos. El contrato grupal \texttt{api/openapi.yaml} no contiene
+operaciones y ADR-004 no define eventos. Las relaciones transcritas del
+contrato individual conservan su estado de propuesta. No consta aún la
+verificación de correspondencia entre el contrato grupal y la prueba de E2.
 
 \subsection{Diferencia de identificadores detectada en E1}
 La sección de arquitectura conserva referencias RF-P01 a RF-P04, mientras
 la sección funcional integrada utiliza HU-01 a HU-16 y RF-01 a RF-16.
 No asumimos equivalencias por el número: por ejemplo, el cierre operativo
 descrito como RF-P04 en ADR-001 no equivale por nombre a RF-04
-(disponibilidad). Necesitamos confirmar la correspondencia por comportamiento
-antes de cerrar el registro de cambios, los ADR y la matriz.
+(disponibilidad). No hay una correspondencia confirmada entre ambos
+conjuntos de identificadores en el registro de cambios y los ADR de E2.
+
+\subsection{Relaciones registradas en la propuesta individual}
+\noindent\textbf{Fuente:} campo \texttt{x-requisitos} de
+\path{docs/api/Byron-Daniel-Loor-Mendoza/openapi.yaml}, incorporado en
+\href{https://github.com/Danxxx777/clab-pfc-7a/commit/7c893e6}{\texttt{7c893e6}}.
+La tabla transcribe la propuesta de GA-TL-03; no acredita su adopción como
+contrato grupal de E2 ni la implementación de las operaciones.
+\begin{longtable}{|p{.09\textwidth}|p{.40\textwidth}|p{.35\textwidth}|}
+\hline
+Método & Ruta propuesta & Requisitos registrados \\ \hline
+\endfirsthead
+\hline
+Método & Ruta propuesta & Requisitos registrados \\ \hline
+\endhead
+GET & \path|/api/v1/reservas| & RF-05 / HU-05; RF-01 / HU-01 y RF-02 / HU-02 \\ \hline
+POST & \path|/api/v1/reservas| & RF-05 / HU-05; RF-06 / HU-06; RF-16 / HU-16 \\ \hline
+GET & \path|/api/v1/reservas/{idReserva}| & RF-05 / HU-05; RF-02 / HU-02 \\ \hline
+PATCH & \path|/api/v1/reservas/{idReserva}| & RF-05 / HU-05; RF-14 / HU-14 \\ \hline
+GET & \path|/api/v1/disponibilidades| & RF-04 / HU-04; RF-06 / HU-06 \\ \hline
+\end{longtable}
