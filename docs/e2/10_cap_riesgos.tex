@@ -1,3 +1,34 @@
 \section{CAP, PACELC y riesgos}
+
 \subsection{Decisiones por servicio y operación}
+
+Estas prioridades corresponden al diseño propuesto. Para confirmar una
+reserva, la prioridad ante una partición es proteger la consistencia
+de la ocupación. Si Reservas pierde el acceso a su almacén autorizado o
+a las dependencias necesarias para autorizar la operación y comprobar
+el laboratorio, la confirmación se interrumpe. En condiciones normales,
+se acepta la latencia de la consulta de catálogo y de la transacción
+local para aplicar las reglas antes de responder.
+
+Para Laboratorios, un cambio de estado operativo requiere el acceso al
+almacén que registra el estado vigente. La lectura de catálogo usada
+para confirmar una reserva debe ofrecer ese estado con la vigencia que
+acuerde el equipo. Queda pendiente definir una política de caché para
+listados informativos, donde la latencia y la tolerancia a datos
+desactualizados pueden evaluarse por separado. Estas decisiones no
+presuponen replicación en la prueba de concepto.
+
 \subsection{Riesgos y mitigaciones}
+
+\begin{description}
+  \item[Confirmaciones concurrentes.] Comprobar solapamientos y
+  registrar la ocupación dentro de la misma transacción, con el bloqueo
+  por laboratorio de ADR-001. Verificar con dos solicitudes simultáneas.
+  \item[Catálogo inaccesible.] Interrumpir la confirmación antes de
+  escribir y distinguir el fallo de comunicación del rechazo por
+  laboratorio deshabilitado, como propone ADR-004.
+  \item[Cierre operativo concurrente.] El estado puede cambiar entre
+  la consulta y la escritura. Acordar con Laboratorios el mecanismo
+  de coordinación y comprobar este caso antes de implementar la
+  confirmación completa.
+\end{description}
