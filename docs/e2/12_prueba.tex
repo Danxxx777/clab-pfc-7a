@@ -23,7 +23,10 @@ contraseñas de las capturas.
 La figura~\ref{fig:e2-arranque-saludable} muestra los siete contenedores
 en estado saludable. El Gateway fue la única entrada publicada en el
 anfitrión. La figura~\ref{fig:e2-validacion-openapi} registra la validación
-del contrato de E2 sin errores.
+del contrato OpenAPI 0.2.0 en \texttt{210aabd}, mediante
+\path{scripts/validar_openapi.py}. El validador comprobó 68 operaciones
+en 49 rutas. El contrato identifica cinco operaciones implementadas y
+63 diseñadas.
 
 \begin{figure}[H]
   \centering
@@ -35,7 +38,7 @@ del contrato de E2 sin errores.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.86\linewidth]{../evidencias/capturas/02-openapi.png}
-  \caption{Validación de \texttt{api/openapi.yaml} en el commit de aceptación.}
+  \caption{Validación de \texttt{api/openapi.yaml} en el commit \texttt{210aabd}.}
   \label{fig:e2-validacion-openapi}
 \end{figure}
 
@@ -59,7 +62,9 @@ En ambos casos el cuerpo JSON cumplió el esquema del contrato.
 \end{figure}
 
 \subsection{Resultados y evidencias}
-También se detuvo Laboratorios en el mismo commit. El Gateway devolvió
+La ejecución sobre \texttt{210aabd} confirmó los siete contenedores
+saludables y las respuestas HTTP~200 y HTTP~401 del Gateway frente al
+contrato actualizado. También se detuvo Laboratorios y el Gateway devolvió
 HTTP~503. El cuerpo indicó \texttt{DEPENDENCIA\_NO\_DISPONIBLE}.
 Al restaurar Laboratorios, la consulta recuperó el HTTP~200 sin reiniciar
 Reservas. Una sesión ya emitida siguió válida tras recrear
