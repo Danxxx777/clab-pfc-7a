@@ -15,25 +15,24 @@ prácticas que afectan al tamaño y al mantenimiento de las imágenes
 \cite{rosa2024Dockerfiles}.
 
 \subsection{Servicios, bases de datos y Gateway}
-La configuración inicial despliega Laboratorios y Reservas para comprobar
-el flujo HTTP del esqueleto. La integración de las bases y sus migraciones
-depende de los servicios de E2. La demostración autenticada por el Gateway
-se verificará al disponer de su implementación y del contrato OpenAPI.
+La configuración de E2 agrega Gateway e Identidad y activa el perfil
+\texttt{e2} de Laboratorios y Reservas. Cada servicio propietario usa
+una instancia PostgreSQL, una base y un usuario independientes. El
+Gateway publica su puerto en la interfaz local del anfitrión.
 
 \subsection{Redes, volúmenes y variables}
-Los servicios se comunican en una red bridge de Compose. Reservas resuelve
-el nombre interno \texttt{laboratorios}. El puerto de diagnóstico de
-Reservas se enlaza a la interfaz local y puede configurarse mediante
-\texttt{CLAB\_RESERVAS\_HOST\_PORT}. El esqueleto utiliza datos en memoria.
-Los volúmenes se incorporarán al integrar el almacenamiento de cada
-servicio.
+Compose usa una red para las aplicaciones y una red interna por base
+de datos. Cada instancia tiene su propio volumen persistente. La
+configuración requiere credenciales locales independientes. Identidad
+es el único servicio que recibe el secreto de firma JWT.
 
 \subsection{Salud y orden de arranque}
-Compose inicia Reservas cuando Laboratorios supera su comprobación HTTP.
-La comprobación de Reservas realiza la consulta a Laboratorios, de modo que
-refleja el estado del flujo completo.
+Los servicios esperan la salud de sus bases y el Gateway espera la salud
+de los tres servicios. Se comprueba \texttt{/health} en los cuatro
+procesos. En Reservas, esa ruta consulta su propia base. La caída de
+Laboratorios se observa al invocar el flujo protegido por el Gateway.
 
-El 3 de diciembre de 2026 se construyeron las imágenes y los dos
+En la versión inicial de dos servicios, el 3 de diciembre de 2026 se construyeron las imágenes y los dos
 contenedores alcanzaron el estado saludable en un clon limpio del commit
 \texttt{8b29b7e}. Desde el anfitrión se hizo una solicitud al endpoint de
 comunicación de Reservas en cada estado de Laboratorios. La primera
@@ -42,5 +41,10 @@ devolvió HTTP~503 en 2,051\,s. Tras iniciar Laboratorios y esperar su
 estado saludable, se obtuvo HTTP~200 en 14,183\,ms con el mismo cuerpo
 JSON de la primera respuesta. Reservas mantuvo el mismo proceso durante
 las tres etapas. Esta ejecución comprueba el arranque y la recuperación
-del flujo directo del esqueleto. La validación completa de RNF-05 y la
-prueba autenticada por el Gateway siguen pendientes.
+del flujo directo del esqueleto. El 5 de diciembre de 2026 los siete
+contenedores de E2 alcanzaron el estado saludable sobre la base
+\texttt{c541d2c}. El Gateway devolvió HTTP~401 sin token y HTTP~200
+con token. Con Laboratorios detenido devolvió HTTP~503 y recuperó
+HTTP~200 al restaurarlo, sin reiniciar Reservas. Se verificó que
+la sesión persistiera al recrear Identidad. RNF-05 sigue pendiente
+de la consulta real de disponibilidad y la confirmación de una reserva.

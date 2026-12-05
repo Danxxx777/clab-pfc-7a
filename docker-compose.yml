@@ -1,39 +1,145 @@
 name: clab-e2
 
+x-postgres: &postgres
+  image: postgres:17.12-bookworm
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+    interval: 5s
+    timeout: 4s
+    retries: 12
+    start_period: 10s
+
+x-http-health: &http-health
+  interval: 5s
+  timeout: 5s
+  retries: 12
+  start_period: 20s
+
 services:
+  db-identidad:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: clab_identidad
+      POSTGRES_USER: clab_identidad_app
+      POSTGRES_PASSWORD: ${IDENTIDAD_DB_PASSWORD:?Completa IDENTIDAD_DB_PASSWORD en .env}
+    networks: [datos-identidad]
+    volumes: [identidad-datos:/var/lib/postgresql/data]
+
+  db-laboratorios:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: clab_laboratorios
+      POSTGRES_USER: clab_laboratorios_app
+      POSTGRES_PASSWORD: ${LABORATORIOS_DB_PASSWORD:?Completa LABORATORIOS_DB_PASSWORD en .env}
+    networks: [datos-laboratorios]
+    volumes: [laboratorios-datos:/var/lib/postgresql/data]
+
+  db-reservas:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: clab_reservas
+      POSTGRES_USER: clab_reservas_app
+      POSTGRES_PASSWORD: ${RESERVAS_DB_PASSWORD:?Completa RESERVAS_DB_PASSWORD en .env}
+    networks: [datos-reservas]
+    volumes: [reservas-datos:/var/lib/postgresql/data]
+
+  identidad:
+    build:
+      context: .
+      dockerfile: src/servicio-identidad/Dockerfile
+    environment:
+      IDENTIDAD_DB_URL: jdbc:postgresql://db-identidad:5432/clab_identidad
+      IDENTIDAD_DB_USER: clab_identidad_app
+      IDENTIDAD_DB_PASSWORD: ${IDENTIDAD_DB_PASSWORD:?Completa IDENTIDAD_DB_PASSWORD en .env}
+      CLAB_INTERNAL_KEY: ${CLAB_INTERNAL_KEY:?Completa CLAB_INTERNAL_KEY en .env}
+      CLAB_JWT_SECRET_BASE64: ${CLAB_JWT_SECRET_BASE64:?Completa CLAB_JWT_SECRET_BASE64 en .env}
+      CLAB_BOOTSTRAP_USER: ${CLAB_BOOTSTRAP_USER:?Completa CLAB_BOOTSTRAP_USER en .env}
+      CLAB_BOOTSTRAP_PASSWORD_HASH: ${CLAB_BOOTSTRAP_PASSWORD_HASH:?Completa CLAB_BOOTSTRAP_PASSWORD_HASH en .env}
+    depends_on:
+      db-identidad:
+        condition: service_healthy
+    healthcheck:
+      <<: *http-health
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:8083/health"]
+    networks: [clab, datos-identidad]
+
   laboratorios:
     build:
       context: .
       dockerfile: src/servicio-laboratorios/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: e2
+      IDENTIDAD_URL: http://identidad:8083
+      CLAB_INTERNAL_KEY: ${CLAB_INTERNAL_KEY:?Completa CLAB_INTERNAL_KEY en .env}
+      LABORATORIOS_DB_URL: jdbc:postgresql://db-laboratorios:5432/clab_laboratorios
+      LABORATORIOS_DB_USER: clab_laboratorios_app
+      LABORATORIOS_DB_PASSWORD: ${LABORATORIOS_DB_PASSWORD:?Completa LABORATORIOS_DB_PASSWORD en .env}
+    depends_on:
+      db-laboratorios:
+        condition: service_healthy
+      identidad:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "4", "http://127.0.0.1:8081/api/laboratorios/info"]
-      interval: 5s
-      timeout: 5s
-      retries: 6
-      start_period: 20s
-    networks:
-      - clab
+      <<: *http-health
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:8081/health"]
+    networks: [clab, datos-laboratorios]
 
   reservas:
     build:
       context: .
       dockerfile: src/servicio-reservas/Dockerfile
     environment:
+      SPRING_PROFILES_ACTIVE: e2
+      IDENTIDAD_URL: http://identidad:8083
       LABORATORIOS_URL: http://laboratorios:8081
+      CLAB_INTERNAL_KEY: ${CLAB_INTERNAL_KEY:?Completa CLAB_INTERNAL_KEY en .env}
+      RESERVAS_DB_URL: jdbc:postgresql://db-reservas:5432/clab_reservas
+      RESERVAS_DB_USER: clab_reservas_app
+      RESERVAS_DB_PASSWORD: ${RESERVAS_DB_PASSWORD:?Completa RESERVAS_DB_PASSWORD en .env}
     depends_on:
+      db-reservas:
+        condition: service_healthy
+      identidad:
+        condition: service_healthy
+    healthcheck:
+      <<: *http-health
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:8082/health"]
+    networks: [clab, datos-reservas]
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      IDENTIDAD_URL: http://identidad:8083
+      LABORATORIOS_URL: http://laboratorios:8081
+      RESERVAS_URL: http://reservas:8082
+      CLAB_INTERNAL_KEY: ${CLAB_INTERNAL_KEY:?Completa CLAB_INTERNAL_KEY en .env}
+      GATEWAY_REQUESTS_PER_MINUTE: ${GATEWAY_REQUESTS_PER_MINUTE:-120}
+    depends_on:
+      identidad:
+        condition: service_healthy
       laboratorios:
         condition: service_healthy
-    ports:
-      - "127.0.0.1:${CLAB_RESERVAS_HOST_PORT:-18082}:8082"
+      reservas:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "--max-time", "4", "http://127.0.0.1:8082/api/reservas/comunicacion"]
-      interval: 5s
-      timeout: 5s
-      retries: 6
-      start_period: 20s
-    networks:
-      - clab
+      <<: *http-health
+      test: ["CMD", "curl", "-fsS", "--max-time", "4", "http://127.0.0.1:8080/health"]
+    ports:
+      - "127.0.0.1:${CLAB_GATEWAY_HOST_PORT:-8080}:8080"
+    networks: [clab]
 
 networks:
-  clab:
-    driver: bridge
+  clab: {}
+  datos-identidad:
+    internal: true
+  datos-laboratorios:
+    internal: true
+  datos-reservas:
+    internal: true
+
+volumes:
+  identidad-datos:
+  laboratorios-datos:
+  reservas-datos:
