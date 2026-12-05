@@ -1,18 +1,24 @@
 # Desarrollo — Ejecución, validación y demostración
 
-## Incremento inicial de E2
+## Desarrollo de E2
 
 Documento la nueva base en [integración E2](integracion-e2.md): Gateway,
 Identidad, perfil protegido `e2`, variables, bases independientes y rutas
-de salud. El contrato ejecutable inicial está en
-[`api/openapi.yaml`](../../api/openapi.yaml). No lo presento todavía como
-contrato completo de E1 ni como integración de Docker terminada.
+de salud. El contrato grupal está en
+[`api/openapi.yaml`](../../api/openapi.yaml).
+En [contrato E2](contrato-e2.md) documento las dieciséis historias de E1,
+sus operaciones, ejemplos y reglas REST. Distingo diseño de implementación:
+la ampliación del contrato no registra nuevas rutas ejecutables ni modifica
+la integración Docker publicada por Calidad.
 
-Para este incremento utilizo OpenAI GPT-6.1 Sol en la preparación del código,
+Para estos incrementos utilizo OpenAI GPT-6.1 Sol en la preparación del código,
 contrato, pruebas y documentación. Distingo las pruebas automatizadas de
 la ejecución personal y de la validación de Compose por el equipo. No atribuyo
 aprobación de Arquitectura a las decisiones que conservan estado propuesto.
 Los resultados y límites de comprobación constan en la guía de integración.
+Para el contrato uso validación OpenAPI, comprobación automatizada de ejemplos,
+referencias y cobertura RF/HU; contrasto las rutas implementadas con la base
+ejecutable y mantengo las pruebas de negocio como pendientes.
 
 Complemento del [README de la raíz](../../README.md), que conserva los aportes
 existentes. No cambia el runtime ni la implementación de los compañeros.

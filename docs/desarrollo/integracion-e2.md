@@ -160,8 +160,10 @@ contraseña incorrecta. No muestro JWT ni contraseñas en capturas o videos.
 | `GET /health` | Gateway local | Proceso, sin autenticación |
 
 No relaciono estas rutas de diagnóstico con RF-03–RF-16 como si ya
-implementaran sus funciones. El contrato grupal inicial está en
-`api/openapi.yaml`; la cobertura completa de E1 sigue pendiente.
+implementaran sus funciones. El contrato actual está en `api/openapi.yaml`
+y amplía la cobertura de diseño de E1 según
+[contrato E2](contrato-e2.md). Esa ampliación conserva las rutas ejecutables
+de esta base y marca como diseñadas las nuevas operaciones de negocio.
 
 ## Fallos, límites y seguridad pendiente
 
@@ -210,24 +212,29 @@ adicionales de pdfLaTeX, sin errores, referencias indefinidas ni desbordes
 registrados en la última pasada. No sustituyo el PDF grupal con esa salida
 de comprobación ni afirmo una revisión visual.
 
-Mantengo pendientes la ejecución con PostgreSQL, la construcción de imágenes,
-Compose desde clon limpio y la ejecución personal del equipo. No tengo acceso
-al motor Docker en el entorno de comprobación. Las pruebas anteriores no
+Mi comprobación independiente con PostgreSQL y Compose sigue pendiente:
+no tengo acceso al motor Docker en este entorno. Calidad registra en
+ADR-005 y en el commit `5012727`, integrado en `30e4471`, su ejecución de
+siete contenedores saludables, llamadas 401/200, caída y recuperación
+503/200 y continuidad de sesión al recrear Identidad. Conservo esa procedencia
+sin presentar el reporte ajeno como una ejecución propia.
+Las pruebas anteriores no
 acreditan confirmaciones de reservas, persistencia tras reiniciar procesos,
 concurrencia ni los objetivos de rendimiento.
 
 ## Base documental
 
-Conservo las decisiones y su estado propuesto en ADR-001 a ADR-004, sin
-atribuir aprobación colectiva. Uso ADR-005 como interfaz de despliegue inicial;
+Conservo el estado propuesto de ADR-001 a ADR-003, sin atribuir aprobación
+colectiva. Incorporo ADR-004 actualizado en `27da839`, que fija los límites
+de 2 s de conexión y 2 s de lectura, un intento y 503 antes de registrar
+la reserva si falla Laboratorios; la confirmación sigue pendiente de
+implementación. Uso ADR-005 como interfaz de despliegue inicial;
 la integración de nuevos contenedores requiere actualizar Compose y sus
-healthchecks. Conservo Dockerfiles y Compose existentes sin cambios en este bloque.
-
-**Compatibilidad de construcción Docker pendiente:** los Dockerfiles actuales
-copian solo los POM de Laboratorios y Reservas. Al ampliar los módulos del POM
-raíz, necesito copiar también `gateway/pom.xml` y
-`src/servicio-identidad/pom.xml` antes de invocar Maven en ambas etapas de
-construcción existentes. Sin esas copias Maven no puede leer el reactor.
-No doy por operativo `docker compose up` hasta integrar ese ajuste, las imágenes
-nuevas, las bases y las variables. Para Gateway, el POM padre queda en `../pom.xml`;
-para Identidad, en `../../pom.xml`. La raíz es el contexto de construcción.
+healthchecks. La integración de Calidad ya está publicada en `30e4471`:
+conservo Dockerfiles y Compose sin cambios en este bloque.
+Los Dockerfiles actualizados incluyen los POM nuevos del reactor.
+Para Gateway, el POM padre queda en `../pom.xml`; para Identidad, en
+`../../pom.xml`. La raíz es el contexto de construcción.
+Uso el README general y `.env.example` publicados por Calidad para el
+arranque con Compose, sin sustituirlos con las instrucciones de ejecución
+directa por JAR de esta guía.

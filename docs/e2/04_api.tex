@@ -1,35 +1,111 @@
 \section{Contrato del API REST}
+\label{sec:contrato-e2}
+
 \subsection{Recursos, versionado y paginación}
-La versión 0.1.0 de \texttt{api/openapi.yaml} documenta la emisión de token,
-las dos consultas protegidas de diagnóstico y la salud del Gateway.
-Se usa el prefijo \texttt{/api/v1} para las rutas públicas, JSON y errores
-con campo \texttt{codigo}. No se necesita paginación en estas consultas
-unitarias. Los contratos individuales de GA-TL-03 se conservan sin cambios.
-Este incremento no constituye todavía el contrato grupal completo de los
-dieciséis requisitos de E1; su ampliación y la matriz definitiva siguen pendientes.
+La versión 0.2.0 de \texttt{api/openapi.yaml} especifica las dieciséis
+historias RF-01--RF-16/HU-01--HU-16 conservadas en E1. Se mantienen los
+cuatro dominios de ADR-001: Identidad y Académico, Laboratorios y Recursos,
+Reservas y Agenda e Información y Avisos. El campo \texttt{x-servicio}
+identifica al propietario y \texttt{x-destino} indica el módulo.
+La correspondencia detallada de cada operación está en
+\path{docs/desarrollo/contrato-e2.md}; esta relación cubre diseño,
+no implementación.
+
+Se usan recursos plurales bajo \texttt{/api/v1}, JSON y verbos HTTP:
+GET para consultar, POST para crear o iniciar un trámite, PUT para
+reemplazar un estado identificado, PATCH para modificaciones parciales
+y DELETE para revocar la sesión actual. Los listados usan
+\texttt{page} desde cero y \texttt{size} entre 1 y 100, con
+\texttt{items}, \texttt{totalElements} y \texttt{totalPages}.
+Una página vacía devuelve 200, no 404. Se ordena por identificador;
+en Reservas, por inicio e identificador.
+
+Se usan UUID para reservas, bloqueos, avisos y solicitudes; identificadores
+enteros positivos para catálogo y referencias académicas; y
+\texttt{usuario} para las cuentas. Se refina así la propuesta individual
+de GA-TL-03, que usaba enteros ilustrativos para reservas, sin sobrescribirla.
+Se conservan \texttt{laboratorioId}, \texttt{inicio}, \texttt{fin},
+\texttt{actividad} y \texttt{participantes}, y se añaden
+\texttt{periodoId} y \texttt{asignaturaId} para la vinculación académica.
+No se mezclan los nombres de campos de las distintas propuestas individuales.
+
+Los instantes usan ISO 8601 con zona; las franjas son
+\texttt{[inicio,fin)}. Dos reservas contiguas no se solapan. Los horarios
+académicos usan hora local en \texttt{America/Guayaquil}. La condición
+fin posterior a inicio, la capacidad y la concurrencia requieren validación
+de negocio; no quedan garantizadas por un esquema de datos.
+Se documentan reservas individuales; no se afirma cobertura de recurrencias
+semestrales del legado fuera del alcance explícito de las historias usadas.
 
 \subsection{Formato único de errores y seguridad}
-Los errores controlados de las rutas iniciales contienen \texttt{codigo}.
-Se distinguen 400 para JSON ilegible, 401 para autenticación inválida,
-403 para alcance insuficiente, 429 para cuota agotada y 503 para dependencia
-indisponible. Las rutas de diagnóstico requieren Bearer JWT; el inicio
-de sesión y la salud del Gateway no lo requieren.
+Se conserva \texttt{codigo} como campo obligatorio del error, compatible con
+la base ejecutable. \texttt{mensaje}, \texttt{detalles} y
+\texttt{alternativas} son opcionales. Se distinguen 400 para solicitud
+inválida, 401 para sesión inválida, 403 para permiso insuficiente, 404
+para recurso inexistente, 409 para conflicto, 410 para cursor expirado,
+429 para cuota agotada, 500 para fallo interno y 503 para dependencia
+indisponible, según las respuestas de cada endpoint.
+No se incluyen trazas, contraseñas, hashes o tokens en mensajes de error.
+
+Las operaciones protegidas declaran Bearer JWT y su permiso en
+\texttt{x-permiso}. Se combina permiso y alcance del recurso:
+reservas propias para docentes, carreras autorizadas para coordinación
+y laboratorios asignados para administración de laboratorio.
+La base actual solo emite \texttt{diagnostico:leer}; los permisos de
+negocio siguen diseñados. Las interfaces internas exigen conjuntamente
+JWT y \texttt{X-Clab-Internal-Key}, usan el servidor de su servicio
+y no se publican mediante el Gateway.
 
 \subsection{Endpoints representativos}
-\begin{itemize}
-\item \texttt{POST /api/v1/auth/token}: recibe \texttt{usuario} y
-\texttt{password}; devuelve \texttt{access\_token}, tipo Bearer y
-\texttt{expires\_in=900}. La respuesta no debe almacenarse en caché.
-\item \texttt{GET /api/v1/laboratorios/info}: devuelve el nombre del
-servicio y su mensaje de diagnóstico, con sesión válida.
-\item \texttt{GET /api/v1/reservas/comunicacion}: devuelve el diagnóstico
-anidado de Laboratorios; si la dependencia falla devuelve 503.
-\end{itemize}
-Los ejemplos completos y los esquemas están en el archivo OpenAPI.
-Ninguna de estas consultas crea una reserva.
+\paragraph{Emisión de sesión, implementada.}
+\texttt{POST /api/v1/auth/token} recibe \texttt{usuario} y
+\texttt{password}; devuelve 200 con \texttt{access\_token}, tipo Bearer y
+\texttt{expires\_in=900}, con \texttt{Cache-Control: no-store}.
+Una contraseña incorrecta devuelve 401; campos obligatorios ausentes,
+400. La implementación actual no entrega token de renovación.
+
+\paragraph{Confirmación de reserva, diseñada.}
+\texttt{POST /api/v1/reservas} recibe laboratorio, franja, actividad,
+participantes y referencias académicas. El propietario procede de la sesión,
+no del cuerpo. Se exige \texttt{Idempotency-Key}, retenida por usuario y
+operación durante 24 horas: creación nueva devuelve 201 y
+\texttt{Location}; igual clave y cuerpo reproduce el resultado con 200;
+otro cuerpo devuelve 409. Tras perder la respuesta se consulta
+\texttt{GET /api/v1/reservas/solicitudes} con la clave, sin generar
+automáticamente un nuevo intento.
+
+Se consultan autorización, referencias académicas y catálogo mediante
+sus interfaces. Bajo el mismo bloqueo estable por laboratorio se comprueban
+barrera y solapamiento, y se persisten reserva, ocupación, auditoría,
+cambio durable y resultado idempotente en una transacción local.
+ADR-004 actualizado fija 2 segundos para conectar y 2 para leer Laboratorios,
+un único intento y 503 antes de registrar la reserva si la consulta falla.
+No se interpreta ese presupuesto por fases como tiempo máximo total.
+Un conflicto devuelve 409 con alternativas, incluso vacías.
+Todo este flujo de confirmación permanece pendiente de implementación
+y comprobación experimental.
+
+\paragraph{Disponibilidad, diseñada.}
+\texttt{GET /api/v1/disponibilidades} recibe
+\texttt{laboratorioId}, \texttt{inicio} y \texttt{fin}; devuelve 200 con
+\texttt{disponible}, motivos y alternativas.
+Una reserva, bloqueo, barrera o estado no operativo puede indicar
+indisponibilidad; la caída de una dependencia produce 503.
+La consulta no garantiza que la franja siga libre al confirmar.
+Los cuerpos completos, ejemplos y respuestas se especifican en OpenAPI.
+Todos los datos de ejemplo son ficticios.
 
 \subsection{Validación del contrato}
-La validación automatizada del incremento inicial comprueba OpenAPI y
-los cuerpos de nueve solicitudes contra cuatro procesos Java reales, usando
-tres bases H2 independientes en memoria como apoyo de prueba.
-No equivale a validar PostgreSQL, Compose ni la cobertura funcional completa.
+El script \path{scripts/validar_openapi.py} valida estructura OpenAPI,
+referencias internas, ejemplos de parámetros, cuerpos y cabeceras,
+identificadores únicos, permisos, cobertura RF/HU y los límites de ADR-004.
+Las dependencias directas se fijan en
+\path{scripts/requirements-openapi.txt}. Se incluyen contrapruebas para
+rechazar laboratorio ausente, cero participantes y propietario inyectado.
+
+Se distinguen cinco interfaces implementadas y las operaciones de negocio
+diseñadas mediante \texttt{x-estado}. Ampliar el contrato no registra esas
+rutas en el Gateway ni demuestra autorización efectiva, transacciones,
+PostgreSQL, Compose o concurrencia.
+Las comprobaciones HTTP de la base ejecutable se contrastan únicamente
+con las interfaces implementadas; no se atribuyen a las rutas diseñadas.

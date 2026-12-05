@@ -10,4 +10,6 @@ de la solicitud. No se implementan reintentos ni circuit breaker en esta base.
 Ante una dependencia inaccesible se devuelve 503; sin token se devuelve 401.
 La consulta inicial es un diagnóstico sin escritura. Por ello, observar
 503 no valida todavía que una confirmación fallida no registre reservas.
-Se conserva como propuesta de ADR-004 no confirmar cuando falla el catálogo.
+ADR-004 actualizado el 5 de diciembre fija un intento automático y 503
+antes de registrar una reserva cuando falla el catálogo; el contrato
+incorpora esa decisión y mantiene su implementación pendiente.
