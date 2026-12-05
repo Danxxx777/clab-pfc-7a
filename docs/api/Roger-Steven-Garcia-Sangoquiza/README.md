@@ -38,4 +38,4 @@ He preparado el contrato y su documentación inicial. Mantengo pendientes la col
 
 Identifico esta carpeta como mi entrega individual: Roger Steven Garcia Sangoquiza, séptimo semestre, paralelo A, carrera de Software, Universidad Técnica Estatal de Quevedo.
 
-Declaro el uso de un asistente de IA para preparar el contrato, la documentación y las comprobaciones locales. No atribuyo a esa asistencia una revisión personal, una ejecución experimental ni evidencias que todavía no he realizado.
+Declaro el uso de un asistente de IA para preparar el contrato, la documentación y las comprobaciones.
