@@ -1,0 +1,406 @@
+openapi: 3.0.3
+info:
+  title: CLAB — API de Reservas y Agenda
+  version: 1.0.0
+  description: |
+    Propongo este contrato para el servicio Reservas y Agenda de CLAB.
+    Documento RF-04 (disponibilidad), RF-05 (reservas) y RF-06 (conflictos),
+    con autorización diferenciada según RF-02.
+    No presento este diseño como una implementación del servidor existente.
+    Uso datos ficticios de ejemplo y fechas con zona horaria explícita.
+    Delimito reservas individuales; no especifico aquí recurrencias semestrales.
+servers:
+  - url: https://reservas.clab.example
+    description: URL ilustrativa; no corresponde a un servidor operativo
+tags:
+  - name: Reservas
+    description: Consulta, creación y cancelación de reservas individuales
+  - name: Disponibilidades
+    description: Consulta de una franja por laboratorio
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/reservas:
+    get:
+      tags: [Reservas]
+      operationId: listarReservas
+      summary: Consultar reservas con paginación
+      description: |
+        Propongo que un docente consulte solo sus reservas; un coordinador, las de
+        su carrera; un administrador de laboratorio, las de sus laboratorios;
+        y un administrador del sistema, todas. Ordeno por inicio e id ascendentes.
+        Un listado sin coincidencias devuelve 200 con items vacío; 404 corresponde
+        a un laboratorioId de filtro inexistente, no a una página vacía.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: laboratorioId
+          in: query
+          required: false
+          schema: {type: integer, format: int64, minimum: 1}
+          example: 3
+      responses:
+        '200':
+          description: Página de reservas visibles para el usuario
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PaginaReservas'}
+              example:
+                items:
+                  - id: 42
+                    laboratorioId: 3
+                    solicitanteCorreo: docente@example.edu
+                    inicio: '2026-12-07T08:00:00-05:00'
+                    fin: '2026-12-07T10:00:00-05:00'
+                    actividad: Práctica de Aplicaciones Distribuidas
+                    participantes: 25
+                    estado: CONFIRMADA
+                page: 0
+                size: 20
+                totalElements: 1
+                totalPages: 1
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalError'}
+    post:
+      tags: [Reservas]
+      operationId: crearReserva
+      summary: Crear una reserva individual sin solapamientos
+      description: |
+        Propongo permitir esta operación a docentes, coordinadores y administradores
+        del sistema. Obtengo la identidad del solicitante del JWT validado, nunca
+        de un correo proporcionado en el cuerpo. Exijo inicio futuro, fin posterior
+        al inicio, capacidad suficiente y laboratorio operativo. Interpreto la franja
+        como [inicio, fin): dos reservas contiguas no se solapan.
+        Compruebo disponibilidad y registro la ocupación en una transacción local
+        con exclusión por laboratorio para evitar dobles reservas concurrentes.
+        Un bloqueo, un cierre operativo o un solapamiento devuelve 409, con
+        alternativas consultables que no constituyen una garantía de reserva.
+        Uso 201 para una creación nueva y 200 únicamente para reproducir una
+        creación previa con la misma Idempotency-Key y el mismo cuerpo.
+        Propongo conservar la clave por usuario durante 24 horas; reutilizarla
+        con otro cuerpo devuelve 409. Un reintento posterior a ese plazo es nuevo.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Clave opaca única por intento lógico de creación y usuario
+          schema: {type: string, minLength: 8, maxLength: 128}
+          example: roger-reserva-demo-0001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NuevaReserva'}
+            example:
+              laboratorioId: 3
+              inicio: '2026-12-07T08:00:00-05:00'
+              fin: '2026-12-07T10:00:00-05:00'
+              actividad: Práctica de Aplicaciones Distribuidas
+              participantes: 25
+      responses:
+        '200':
+          description: Reproducción de una creación previa con igual clave y cuerpo
+          headers:
+            Location:
+              description: Ruta del recurso previamente creado
+              schema: {type: string}
+              example: /api/v1/reservas/42
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Reserva'}
+              example: &reserva
+                id: 42
+                laboratorioId: 3
+                solicitanteCorreo: docente@example.edu
+                inicio: '2026-12-07T08:00:00-05:00'
+                fin: '2026-12-07T10:00:00-05:00'
+                actividad: Práctica de Aplicaciones Distribuidas
+                participantes: 25
+                estado: CONFIRMADA
+        '201':
+          description: Reserva creada
+          headers:
+            Location:
+              description: Ruta del recurso creado
+              schema: {type: string}
+              example: /api/v1/reservas/42
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Reserva'}
+              example: *reserva
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /api/v1/reservas/{reservaId}:
+    parameters:
+      - $ref: '#/components/parameters/ReservaId'
+    get:
+      tags: [Reservas]
+      operationId: consultarReserva
+      summary: Consultar una reserva por identificador
+      description: Aplico el mismo alcance de visibilidad que en el listado; devuelvo 403 ante falta de permiso.
+      responses:
+        '200':
+          description: Reserva encontrada y visible para el usuario
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Reserva'}
+              example: *reserva
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalError'}
+    patch:
+      tags: [Reservas]
+      operationId: cancelarReserva
+      summary: Cancelar una reserva conservando su trazabilidad
+      description: |
+        Propongo permitir al docente cancelar su reserva, al coordinador las de su
+        carrera y al administrador del sistema cualquiera. No permito cancelar a
+        un administrador de laboratorio por ese rol únicamente.
+        Admito exclusivamente la transición CONFIRMADA a CANCELADA antes del inicio.
+        Conservo la reserva y registro motivo, usuario y fecha de cancelación.
+        Repetir la misma cancelación y motivo devuelve 200 sin duplicar el registro;
+        otro motivo para una reserva ya cancelada o cancelar tras el inicio devuelve 409.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Cancelacion'}
+            example:
+              estado: CANCELADA
+              motivoCancelacion: Reprogramación de la actividad académica
+      responses:
+        '200':
+          description: Reserva cancelada
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Reserva'}
+              example:
+                id: 42
+                laboratorioId: 3
+                solicitanteCorreo: docente@example.edu
+                inicio: '2026-12-07T08:00:00-05:00'
+                fin: '2026-12-07T10:00:00-05:00'
+                actividad: Práctica de Aplicaciones Distribuidas
+                participantes: 25
+                estado: CANCELADA
+                motivoCancelacion: Reprogramación de la actividad académica
+                canceladaEn: '2026-12-04T18:30:00-05:00'
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '500': {$ref: '#/components/responses/InternalError'}
+  /api/v1/laboratorios/{laboratorioId}/disponibilidades:
+    get:
+      tags: [Disponibilidades]
+      operationId: consultarDisponibilidad
+      summary: Consultar disponibilidad de una franja
+      description: |
+        Propongo permitir esta consulta a los cuatro roles institucionales.
+        Consulto una sola franja, no un listado; por eso no aplico paginación.
+        Exijo fin posterior al inicio e inicio futuro. Una franja ocupada devuelve
+        200 con disponible false, no 404 ni 409. La consulta no bloquea el recurso
+        y la disponibilidad puede cambiar antes de crear la reserva.
+        Incluyo reservas confirmadas, bloqueos y estado operativo en la evaluación.
+      parameters:
+        - name: laboratorioId
+          in: path
+          required: true
+          schema: {type: integer, format: int64, minimum: 1}
+          example: 3
+        - name: inicio
+          in: query
+          required: true
+          schema: {type: string, format: date-time}
+          example: '2026-12-07T08:00:00-05:00'
+        - name: fin
+          in: query
+          required: true
+          schema: {type: string, format: date-time}
+          example: '2026-12-07T10:00:00-05:00'
+      responses:
+        '200':
+          description: Evaluación de disponibilidad de la franja solicitada
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Disponibilidad'}
+              example:
+                laboratorioId: 3
+                inicio: '2026-12-07T08:00:00-05:00'
+                fin: '2026-12-07T10:00:00-05:00'
+                disponible: true
+                motivo: LIBRE
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '500': {$ref: '#/components/responses/InternalError'}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Propongo obtener el token del servicio de identidad, fuera de este contrato.
+        Exijo firma, emisor, audiencia y vigencia válidos; no incluyo credenciales reales.
+  parameters:
+    ReservaId:
+      name: reservaId
+      in: path
+      required: true
+      schema: {type: integer, format: int64, minimum: 1}
+      example: 42
+    Page:
+      name: page
+      in: query
+      description: Índice de página basado en cero
+      schema: {type: integer, minimum: 0, default: 0}
+      example: 0
+    Size:
+      name: size
+      in: query
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+      example: 20
+  schemas:
+    NuevaReserva:
+      type: object
+      additionalProperties: false
+      required: [laboratorioId, inicio, fin, actividad, participantes]
+      properties:
+        laboratorioId: {type: integer, format: int64, minimum: 1, example: 3}
+        inicio: {type: string, format: date-time, example: '2026-12-07T08:00:00-05:00'}
+        fin: {type: string, format: date-time, example: '2026-12-07T10:00:00-05:00'}
+        actividad: {type: string, minLength: 5, maxLength: 200, example: Práctica de Aplicaciones Distribuidas}
+        participantes: {type: integer, minimum: 1, example: 25}
+    Reserva:
+      type: object
+      additionalProperties: false
+      required: [id, laboratorioId, solicitanteCorreo, inicio, fin, actividad, participantes, estado]
+      description: Exijo motivoCancelacion y canceladaEn cuando el estado sea CANCELADA; los omito en CONFIRMADA.
+      properties:
+        id: {type: integer, format: int64, minimum: 1, example: 42}
+        laboratorioId: {type: integer, format: int64, minimum: 1, example: 3}
+        solicitanteCorreo: {type: string, format: email, example: docente@example.edu}
+        inicio: {type: string, format: date-time, example: '2026-12-07T08:00:00-05:00'}
+        fin: {type: string, format: date-time, example: '2026-12-07T10:00:00-05:00'}
+        actividad: {type: string, minLength: 5, maxLength: 200, example: Práctica de Aplicaciones Distribuidas}
+        participantes: {type: integer, minimum: 1, example: 25}
+        estado: {type: string, enum: [CONFIRMADA, CANCELADA], example: CONFIRMADA}
+        motivoCancelacion: {type: string, minLength: 5, maxLength: 300, example: Reprogramación de la actividad académica}
+        canceladaEn: {type: string, format: date-time, example: '2026-12-04T18:30:00-05:00'}
+    Cancelacion:
+      type: object
+      additionalProperties: false
+      required: [estado, motivoCancelacion]
+      properties:
+        estado: {type: string, enum: [CANCELADA], example: CANCELADA}
+        motivoCancelacion: {type: string, minLength: 5, maxLength: 300, example: Reprogramación de la actividad académica}
+    PaginaReservas:
+      type: object
+      additionalProperties: false
+      required: [items, page, size, totalElements, totalPages]
+      description: Calculo totalPages como el techo de totalElements / size; para cero elementos devuelvo cero páginas.
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Reserva'}}
+        page: {type: integer, minimum: 0, example: 0}
+        size: {type: integer, minimum: 1, maximum: 100, example: 20}
+        totalElements: {type: integer, minimum: 0, example: 1}
+        totalPages: {type: integer, minimum: 0, example: 1}
+    Disponibilidad:
+      type: object
+      additionalProperties: false
+      required: [laboratorioId, inicio, fin, disponible, motivo]
+      description: Devuelvo disponible true solo con motivo LIBRE; con cualquier otro motivo devuelvo false.
+      properties:
+        laboratorioId: {type: integer, format: int64, minimum: 1, example: 3}
+        inicio: {type: string, format: date-time, example: '2026-12-07T08:00:00-05:00'}
+        fin: {type: string, format: date-time, example: '2026-12-07T10:00:00-05:00'}
+        disponible: {type: boolean, example: true}
+        motivo: {type: string, enum: [LIBRE, RESERVA_EXISTENTE, BLOQUEO, NO_OPERATIVO], example: LIBRE}
+    Alternativa:
+      type: object
+      additionalProperties: false
+      required: [laboratorioId, inicio, fin]
+      properties:
+        laboratorioId: {type: integer, format: int64, minimum: 1, example: 3}
+        inicio: {type: string, format: date-time, example: '2026-12-07T10:00:00-05:00'}
+        fin: {type: string, format: date-time, example: '2026-12-07T12:00:00-05:00'}
+    Error:
+      type: object
+      additionalProperties: false
+      required: [codigo, mensaje, detalles, alternativas]
+      description: |
+        Mantengo este único formato para todos los errores. Uso detalles para
+        identificar campos o reglas incumplidas sin revelar trazas ni datos sensibles.
+        Incluyo alternativas solo ante conflicto de disponibilidad; en otros errores
+        o cuando no existan opciones devuelvo el arreglo vacío.
+      properties:
+        codigo: {type: string, example: SOLICITUD_INVALIDA}
+        mensaje: {type: string, example: La solicitud contiene datos inválidos}
+        detalles: {type: array, items: {type: string}, example: [fin debe ser posterior a inicio]}
+        alternativas: {type: array, items: {$ref: '#/components/schemas/Alternativa'}}
+  responses:
+    BadRequest:
+      description: Parámetros, cuerpo, cabecera obligatoria o reglas de entrada inválidos
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {codigo: SOLICITUD_INVALIDA, mensaje: La solicitud contiene datos inválidos, detalles: [fin debe ser posterior a inicio], alternativas: []}
+    Unauthorized:
+      description: Token ausente, inválido o expirado
+      headers:
+        WWW-Authenticate:
+          schema: {type: string}
+          example: Bearer
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {codigo: NO_AUTENTICADO, mensaje: Se requiere un token JWT válido, detalles: [], alternativas: []}
+    Forbidden:
+      description: Identidad autenticada sin permiso para el recurso u operación
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {codigo: ACCESO_DENEGADO, mensaje: No cuenta con permiso para esta operación, detalles: [], alternativas: []}
+    NotFound:
+      description: Reserva o laboratorio referenciado inexistente
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {codigo: RECURSO_NO_ENCONTRADO, mensaje: El recurso solicitado no existe, detalles: [], alternativas: []}
+    Conflict:
+      description: Franja no disponible, transición de estado inválida o clave reutilizada con otro cuerpo
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          examples:
+            solapamiento:
+              value:
+                codigo: FRANJA_NO_DISPONIBLE
+                mensaje: El laboratorio ya tiene una reserva en esa franja
+                detalles: []
+                alternativas:
+                  - laboratorioId: 3
+                    inicio: '2026-12-07T10:00:00-05:00'
+                    fin: '2026-12-07T12:00:00-05:00'
+            estado:
+              value: {codigo: TRANSICION_INVALIDA, mensaje: No es posible cancelar la reserva en su estado actual, detalles: [], alternativas: []}
+            clave:
+              value: {codigo: CLAVE_REUTILIZADA, mensaje: La clave ya está asociada a otro cuerpo de solicitud, detalles: [], alternativas: []}
+    InternalError:
+      description: Error interno inesperado o fallo de una dependencia no recuperado
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {codigo: ERROR_INTERNO, mensaje: No fue posible completar la operación, detalles: [], alternativas: []}
