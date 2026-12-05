@@ -151,3 +151,10 @@ La revisión visual incluyó los nuevos apartados y la tabla de aportes. Se ajus
 ## 2026-12-03 - Revisión de la evaluación de E1
 
 Hoy revisé la actividad de la cual nos ayudaba a comprender cuales de los errores comentimos para poder reducirlos y presentar una mejor tarea/proyecto y entendí que tenemos que muchas bases que mejorar, planteamientos, distribucion y organizacion Para la segunda entrega decidí empezar por la escritura de la bitacora por mi parte que todavía está pendiente de realizar. Para continuar necesito que casi todos los compañeros entreguen su aporte que les asigne por el grupo de whatsapp
+
+
+## 2026-12-05 - Documentación e integración de E2
+
+Hoy continué con mi parte de Documentación de E2. Primero atendí la observación de Manotoa sobre la captura de Postman del informe antecedente. Mi participación personal fue en concluir mayor parte que me pertenecia y organizar al resto de mi equipo. La preparación de la copia pública la genere de forma local, y antes de publicarla me fije en que habia una imagen que tenia expuesta las credenciales que a nivel de seguridad es muy peligroso dejar credenciales descubirtas. Después hice el commit y el push del archivo que le envie a mi compañero Manotoa, ya que el tenia que revisar si mi cambio se adaptaba a su parte de rol de trabajo.
+
+También coordiné con Manotoa y Emanuel la bibliografía. Me quedó claro que las tres referencias antiguas venían de E1 y que las cuatro nuevas se añadieron para E2. La de Ahmed respalda el análisis de consistencia, disponibilidad y latencia, pero no significa que CLAB ya tenga replicación implementada. Además, revisé mi tabla de aportes porque varias actividades estaban resumidas en pocas entradas. Para cerrar la integración todavía necesito recibir y revisar las partes técnicas y el material del video de mis compañeros.

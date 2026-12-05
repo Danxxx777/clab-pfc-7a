@@ -233,7 +233,7 @@ GA-TL-03 está en `docs/api/Byron-Daniel-Loor-Mendoza/openapi.yaml`.
 La matriz de E2 transcribe sus cinco operaciones y sus campos
 `x-requisitos`, sin presentarlos como contrato grupal aprobado.
 
-ADR-003 todavía no registra una decisión. ADR-004 contiene una propuesta
+ADR-003 registra la descomposición como borrador para revisión. ADR-004 contiene una propuesta
 para el fallo de catálogo y ADR-005 documenta la contenerización inicial.
 Las declaraciones de E1 se conservan; la sección de E2 contiene los textos
 recibidos de Arquitectura, sin sustituir las declaraciones de los demás.
