@@ -1,0 +1,760 @@
+{
+  "info": {
+    "name": "CLAB - Reservas y Agenda - GA-TL-03",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Ejemplos documentales generados a partir del contrato OpenAPI, pendientes de revisión en Postman."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Listar las reservas propias",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas?pagina=1&limite=10&laboratorioId=8",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas"
+          ],
+          "query": [
+            {
+              "key": "pagina",
+              "value": "1"
+            },
+            {
+              "key": "limite",
+              "value": "10"
+            },
+            {
+              "key": "laboratorioId",
+              "value": "8"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 - Ejemplo",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas?pagina=1&limite=10&laboratorioId=8",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "limite",
+                  "value": "10"
+                },
+                {
+                  "key": "laboratorioId",
+                  "value": "8"
+                }
+              ]
+            }
+          },
+          "status": "Página de reservas propias. Si no hay coincidencias, la lista está vacía.",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"reservas\": [\n    {\n      \"idReserva\": 427,\n      \"laboratorioId\": 8,\n      \"franja\": {\n        \"fecha\": \"2026-12-08\",\n        \"inicio\": \"09:00\",\n        \"fin\": \"10:30\"\n      }\n    }\n  ],\n  \"pagina\": 1,\n  \"limite\": 10,\n  \"total\": 1\n}"
+        }
+      ]
+    },
+    {
+      "name": "Solicitar una reserva de laboratorio",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{claveReserva}}",
+            "disabled": true
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"laboratorioId\": 8,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "201 - Ejemplo",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{claveReserva}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 8,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Solicitud registrada en la agenda.",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/reservas/427"
+            }
+          ],
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"idReserva\": 427,\n  \"laboratorioId\": 8,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  }\n}"
+        },
+        {
+          "name": "409 - conAlternativas",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{claveReserva}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 8,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "La franja está ocupada. Una lista vacía indica que no hay alternativas. Si se repite una clave con otros datos, también se devuelve un conflicto.",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"codigo\": \"FRANJA_OCUPADA\",\n  \"mensaje\": \"El laboratorio ya está reservado durante parte del intervalo.\",\n  \"alternativas\": [\n    {\n      \"fecha\": \"2026-12-08\",\n      \"inicio\": \"11:00\",\n      \"fin\": \"12:30\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "409 - sinAlternativas",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{claveReserva}}",
+                "disabled": true
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 8,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "La franja está ocupada. Una lista vacía indica que no hay alternativas. Si se repite una clave con otros datos, también se devuelve un conflicto.",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"codigo\": \"FRANJA_OCUPADA\",\n  \"mensaje\": \"No hay otra franja disponible para ese laboratorio en la fecha solicitada.\",\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "409 - claveReutilizada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{claveReserva}}",
+                "disabled": false
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 9,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "La franja está ocupada. Una lista vacía indica que no hay alternativas. Si se repite una clave con otros datos, también se devuelve un conflicto.",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"codigo\": \"CLAVE_REUTILIZADA\",\n  \"mensaje\": \"La clave ya identifica una solicitud con otros datos.\"\n}"
+        },
+        {
+          "name": "200 - Ejemplo",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{claveReserva}}",
+                "disabled": false
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"laboratorioId\": 8,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "La misma clave y solicitud ya registraron esta reserva. Se devuelve el resultado original.",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/reservas/427"
+            }
+          ],
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"idReserva\": 427,\n  \"laboratorioId\": 8,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consultar una reserva propia",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas",
+            "{{idReserva}}"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "200 - Ejemplo",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ],
+              "query": []
+            }
+          },
+          "status": "Datos de la reserva solicitada.",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"idReserva\": 427,\n  \"laboratorioId\": 8,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Cancelar una reserva propia",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "reservas",
+            "{{idReserva}}"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"La práctica fue reprogramada.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 - Ejemplo",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"La práctica fue reprogramada.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Cancelación registrada y franja liberada.",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"idReserva\": 427,\n  \"laboratorioId\": 8,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  },\n  \"estado\": \"cancelada\",\n  \"motivo\": \"La práctica fue reprogramada.\"\n}"
+        },
+        {
+          "name": "409 - Ejemplo",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reservas/{{idReserva}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "{{idReserva}}"
+              ],
+              "query": []
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"La práctica fue reprogramada.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "El estado actual de la reserva no permite cancelarla.",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"codigo\": \"ESTADO_NO_CANCELABLE\",\n  \"mensaje\": \"Solo se pueden cancelar reservas pendientes o confirmadas.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Consultar una franja del laboratorio",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/disponibilidades?laboratorioId=8&fecha=2026-12-08&inicio=09:00&fin=10:30",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "disponibilidades"
+          ],
+          "query": [
+            {
+              "key": "laboratorioId",
+              "value": "8"
+            },
+            {
+              "key": "fecha",
+              "value": "2026-12-08"
+            },
+            {
+              "key": "inicio",
+              "value": "09:00"
+            },
+            {
+              "key": "fin",
+              "value": "10:30"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 - libre",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disponibilidades?laboratorioId=8&fecha=2026-12-08&inicio=09:00&fin=10:30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "laboratorioId",
+                  "value": "8"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2026-12-08"
+                },
+                {
+                  "key": "inicio",
+                  "value": "09:00"
+                },
+                {
+                  "key": "fin",
+                  "value": "10:30"
+                }
+              ]
+            }
+          },
+          "status": "Disponibilidad de la franja y alternativas si está ocupada.",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"laboratorioId\": 8,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  },\n  \"disponible\": true,\n  \"alternativas\": []\n}"
+        },
+        {
+          "name": "200 - ocupada",
+          "originalRequest": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/disponibilidades?laboratorioId=8&fecha=2026-12-08&inicio=09:00&fin=10:30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "disponibilidades"
+              ],
+              "query": [
+                {
+                  "key": "laboratorioId",
+                  "value": "8"
+                },
+                {
+                  "key": "fecha",
+                  "value": "2026-12-08"
+                },
+                {
+                  "key": "inicio",
+                  "value": "09:00"
+                },
+                {
+                  "key": "fin",
+                  "value": "10:30"
+                }
+              ]
+            }
+          },
+          "status": "Disponibilidad de la franja y alternativas si está ocupada.",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "_postman_previewlanguage": "json",
+          "body": "{\n  \"laboratorioId\": 8,\n  \"franja\": {\n    \"fecha\": \"2026-12-08\",\n    \"inicio\": \"09:00\",\n    \"fin\": \"10:30\"\n  },\n  \"disponible\": false,\n  \"alternativas\": [\n    {\n      \"fecha\": \"2026-12-08\",\n      \"inicio\": \"11:00\",\n      \"fin\": \"12:30\"\n    }\n  ]\n}"
+        }
+      ]
+    }
+  ]
+}

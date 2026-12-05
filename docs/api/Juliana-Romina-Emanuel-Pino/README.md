@@ -16,8 +16,8 @@ la correspondencia con los requisitos RF-04, RF-05 y RF-06.
 | Archivo o carpeta | Qué debe contener |
 | --- | --- |
 | [`openapi.yaml`](openapi.yaml) | Borrador con cinco operaciones, esquemas, ejemplos, paginación, Bearer JWT y errores comunes. Pendiente de validar en Swagger Editor. |
-| `clab.postman_collection.json` | Las cinco operaciones con ejemplos de solicitud y respuesta que coincidan con el contrato. |
-| `clab.postman_environment.json` | Variables `baseUrl` y `token`. Exportar con el valor del token vacío. |
+| [`clab.postman_collection.json`](clab.postman_collection.json) | Cinco solicitudes y once respuestas de ejemplo a partir del contrato. Pendiente de importar y revisar en Postman. |
+| [`clab.postman_environment.json`](clab.postman_environment.json) | Entorno con `baseUrl`, `token`, `idReserva` y `claveReserva`. El token está vacío. |
 | `evidencias/validacion-swagger.png` | Captura propia de la validación sin errores, con fecha y hora del sistema visibles. |
 | `diseno-api.tex` y `diseno-api.pdf` | Informe de una a dos páginas con justificación de las decisiones REST, tabla de operaciones y requisitos, tabla de aportes reales y declaración de uso de IA. |
 | `sga.pdf` | Carátula de una sola página con los datos identificativos del equipo y la URL pública completa del PFC en una línea. Es el único PDF que se entrega en el SGA. |
