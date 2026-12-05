@@ -11,8 +11,11 @@ no lo uso para la demostración autenticada de E2.
 Implemento credenciales BCrypt, JWT HS256 de 15 minutos y sesiones persistidas.
 Verifico firma, emisor, audiencia, vigencia, sesión y usuario activo en Identidad.
 Gateway, Reservas y Laboratorios consultan Identidad en cada petición protegida.
-Solo implemento el alcance `diagnostico:leer`; no presento todavía una matriz
-completa de roles, renovación de tokens ni un servicio académico funcional.
+Conservo el diagnóstico e incorporo permisos mínimos de catálogo por rol;
+la cuenta bootstrap no recibe un rol administrativo automáticamente.
+Detallo su concesión explícita y alcance en
+[catálogo ejecutable](laboratorios-e2.md). No presento todavía permisos
+completos de todos los módulos, renovación ni un servicio académico funcional.
 
 ## Construcción y arranque
 
@@ -99,8 +102,10 @@ Al iniciar Identidad ejecuto `src/servicio-identidad/src/main/resources/schema.s
 mediante Spring SQL Init. Creo `clab_usuario` y `clab_sesion` si no existen.
 Inserto la cuenta bootstrap solo si no existe; no cambio su contraseña al
 reiniciar. Laboratorios crea `clab_catalogo`; Reservas crea `clab_reserva`.
-Las dos tablas de negocio quedan vacías en este incremento y no tienen todavía
-endpoints de escritura. No presento esa inicialización como migración del legado.
+La tabla de Reservas conserva el alcance inicial sin endpoints de escritura.
+Laboratorios incorpora una migración aditiva y endpoints de catálogo, descritos
+en `laboratorios-e2.md`. No presento esas operaciones como migración completa
+del legado.
 Para reiniciar una prueba no borro volúmenes con datos que deba conservar.
 
 Genero el hash de contraseña en una terminal interactiva después de compilar:
@@ -186,12 +191,12 @@ en este incremento solo puedo cambiar esos estados administrativamente en su
 base, no mediante un endpoint público.
 
 La comprobación 503 de esta consulta no demuestra que una confirmación fallida
-no persista reservas: todavía no implemento la confirmación. Las tablas vacías
-y el GET de diagnóstico no sustituyen esa prueba.
+no persista reservas: todavía no implemento la confirmación. El GET de
+diagnóstico y las pruebas de catálogo no sustituyen esa prueba.
 
-## Verificación técnica del incremento
+## Verificación de la base inicial 0.1.0
 
-Compilo con OpenJDK Temurin 27.0.1.1, objetivo Java 25, y ejecuto
+En la base inicial compilo con OpenJDK Temurin 27.0.1.1, objetivo Java 25, y ejecuto
 `sh ./mvnw -B -ntp clean verify`: 14 pruebas correctas, sin fallos ni omisiones
 (5 de Identidad, 6 de Gateway y 3 preexistentes de Reservas).
 
@@ -221,6 +226,11 @@ sin presentar el reporte ajeno como una ejecución propia.
 Las pruebas anteriores no
 acreditan confirmaciones de reservas, persistencia tras reiniciar procesos,
 concurrencia ni los objetivos de rendimiento.
+
+Para el incremento de catálogo 0.3.0 registro las nuevas comprobaciones en
+[catálogo ejecutable](laboratorios-e2.md): 31 pruebas Maven y 28 llamadas
+contra cuatro JAR y tres bases H2 TCP independientes. No sustituyo las
+evidencias personales por esos resultados técnicos.
 
 ## Base documental
 

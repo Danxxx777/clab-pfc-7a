@@ -6,7 +6,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.core.env.Environment;
 import org.springframework.http.*;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.*;
 
@@ -27,8 +27,8 @@ public class GatewayApplication {
     }
 
     static RestClient client(String url) {
-        var factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(2));
+        var factory = new JdkClientHttpRequestFactory(java.net.http.HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(2)).build());
         factory.setReadTimeout(Duration.ofSeconds(5));
         return RestClient.builder().baseUrl(url).requestFactory(factory).build();
     }
@@ -48,17 +48,52 @@ public class GatewayApplication {
     @GetMapping({"/api/v1/laboratorios/info", "/api/v1/reservas/comunicacion"})
     public ResponseEntity<String> protectedRoute(jakarta.servlet.http.HttpServletRequest request,
             @RequestHeader(value="Authorization", defaultValue="") String authorization) {
-        if (!authorization.startsWith("Bearer ") || authorization.length() <= 7)
-            return error(401, "NO_AUTENTICADO");
-        Map<?, ?> identity = identidad.post().uri("/internal/auth/verificar")
-                .header("X-Clab-Internal-Key", internalKey).header("Authorization", authorization)
-                .retrieve().body(Map.class);
-        if (identity == null || !"diagnostico:leer".equals(identity.get("scope")))
-            return error(403, "NO_AUTORIZADO");
+        int status = authorize(authorization, "diagnostico:leer");
+        if (status != 0) return error(status, status == 401 ? "NO_AUTENTICADO" : "NO_AUTORIZADO");
         boolean labs = request.getRequestURI().equals("/api/v1/laboratorios/info");
         return (labs ? laboratorios : reservas).get()
                 .uri(labs ? "/api/laboratorios/info" : "/api/reservas/comunicacion")
                 .header("Authorization", authorization).retrieve().toEntity(String.class);
+    }
+
+    @GetMapping({"/api/v1/laboratorios", "/api/v1/laboratorios/{laboratorioId}"})
+    public ResponseEntity<String> catalogo(jakarta.servlet.http.HttpServletRequest request,
+            @RequestHeader(value="Authorization", defaultValue="") String authorization) {
+        return forward(HttpMethod.GET, request, authorization, null);
+    }
+
+    @PostMapping("/api/v1/laboratorios")
+    public ResponseEntity<String> crearLaboratorio(jakarta.servlet.http.HttpServletRequest request,
+            @RequestHeader(value="Authorization", defaultValue="") String authorization,
+            @RequestBody String body) {
+        return forward(HttpMethod.POST, request, authorization, body);
+    }
+
+    @PatchMapping("/api/v1/laboratorios/{laboratorioId}")
+    public ResponseEntity<String> actualizarLaboratorio(jakarta.servlet.http.HttpServletRequest request,
+            @RequestHeader(value="Authorization", defaultValue="") String authorization,
+            @RequestBody String body) {
+        return forward(HttpMethod.PATCH, request, authorization, body);
+    }
+
+    private ResponseEntity<String> forward(HttpMethod method, jakarta.servlet.http.HttpServletRequest request,
+            String authorization, String body) {
+        int status = authorize(authorization, method == HttpMethod.GET ? "laboratorios:leer" : "laboratorios:gestionar");
+        if (status != 0) return error(status, status == 401 ? "NO_AUTENTICADO" : "NO_AUTORIZADO");
+        String uri = request.getRequestURI() + (request.getQueryString() == null ? "" : "?" + request.getQueryString());
+        var outgoing = laboratorios.method(method).uri(uri).header("Authorization", authorization);
+        if (body != null) outgoing.contentType(MediaType.APPLICATION_JSON).body(body);
+        return outgoing.retrieve().toEntity(String.class);
+    }
+
+    private int authorize(String authorization, String permission) {
+        if (!authorization.startsWith("Bearer ") || authorization.length() <= 7)
+            return 401;
+        Map<?, ?> identity = identidad.post().uri("/internal/auth/verificar")
+                .header("X-Clab-Internal-Key", internalKey).header("Authorization", authorization)
+                .retrieve().body(Map.class);
+        return identity != null && identity.get("scope") instanceof String scope &&
+                java.util.Arrays.asList(scope.split("\\s+")).contains(permission) ? 0 : 403;
     }
 
     @ExceptionHandler(RestClientResponseException.class)
@@ -67,6 +102,17 @@ public class GatewayApplication {
         if (status == 401) return error(401, "NO_AUTENTICADO");
         if (status == 403) return error(403, "NO_AUTORIZADO");
         if (status == 400) return error(400, "SOLICITUD_INVALIDA");
+        if (status == 404) return error(404, "RECURSO_NO_ENCONTRADO");
+        if (status == 409) {
+            String code = "CONFLICTO_NEGOCIO";
+            try {
+                var body = new com.fasterxml.jackson.databind.ObjectMapper().readTree(exception.getResponseBodyAsString());
+                if (body != null && "DATOS_LEGADOS_INCOMPLETOS".equals(body.path("codigo").asText()))
+                    code = "DATOS_LEGADOS_INCOMPLETOS";
+            } catch (com.fasterxml.jackson.core.JsonProcessingException ignored) { }
+            return error(409, code);
+        }
+        if (status == 500) return error(500, "ERROR_INTERNO");
         return error(503, "DEPENDENCIA_NO_DISPONIBLE");
     }
 

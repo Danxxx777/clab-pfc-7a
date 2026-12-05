@@ -4,6 +4,9 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.Arrays;
 import javax.crypto.spec.SecretKeySpec;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
@@ -52,6 +55,19 @@ public class IdentidadApplication {
                 throw new IllegalArgumentException("Se requiere un hash BCrypt válido");
             if (db.queryForObject("SELECT COUNT(*) FROM clab_usuario WHERE usuario=?", Integer.class, user) == 0)
                 db.update("INSERT INTO clab_usuario VALUES (?, ?, TRUE)", user, hash);
+            // No asigno ningún rol al usuario bootstrap de forma implícita.
+            var roles = Map.of(
+                    "DOCENTE", Set.of("laboratorios:leer"),
+                    "COORDINADOR", Set.of("laboratorios:leer"),
+                    "ADMIN_LABORATORIO", Set.of("laboratorios:leer", "laboratorios:gestionar"),
+                    "ADMIN_SISTEMA", Set.of("laboratorios:leer", "laboratorios:gestionar", "laboratorios:global"));
+            for (var entry : roles.entrySet()) {
+                if (db.queryForObject("SELECT COUNT(*) FROM clab_rol WHERE nombre=?", Integer.class, entry.getKey()) == 0) {
+                    db.update("INSERT INTO clab_rol VALUES (?)", entry.getKey());
+                    for (String permission : entry.getValue())
+                        db.update("INSERT INTO clab_rol_permiso VALUES (?, ?)", entry.getKey(), permission);
+                }
+            }
         };
     }
 
@@ -76,7 +92,7 @@ public class IdentidadApplication {
         db.update("INSERT INTO clab_sesion VALUES (?, ?, ?, FALSE)", id, user, now.plusSeconds(900).getEpochSecond());
         var claims = JwtClaimsSet.builder().issuer("clab-identidad").subject(user)
                 .audience(java.util.List.of("clab-api")).issuedAt(now).expiresAt(now.plusSeconds(900))
-                .id(id).claim("scope", "diagnostico:leer").build();
+                .id(id).claim("scope", String.join(" ", permisos(user))).build();
         String jwt = encoder.encode(JwtEncoderParameters.from(
                 JwsHeader.with(MacAlgorithm.HS256).build(), claims)).getTokenValue();
         return Map.of("access_token", jwt, "token_type", "Bearer", "expires_in", 900);
@@ -97,11 +113,25 @@ public class IdentidadApplication {
                     WHERE s.id=? AND s.usuario=? AND s.revocada=FALSE AND u.activo=TRUE AND s.expira>?
                     """, Integer.class, jwt.getId(), jwt.getSubject(), Instant.now().getEpochSecond());
             if (count == null || count != 1) throw new IllegalArgumentException();
-            return Map.of("usuario", jwt.getSubject(), "scope", jwt.getClaimAsString("scope"));
+            String scope = jwt.getClaimAsString("scope");
+            if (scope == null) throw new IllegalArgumentException();
+            var granted = new TreeSet<>(Arrays.asList(scope.split("\\s+")));
+            granted.retainAll(permisos(jwt.getSubject()));
+            if (granted.isEmpty()) throw new IllegalArgumentException();
+            return Map.of("usuario", jwt.getSubject(), "scope", String.join(" ", granted));
         } catch (JwtException | IllegalArgumentException error) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
     }
 
     public record Credenciales(String usuario, String password) {}
+
+    private Set<String> permisos(String user) {
+        var permissions = new TreeSet<>(db.queryForList("""
+                SELECT DISTINCT p.permiso FROM clab_usuario_rol u
+                JOIN clab_rol_permiso p ON u.rol=p.rol WHERE u.usuario=?
+                """, String.class, user));
+        permissions.add("diagnostico:leer");
+        return permissions;
+    }
 }

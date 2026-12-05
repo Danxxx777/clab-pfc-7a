@@ -30,9 +30,15 @@ public class AutorizacionFilter extends OncePerRequestFilter {
             Map<?, ?> result = identidad.post().uri("/internal/auth/verificar")
                     .header("X-Clab-Internal-Key", key).header("Authorization", token)
                     .retrieve().body(Map.class);
-            if (result == null || !"diagnostico:leer".equals(result.get("scope"))) {
+            String required = request.getRequestURI().startsWith("/api/v1/laboratorios")
+                    ? ("GET".equals(request.getMethod()) ? "laboratorios:leer" : "laboratorios:gestionar")
+                    : "diagnostico:leer";
+            if (result == null || !(result.get("scope") instanceof String scope) ||
+                    !java.util.Arrays.asList(scope.split("\\s+")).contains(required)) {
                 reject(response, 403, "NO_AUTORIZADO"); return;
             }
+            request.setAttribute("clab.usuario", result.get("usuario"));
+            request.setAttribute("clab.permisos", java.util.Set.copyOf(java.util.Arrays.asList(scope.split("\\s+"))));
         } catch (RestClientResponseException error) {
             int status = error.getStatusCode().value();
             reject(response, status == 401 ? 401 : 503,

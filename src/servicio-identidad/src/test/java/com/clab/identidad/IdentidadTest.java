@@ -3,6 +3,7 @@ package com.clab.identidad;
 import java.util.*;
 import java.security.SecureRandom;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
@@ -35,6 +36,49 @@ class IdentidadTest {
     }
     @Autowired TestRestTemplate http;
     @Autowired JdbcTemplate db;
+    @BeforeEach
+    void limpiarRolesDePrueba() { db.update("DELETE FROM clab_usuario_rol WHERE usuario='prueba'"); }
+
+    private String login() {
+        return (String) http.postForEntity("/api/v1/auth/token",
+                Map.of("usuario", "prueba", "password", PASSWORD), Map.class).getBody().get("access_token");
+    }
+    private ResponseEntity<Map> verificar(String token) {
+        var headers = new HttpHeaders();
+        headers.setBearerAuth(token);
+        headers.set("X-Clab-Internal-Key", INTERNAL);
+        return http.postForEntity("/internal/auth/verificar", new HttpEntity<>(null, headers), Map.class);
+    }
+
+    @Test
+    void bootstrapNoRecibePermisosAdministrativos() {
+        assertEquals("diagnostico:leer", verificar(login()).getBody().get("scope"));
+    }
+
+    @Test
+    void revocarRolQuitaPermisosDeUnTokenTodaviaVigente() {
+        db.update("INSERT INTO clab_usuario_rol VALUES ('prueba','ADMIN_SISTEMA')");
+        String token = login();
+        assertTrue(((String) verificar(token).getBody().get("scope")).contains("laboratorios:gestionar"));
+        db.update("DELETE FROM clab_usuario_rol WHERE usuario='prueba'");
+        assertEquals("diagnostico:leer", verificar(token).getBody().get("scope"));
+    }
+
+    @Test
+    void concederRolNoAmpliaUnTokenEmitidoAntesDeLaConcesion() {
+        String old = login();
+        db.update("INSERT INTO clab_usuario_rol VALUES ('prueba','ADMIN_SISTEMA')");
+        assertEquals("diagnostico:leer", verificar(old).getBody().get("scope"));
+        assertTrue(((String) verificar(login()).getBody().get("scope")).contains("laboratorios:global"));
+    }
+
+    @Test
+    void rechazaUsuarioDesactivadoAunqueSuSesionNoEsteRevocada() {
+        String token = login();
+        db.update("UPDATE clab_usuario SET activo=FALSE WHERE usuario='prueba'");
+        try { assertEquals(401, verificar(token).getStatusCode().value()); }
+        finally { db.update("UPDATE clab_usuario SET activo=TRUE WHERE usuario='prueba'"); }
+    }
 
     @Test
     void emiteVerificaYRechazaSesionRevocada() {

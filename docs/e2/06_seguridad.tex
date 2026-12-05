@@ -6,6 +6,12 @@ Se emiten JWT HS256 con vigencia de 900 segundos, emisor
 solo se inyecta en Identidad; Gateway y los servicios consultan una interfaz
 interna autenticada con una clave independiente. Se verifican firma, vigencia,
 audiencia, emisor, sesión no revocada y usuario activo.
+Identidad deriva permisos de catálogo de los roles asignados en su base.
+En cada verificación intersecta los permisos actuales con los alcances
+del JWT: una revocación deja de autorizar nuevas operaciones sin esperar
+la expiración. Una concesión ausente del token requiere otro inicio de sesión.
+Laboratorios restringe los recursos por su tabla local de asignaciones;
+el alcance global se reserva inicialmente a ADMIN\_SISTEMA.
 La renovación y el cierre de sesión por API siguen pendientes; una vez
 vencido el token se necesita otro inicio de sesión.
 
@@ -15,5 +21,8 @@ en el repositorio. Se exige una clave JWT aleatoria de al menos 32 bytes
 y una clave interna independiente de al menos 32 caracteres.
 La cuenta local de diagnóstico se inserta únicamente si todavía no existe;
 reiniciar el servicio no reemplaza su hash.
+No se concede un rol administrativo a esa cuenta automáticamente.
+La asignación inicial de roles y laboratorios es explícita mediante
+administración local; las APIs de gestión siguen diseñadas.
 HTTP queda limitado al
 entorno local aislado; TLS no está implementado en este incremento.

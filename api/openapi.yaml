@@ -1,14 +1,14 @@
 openapi: 3.0.3
 info:
   title: CLAB — contrato grupal de API REST
-  version: 0.2.0
+  version: 0.3.0
   description: 'Documento el contrato objetivo de los dieciséis RF/HU de E1.
 
     Distingo cada operación mediante x-estado: implementado o diseñado.
 
     No anuncio las rutas diseñadas como disponibles en el Gateway actual.
 
-    Conservo la base ejecutable 0.1.0 y los contratos individuales de GA-TL-03.
+    Amplío la base ejecutable con cuatro operaciones de catálogo y los contratos individuales de GA-TL-03.
 
     Uso datos ficticios de ejemplo, no registros de producción ni resultados experimentales.
 
@@ -285,8 +285,10 @@ paths:
       tags:
       - Interno
       summary: Verifico sesión y alcance de diagnóstico
-      description: Verifico JWT HS256, emisor, audiencia, vigencia, sesión no revocada y usuario activo. En esta
-        base solo emito diagnostico:leer.
+      description: Verifico JWT HS256, emisor, audiencia, vigencia, sesión no revocada y usuario activo. Devuelvo
+        la intersección entre los alcances del token y los permisos actuales por rol. Revocar un rol quita sus permisos
+        a un JWT vigente; concederlo exige otro login si el permiso no figuraba en el token. No doy privilegios
+        administrativos al usuario bootstrap.
       x-estado: implementado
       x-servicio: identidad
       x-destino: src/servicio-identidad
@@ -296,7 +298,7 @@ paths:
       - HU-01
       - RF-02
       - HU-02
-      x-permiso: diagnostico:leer
+      x-permiso: sesión válida y clave interna
       parameters: []
       responses:
         '200':
@@ -726,8 +728,10 @@ paths:
       tags:
       - Laboratorios
       summary: Consulto el catálogo de laboratorios
-      description: Documento esta operación como diseño pendiente de implementación.
-      x-estado: diseñado
+      description: Consulto catálogo paginado, ordenado por id. Sin alcance global solo incluyo laboratorios asignados
+        al usuario en el almacén propietario. Una página vacía devuelve 200. Registro de migración pendiente o datos
+        legados incompletos no equivale a un catálogo válido.
+      x-estado: implementado
       x-servicio: laboratorios
       x-destino: src/servicio-laboratorios
       x-exposicion: gateway
@@ -770,13 +774,24 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/Unavailable'
+        '409':
+          description: Conservo una fila legada con datos incompletos hasta completarla explícitamente; no invento
+            capacidad ni ubicación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: DATOS_LEGADOS_INCOMPLETOS
     post:
       operationId: crearLaboratorio
       tags:
       - Laboratorios
       summary: Registro un laboratorio
-      description: Documento esta operación como diseño pendiente de implementación.
-      x-estado: diseñado
+      description: Exijo laboratorios:gestionar y alcance laboratorios:global de ADMIN_SISTEMA. Creo el laboratorio
+        ACTIVO y persisto catálogo, auditoría y cambio durable en la misma transacción. Devuelvo 201 y Location.
+        No expongo el feed todavía.
+      x-estado: implementado
       x-servicio: laboratorios
       x-destino: src/servicio-laboratorios
       x-exposicion: gateway
@@ -800,6 +815,11 @@ paths:
                 - Computadores de escritorio
                 id: 1
                 estado: ACTIVO
+          headers:
+            Location:
+              schema:
+                type: string
+              example: /api/v1/laboratorios/1
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -813,7 +833,14 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Conservo una fila legada con datos incompletos hasta completarla explícitamente; no invento
+            capacidad ni ubicación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: DATOS_LEGADOS_INCOMPLETOS
       requestBody:
         required: true
         content:
@@ -832,8 +859,9 @@ paths:
       tags:
       - Laboratorios
       summary: Consulto datos y estado operativo
-      description: Documento esta operación como diseño pendiente de implementación.
-      x-estado: diseñado
+      description: Exijo laboratorios:leer y acceso global o asignación explícita al laboratorio. Devuelvo 403 sin
+        alcance y 404 si un administrador global consulta un id inexistente.
+      x-estado: implementado
       x-servicio: laboratorios
       x-destino: src/servicio-laboratorios
       x-exposicion: gateway
@@ -882,13 +910,24 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          description: Conservo una fila legada con datos incompletos hasta completarla explícitamente; no invento
+            capacidad ni ubicación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: DATOS_LEGADOS_INCOMPLETOS
     patch:
       operationId: actualizarLaboratorio
       tags:
       - Laboratorios
       summary: Actualizo metadatos sin omitir la barrera operativa
-      description: Documento esta operación como diseño pendiente de implementación.
-      x-estado: diseñado
+      description: 'Actualizo solo nombre, ubicación, capacidad o equipamiento, con permiso y alcance. Bloqueo la
+        fila, combino los campos y persisto auditoría y cambio durable en la misma transacción. No acepto estado:
+        el cierre y reapertura siguen diseñados y requieren la barrera de ADR-001.'
+      x-estado: implementado
       x-servicio: laboratorios
       x-destino: src/servicio-laboratorios
       x-exposicion: gateway
@@ -936,7 +975,14 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Conservo una fila legada con datos incompletos hasta completarla explícitamente; no invento
+            capacidad ni ubicación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: DATOS_LEGADOS_INCOMPLETOS
       requestBody:
         required: true
         content:
@@ -4120,9 +4166,9 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Obtengo el JWT mediante POST /api/v1/auth/token. Verifico firma, emisor, audiencia, vigencia,
-        sesión y usuario activo en Identidad. La base ejecutable solo emite diagnostico:leer; x-permiso documenta
-        los permisos de negocio diseñados, todavía no implementados.
+      description: Obtengo JWT con POST /api/v1/auth/token. Identidad verifica firma, emisor, audiencia, vigencia,
+        sesión y usuario activo. Emite diagnostico:leer y los permisos de catálogo derivados de roles asignados
+        explícitamente. Recalculo permisos actuales al verificar; no acepto cabeceras de identidad del cliente.
     internalKey:
       type: apiKey
       in: header
@@ -4457,10 +4503,12 @@ components:
           type: string
           minLength: 1
           maxLength: 250
+          pattern: .*\S.*
         ubicacion: &id008
           type: string
           minLength: 1
           maxLength: 250
+          pattern: .*\S.*
         capacidad: &id009
           type: integer
           format: int64
@@ -4472,6 +4520,7 @@ components:
             type: string
             minLength: 1
             maxLength: 250
+            pattern: .*\S.*
       example:
         nombre: Laboratorio de prueba
         ubicacion: Bloque académico de ejemplo
@@ -4520,10 +4569,12 @@ components:
           type: string
           minLength: 1
           maxLength: 250
+          pattern: .*\S.*
         ubicacion:
           type: string
           minLength: 1
           maxLength: 250
+          pattern: .*\S.*
         capacidad:
           type: integer
           format: int64
@@ -4535,6 +4586,7 @@ components:
             type: string
             minLength: 1
             maxLength: 250
+            pattern: .*\S.*
       description: No permito cambiar el estado operativo con este PATCH; uso el protocolo de cierre/reapertura
         de ADR-001.
       example:
@@ -6690,7 +6742,7 @@ components:
       example: ejemplo-reserva-intento-001
 x-base-repositorio:
   url: https://github.com/Danxxx777/clab-pfc-7a
-  revision: 30e4471ab7c1e43b2888ea24d9c7539e309c5478
+  revision: 210aabd05f124602678ff9c7f0fdc71ffedb17be
   fuentes:
   - 'docs/Byron.tex: HU-01 a HU-16'
   - docs/adr/ADR-001-estilo-arquitectonico.md
@@ -6718,8 +6770,8 @@ x-convenciones:
   ids: UUID para reservas, bloqueos, avisos y solicitudes; int64 positivo para catálogo y referencias académicas;
     usuario identifica cuentas.
   errores: codigo obligatorio; mensaje,detalles,alternativas opcionales. Nunca incluyo trazas, tokens o secretos.
-  compatibilidad: Conservo las cinco operaciones ejecutables; las rutas diseñadas todavía no están registradas en
-    Gateway.
+  compatibilidad: Conservo las cinco interfaces iniciales y añado cuatro operaciones de catálogo. Las demás operaciones
+    diseñadas no están registradas en Gateway.
 x-cambios-durables:
   estado: diseñado
   consumidor: Información y Avisos
@@ -6772,3 +6824,13 @@ x-esquemas-datos-cambio:
     $ref: '#/components/schemas/Bloqueo'
   ASISTENCIA_REGISTRADA:
     $ref: '#/components/schemas/Asistencia'
+x-alcance-catalogo:
+  estado: implementado
+  permisos:
+  - laboratorios:leer
+  - laboratorios:gestionar
+  alcance_global: laboratorios:global, asignado inicialmente solo al rol ADMIN_SISTEMA
+  asignaciones: clab_acceso_laboratorio en la base propietaria; usuario como referencia externa sin FK entre bases
+  aprovisionamiento: Administrativo explícito por SQL local; las APIs de gestión de roles y asignaciones no se anuncian
+    implementadas.
+  estado_operativo: Creación ACTIVO; PATCH de metadatos no cambia estado. Cierre/reapertura y barreras siguen diseñados.

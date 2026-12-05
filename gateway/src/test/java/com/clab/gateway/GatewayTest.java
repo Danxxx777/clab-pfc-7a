@@ -16,13 +16,21 @@ class GatewayTest {
     MockMvc http;
     int identityStatus = 200;
     int downstreamStatus = 200;
+    String scope = "diagnostico:leer";
+    String backendMethod;
+    String backendQuery;
     @BeforeEach
     void start() throws Exception {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
             boolean identity = exchange.getRequestURI().getPath().startsWith("/internal/");
-            String body = identity ? "{\"usuario\":\"test\",\"scope\":\"diagnostico:leer\"}" :
+            String body = identity ? "{\"usuario\":\"test\",\"scope\":\"" + scope + "\"}" :
                     "{\"servicio\":\"laboratorios\",\"mensaje\":\"prueba\"}";
+            if (!identity) {
+                backendMethod = exchange.getRequestMethod();
+                backendQuery = exchange.getRequestURI().getQuery();
+                exchange.getRequestBody().readAllBytes();
+            }
             byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
             exchange.sendResponseHeaders(identity ? identityStatus : downstreamStatus, bytes.length);
@@ -70,5 +78,32 @@ class GatewayTest {
         limited.perform(get("/api/inexistente")).andExpect(status().isTooManyRequests())
                 .andExpect(header().string("Retry-After", "60"));
         limited.perform(get("/health")).andExpect(status().isOk());
+    }
+    @Test void diagnosticoFuncionaConVariosPermisos() throws Exception {
+        scope = "diagnostico:leer laboratorios:leer";
+        http.perform(get("/api/v1/reservas/comunicacion").header("Authorization", "Bearer prueba"))
+                .andExpect(status().isOk());
+    }
+    @Test void diagnosticoNoAutorizaEscrituraDeCatalogo() throws Exception {
+        http.perform(post("/api/v1/laboratorios").header("Authorization", "Bearer prueba")
+                .contentType("application/json").content("{}")).andExpect(status().isForbidden());
+    }
+    @Test void reenviaQueryYAdmitePatch() throws Exception {
+        scope = "diagnostico:leer laboratorios:leer laboratorios:gestionar";
+        http.perform(get("/api/v1/laboratorios?page=2&size=5").header("Authorization", "Bearer prueba"))
+                .andExpect(status().isOk());
+        org.junit.jupiter.api.Assertions.assertEquals("page=2&size=5", backendQuery);
+        http.perform(patch("/api/v1/laboratorios/1").header("Authorization", "Bearer prueba")
+                .contentType("application/json").content("{\"capacidad\":25}")).andExpect(status().isOk());
+        org.junit.jupiter.api.Assertions.assertEquals("PATCH", backendMethod);
+    }
+    @Test void conserva404Y409DelCatalogo() throws Exception {
+        scope = "diagnostico:leer laboratorios:leer";
+        downstreamStatus = 404;
+        http.perform(get("/api/v1/laboratorios/999").header("Authorization", "Bearer prueba"))
+                .andExpect(status().isNotFound());
+        downstreamStatus = 409;
+        http.perform(get("/api/v1/laboratorios/999").header("Authorization", "Bearer prueba"))
+                .andExpect(status().isConflict());
     }
 }

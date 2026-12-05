@@ -11,6 +11,12 @@ sus operaciones, ejemplos y reglas REST. Distingo diseño de implementación:
 la ampliación del contrato no registra nuevas rutas ejecutables ni modifica
 la integración Docker publicada por Calidad.
 
+En [catálogo ejecutable](laboratorios-e2.md) documento cuatro operaciones
+de Laboratorios con persistencia, auditoría, roles mínimos y alcance por
+laboratorio. No asigno privilegios administrativos al usuario bootstrap.
+Conservo los puertos y variables de Compose; la concesión de roles es
+administrativa y explícita hasta implementar su API.
+
 Para estos incrementos utilizo OpenAI GPT-6.1 Sol en la preparación del código,
 contrato, pruebas y documentación. Distingo las pruebas automatizadas de
 la ejecución personal y de la validación de Compose por el equipo. No atribuyo

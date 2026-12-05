@@ -3,15 +3,15 @@
 ## Alcance y procedencia
 
 Especifico los dieciséis requisitos RF-01–RF-16/HU-01–HU-16 de E1 en
-[`api/openapi.yaml`](../../api/openapi.yaml), versión 0.2.0, con OpenAPI 3.0.3.
+[`api/openapi.yaml`](../../api/openapi.yaml), versión 0.3.0, con OpenAPI 3.0.3.
 Uso las historias de `docs/Byron.tex` y los cuatro dominios de ADR-001.
 Incorporo el acuerdo de ADR-004 actualizado en `27da839`: 2 s de conexión,
 2 s de lectura, un intento automático y 503 antes de escribir una reserva
 si falla Laboratorios. No equiparo esos límites con el tiempo total.
 
 Distingo **implementado** de **diseñado** en `x-estado`. Conservo las cinco
-interfaces ejecutables: salud de Gateway, login, dos diagnósticos protegidos
-y verificación interna de Identidad. Las demás rutas describen el diseño,
+interfaces iniciales y añado listado, creación, consulta individual y PATCH
+de catálogo: nueve operaciones ejecutables. Las demás rutas describen el diseño,
 no están registradas en el Gateway y no demuestran funcionalidad implementada.
 El servicio Información y Avisos todavía no tiene módulo ejecutable.
 
@@ -96,8 +96,13 @@ autorizadas; administración de laboratorio en laboratorios asignados;
 administración del sistema gestiona roles, bloqueos y auditoría.
 El destinatario de notificaciones solo accede a sus avisos.
 
-La base actual solo emite `diagnostico:leer`. El contrato de permisos de
-negocio, renovación, revocación por API y cuentas técnicas sigue diseñado.
+La base emite `diagnostico:leer` y permisos de catálogo por roles asignados
+explícitamente. Identidad intersecta los permisos del JWT con los permisos
+actuales; un rol revocado deja de autorizar nuevas peticiones con ese token.
+La cuenta bootstrap no recibe roles administrativos automáticamente. La
+gestión de roles por API, renovación, revocación de sesión por API y cuentas
+técnicas sigue diseñada. Detallo el aprovisionamiento y las asignaciones
+locales en [catálogo ejecutable](laboratorios-e2.md).
 La clave interna y JWT se exigen conjuntamente en las interfaces internas;
 no publico esas rutas en Gateway.
 
@@ -143,7 +148,7 @@ quedan fijadas en `scripts/requirements-openapi.txt`.
 
 Compruebo estructura OpenAPI, referencias locales, ejemplos de parámetros,
 solicitudes, respuestas y cabeceras, operationId únicos, permisos y estado
-por operación, cobertura RF/HU, inventario de cinco rutas ejecutables y
+por operación, cobertura RF/HU, inventario de nueve operaciones ejecutables y
 parámetros de ADR-004. Incluyo tres contrapruebas: laboratorio ausente,
 participantes cero y propietario inyectado en NuevaReserva.
 La validación estática no prueba servidores, transacciones, autorización
@@ -171,10 +176,10 @@ no la URL del Gateway.
 | `PUT /api/v1/usuarios/{usuario}/roles` | `asignarRoles` | identidad | diseñado | RF-02 |
 | `GET /api/v1/roles` | `listarRoles` | identidad | diseñado | RF-02 |
 | `PUT /api/v1/roles/{rol}/permisos` | `asignarPermisos` | identidad | diseñado | RF-02 |
-| `GET /api/v1/laboratorios` | `listarLaboratorios` | laboratorios | diseñado | RF-03 |
-| `POST /api/v1/laboratorios` | `crearLaboratorio` | laboratorios | diseñado | RF-03 |
-| `GET /api/v1/laboratorios/{laboratorioId}` | `consultarLaboratorio` | laboratorios | diseñado | RF-03, RF-04 |
-| `PATCH /api/v1/laboratorios/{laboratorioId}` | `actualizarLaboratorio` | laboratorios | diseñado | RF-03 |
+| `GET /api/v1/laboratorios` | `listarLaboratorios` | laboratorios | implementado | RF-03 |
+| `POST /api/v1/laboratorios` | `crearLaboratorio` | laboratorios | implementado | RF-03 |
+| `GET /api/v1/laboratorios/{laboratorioId}` | `consultarLaboratorio` | laboratorios | implementado | RF-03, RF-04 |
+| `PATCH /api/v1/laboratorios/{laboratorioId}` | `actualizarLaboratorio` | laboratorios | implementado | RF-03 |
 | `POST /api/v1/laboratorios/{laboratorioId}/cierres` | `solicitarCierre` | laboratorios | diseñado | RF-03, RF-11 |
 | `POST /api/v1/laboratorios/{laboratorioId}/reaperturas` | `solicitarReapertura` | laboratorios | diseñado | RF-03, RF-11 |
 | `GET /api/v1/laboratorios/operaciones/{solicitudId}` | `consultarOperacionLaboratorio` | laboratorios | diseñado | RF-03, RF-11 |
@@ -327,3 +332,13 @@ Servicios: identidad, reservas. Operaciones del inventario:
 La correspondencia representa cobertura de diseño. No presento los dieciséis
 requisitos como implementados: incluso RF-01 y RF-02 solo tienen una base
 mínima ejecutable y funciones diseñadas adicionales.
+
+## Incremento ejecutable de catálogo
+
+Implemento `GET/POST /api/v1/laboratorios` y
+`GET/PATCH /api/v1/laboratorios/{laboratorioId}` con alcance por usuario,
+auditoría y cambio durable transaccionales. No publico todavía el feed.
+No permito cambiar `estado` por PATCH; conservo el protocolo de barreras
+como diseño pendiente. No declaro las otras 59 operaciones como ejecutables.
+Los datos legados incompletos producen 409 hasta completar sus campos
+explícitamente, sin inventar ubicación, capacidad o equipamiento.

@@ -2,7 +2,7 @@
 \label{sec:contrato-e2}
 
 \subsection{Recursos, versionado y paginación}
-La versión 0.2.0 de \texttt{api/openapi.yaml} especifica las dieciséis
+La versión 0.3.0 de \texttt{api/openapi.yaml} especifica las dieciséis
 historias RF-01--RF-16/HU-01--HU-16 conservadas en E1. Se mantienen los
 cuatro dominios de ADR-001: Identidad y Académico, Laboratorios y Recursos,
 Reservas y Agenda e Información y Avisos. El campo \texttt{x-servicio}
@@ -51,7 +51,8 @@ Las operaciones protegidas declaran Bearer JWT y su permiso en
 \texttt{x-permiso}. Se combina permiso y alcance del recurso:
 reservas propias para docentes, carreras autorizadas para coordinación
 y laboratorios asignados para administración de laboratorio.
-La base actual solo emite \texttt{diagnostico:leer}; los permisos de
+La base conserva \texttt{diagnostico:leer} y añade permisos mínimos de
+catálogo por roles asignados explícitamente. Los demás permisos de
 negocio siguen diseñados. Las interfaces internas exigen conjuntamente
 JWT y \texttt{X-Clab-Internal-Key}, usan el servidor de su servicio
 y no se publican mediante el Gateway.
@@ -103,9 +104,15 @@ Las dependencias directas se fijan en
 \path{scripts/requirements-openapi.txt}. Se incluyen contrapruebas para
 rechazar laboratorio ausente, cero participantes y propietario inyectado.
 
-Se distinguen cinco interfaces implementadas y las operaciones de negocio
+Se distinguen nueve operaciones implementadas, incluidas cuatro de catálogo,
+y las demás operaciones de negocio
 diseñadas mediante \texttt{x-estado}. Ampliar el contrato no registra esas
 rutas en el Gateway ni demuestra autorización efectiva, transacciones,
 PostgreSQL, Compose o concurrencia.
 Las comprobaciones HTTP de la base ejecutable se contrastan únicamente
 con las interfaces implementadas; no se atribuyen a las rutas diseñadas.
+El catálogo conserva datos en su propio almacén, comprueba alcance por
+laboratorio y persiste auditoría y cambio durable con cada escritura.
+No se permite cambiar estado operativo por PATCH sin implementar antes
+el protocolo de barreras. Los datos legados incompletos producen 409
+hasta completar sus campos explícitamente.

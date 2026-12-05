@@ -23,10 +23,12 @@ public class E2Configuration {
 
     @Bean
     ApplicationRunner initialize(JdbcTemplate db) {
-        return args -> db.execute("""
-                CREATE TABLE IF NOT EXISTS clab_catalogo (
-                    id BIGINT PRIMARY KEY, nombre VARCHAR(120) NOT NULL, activo BOOLEAN NOT NULL)
-                """);
+        return args -> new CatalogoStore(db, new com.fasterxml.jackson.databind.ObjectMapper()).migrar();
+    }
+
+    @Bean
+    CatalogoStore catalogo(JdbcTemplate db, com.fasterxml.jackson.databind.ObjectMapper mapper) {
+        return new CatalogoStore(db, mapper);
     }
 
     @Bean
@@ -46,6 +48,8 @@ public class E2Configuration {
         Health(JdbcTemplate db) { this.db = db; }
         @GetMapping("/health")
         Map<String, String> health() {
+            Integer version = db.queryForObject("SELECT COUNT(*) FROM clab_schema_version WHERE version=1", Integer.class);
+            if (version == null || version != 1) throw new IllegalStateException("Migración pendiente");
             db.queryForObject("SELECT COUNT(*) FROM clab_catalogo", Integer.class);
             return Map.of("estado", "UP");
         }
