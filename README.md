@@ -13,7 +13,7 @@ Gestión de laboratorios y reservas de la UTEQ. Repositorio acumulativo de Aplic
 
 ### Video de presentación E2
 
-[Ver video de presentación del equipo](https://www.youtube.com/watch?v=Eh-KuQFur7M)
+https://www.youtube.com/watch?v=Eh-KuQFur7M
 
 ## Estructura del proyecto
 
