@@ -49,3 +49,15 @@ estos límites con la retroalimentación de FORM-TL-02.
 \textbf{Byron Daniel Loor Mendoza, responsable de Documentación.}
 
 La petición llega al Gateway, que la manda a la API de reservas, y esta se la pasa al componente de Confirmación de reservas, que es el que coordina todo. Antes de guardar, Confirmación consulta a Identidad y Académico para ver si el usuario tiene permiso, y a Laboratorios y Recursos para ver si el laboratorio está operativo. Si todo está bien, la persistencia de agenda comprueba que no se solape con otra reserva y la guarda en el PostgreSQL de Reservas. Entiendo bien el recorrido general, pero me queda la duda de qué pasa si el servicio de Laboratorios no responde: si Reservas espera, se queda cargando o sigue de todos modos. El diagrama no lo muestra, y vi que ADR-004 propone no confirmar la reserva si falla la consulta, pero sigue como propuesta y no sé cuánto tiempo se espera antes de cortar.
+
+\subsection{Actualización posterior de ADR-004}
+La revisión personal anterior se incorporó en el commit
+\href{https://github.com/Danxxx777/clab-pfc-7a/commit/df578fc}{\texttt{df578fc}}.
+Posteriormente, el commit
+\href{https://github.com/Danxxx777/clab-pfc-7a/commit/27da839}{\texttt{27da839}}
+registra en ADR-004 los límites iniciales de 2 segundos para conectar
+y 2 segundos para leer, con un único intento automático y HTTP 503
+ante fallo. No representan un límite total de la petición.
+La regla de no registrar una reserva cuando falla el catálogo sigue
+pendiente de comprobación en la operación real de confirmación.
+La base actual comprueba el diagnóstico, sin crear reservas.

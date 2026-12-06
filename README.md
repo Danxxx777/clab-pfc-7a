@@ -225,16 +225,16 @@ sigue siendo docs/main.tex e incorpora docs/e2/index.tex.
 docs/e2/ integra la estructura de E2, el C4 de componentes, los aportes
 recibidos, un registro de cambios con fuentes y la matriz de las 16 historias
 de E1. Los límites de los servicios conservan el estado propuesto de ADR-001.
-La matriz distingue siete requisitos relacionados con el contrato individual
-y nueve sin contrato localizado, y registra la diferencia entre RF-P y RF/HU.
+El contrato grupal `api/openapi.yaml`, versión 0.3.0, cubre el diseño de los
+16 requisitos: 68 operaciones, de las cuales 9 están implementadas y 59
+permanecen diseñadas. La matriz distingue esa cobertura de la implementación.
+Los contratos individuales de GA-TL-03 se conservan como antecedentes.
+La validación estática se ejecuta con `python scripts/validar_openapi.py`,
+con las dependencias de `scripts/requirements-openapi.txt`.
 
-`api/openapi.yaml` describe las rutas del incremento de diagnóstico de E2. El contrato individual de
-GA-TL-03 está en `docs/api/Byron-Daniel-Loor-Mendoza/openapi.yaml`.
-La matriz de E2 transcribe sus cinco operaciones y sus campos
-`x-requisitos`, sin presentarlos como contrato grupal aprobado.
-
-ADR-003 registra la descomposición como borrador para revisión. ADR-004 contiene una propuesta
-para el fallo de catálogo y ADR-005 documenta la contenerización inicial.
+ADR-003 registra la descomposición como borrador para revisión. ADR-004 fija 2 segundos de conexión y 2 de lectura, un intento y HTTP 503
+ante el fallo del catálogo, sin establecer un límite total de la petición.
+ADR-005 documenta los cuatro servicios y tres bases PostgreSQL en Compose.
 Las declaraciones de E1 se conservan; la sección de E2 contiene los textos
 recibidos de Arquitectura, sin sustituir las declaraciones de los demás.
 
@@ -302,12 +302,27 @@ El desmontaje conserva los volúmenes de las tres bases. El diagnóstico
 protegido verifica autenticación y comunicación, con tablas de negocio
 todavía sin operaciones de confirmación de reservas.
 
-La portada identifica E2, versión 2.0. Siguen pendientes la acreditación de
-FORM-TL-02 de CLAB, las decisiones definitivas, el contrato grupal completo,
-la prueba autenticada con Gateway y bases de datos, las fuentes nuevas,
-las evidencias de E2, los issues y el video. El registro de cambios aún
-requiere las observaciones descartadas y sus motivos comunicados por el equipo.
-Esta preparación no constituye la entrega terminada.
+### Evidencias y bibliografía integradas
+
+Las cuatro capturas de Calidad están en `evidencias/capturas/` y se incluyen
+con sus resultados y procedencia en `docs/e2/12_prueba.tex`: siete contenedores
+saludables, validación OpenAPI, diagnóstico autenticado HTTP 200 y rechazo
+sin token HTTP 401. El registro también informa HTTP 503 ante el fallo de
+Laboratorios, recuperación HTTP 200 y persistencia de sesión al recrear Identidad.
+El diagnóstico no acredita la creación de reservas.
+
+Las cuatro fuentes nuevas están citadas; el documento conserva 21 referencias,
+incluidas las tres fuentes fundamentales de CAP/PACELC de E1.
+La tabla identifica los aportes de Roger (`c541d2c`) y Calidad (`5012727`, `8da46d4`).
+
+### Video y pendientes de E2
+
+El video de E2 todavía no tiene un enlace publicado. El seguimiento de Calidad está en el [issue #12](https://github.com/Danxxx777/clab-pfc-7a/issues/12), abierto. También faltan la acreditación de
+FORM-TL-02 de CLAB, revisar la aprobación del diseño grupal y completar su implementación,
+las evidencias personales y de sesiones de E2 exigidas (las fotos conservadas son de noviembre), los issues de E2 y el cierre
+de las declaraciones de cada integrante. El registro de cambios requiere
+las observaciones descartadas y sus motivos comunicados por el equipo.
+Esta integración no constituye la entrega terminada.
 
 </details>
 

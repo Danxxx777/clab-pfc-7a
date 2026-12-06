@@ -1,8 +1,7 @@
 \section{Matriz de trazabilidad}
 Relacionamos las dieciséis historias HU-01 a HU-16 de E1, conservadas en
 \texttt{Byron.tex}, con sus RF de origen y con los dominios propuestos en
-ADR-001. Esta asignación es preliminar: no acredita aprobación del equipo
-ni implementación de las operaciones.
+ADR-001. El contrato grupal 0.3.0 relaciona los dieciséis requisitos con operaciones diseñadas. Esta cobertura no acredita implementación.
 
 \begin{longtable}{|p{.13\textwidth}|p{.24\textwidth}|p{.29\textwidth}|p{.18\textwidth}|}
 \hline
@@ -11,22 +10,22 @@ RF / HU & Alcance de E1 & Servicio propuesto & Contrato localizado \\ \hline
 \hline
 RF / HU & Alcance de E1 & Servicio propuesto & Contrato localizado \\ \hline
 \endhead
-\mbox{RF-01}\newline \mbox{HU-01} & Autenticación & Identidad y Académico & Propuesta individual \\ \hline
-\mbox{RF-02}\newline \mbox{HU-02} & Permisos por rol & Identidad y Académico & Propuesta individual \\ \hline
-\mbox{RF-03}\newline \mbox{HU-03} & Catálogo de laboratorios & Laboratorios y Recursos & Sin contrato localizado \\ \hline
-\mbox{RF-04}\newline \mbox{HU-04} & Disponibilidad & Reservas y Agenda & Propuesta individual \\ \hline
-\mbox{RF-05}\newline \mbox{HU-05} & Gestión de reservas & Reservas y Agenda & Propuesta individual \\ \hline
-\mbox{RF-06}\newline \mbox{HU-06} & Conflictos de horario & Reservas y Agenda & Propuesta individual \\ \hline
-\mbox{RF-07}\newline \mbox{HU-07} & Inventario & Laboratorios y Recursos & Sin contrato localizado \\ \hline
-\mbox{RF-08}\newline \mbox{HU-08} & Estado de equipos & Laboratorios y Recursos & Sin contrato localizado \\ \hline
-\mbox{RF-09}\newline \mbox{HU-09} & Reporte de fallas & Laboratorios y Recursos & Sin contrato localizado \\ \hline
-\mbox{RF-10}\newline \mbox{HU-10} & Seguimiento de fallas & Laboratorios y Recursos & Sin contrato localizado \\ \hline
-\mbox{RF-11}\newline \mbox{HU-11} & Bloqueos institucionales & Reservas y Agenda & Sin contrato localizado \\ \hline
-\mbox{RF-12}\newline \mbox{HU-12} & Asistencia & Reservas y Agenda & Sin contrato localizado \\ \hline
-\mbox{RF-13}\newline \mbox{HU-13} & Reportes de uso & Información y Avisos & Sin contrato localizado \\ \hline
-\mbox{RF-14}\newline \mbox{HU-14} & Auditoría & Origen en cada servicio; vista en Información y Avisos & Propuesta individual \\ \hline
-\mbox{RF-15}\newline \mbox{HU-15} & Avisos internos & Información y Avisos & Sin contrato localizado \\ \hline
-\mbox{RF-16}\newline \mbox{HU-16} & Información académica & Identidad y Académico & Propuesta individual \\ \hline
+\mbox{RF-01}\newline \mbox{HU-01} & Autenticación & Identidad y Académico & Contrato grupal; diseño \\ \hline
+\mbox{RF-02}\newline \mbox{HU-02} & Permisos por rol & Identidad y Académico & Contrato grupal; diseño \\ \hline
+\mbox{RF-03}\newline \mbox{HU-03} & Catálogo de laboratorios & Laboratorios y Recursos & Contrato grupal; diseño \\ \hline
+\mbox{RF-04}\newline \mbox{HU-04} & Disponibilidad & Reservas y Agenda & Contrato grupal; diseño \\ \hline
+\mbox{RF-05}\newline \mbox{HU-05} & Gestión de reservas & Reservas y Agenda & Contrato grupal; diseño \\ \hline
+\mbox{RF-06}\newline \mbox{HU-06} & Conflictos de horario & Reservas y Agenda & Contrato grupal; diseño \\ \hline
+\mbox{RF-07}\newline \mbox{HU-07} & Inventario & Laboratorios y Recursos & Contrato grupal; diseño \\ \hline
+\mbox{RF-08}\newline \mbox{HU-08} & Estado de equipos & Laboratorios y Recursos & Contrato grupal; diseño \\ \hline
+\mbox{RF-09}\newline \mbox{HU-09} & Reporte de fallas & Laboratorios y Recursos & Contrato grupal; diseño \\ \hline
+\mbox{RF-10}\newline \mbox{HU-10} & Seguimiento de fallas & Laboratorios y Recursos & Contrato grupal; diseño \\ \hline
+\mbox{RF-11}\newline \mbox{HU-11} & Bloqueos institucionales & Reservas y Agenda & Contrato grupal; diseño \\ \hline
+\mbox{RF-12}\newline \mbox{HU-12} & Asistencia & Reservas y Agenda & Contrato grupal; diseño \\ \hline
+\mbox{RF-13}\newline \mbox{HU-13} & Reportes de uso & Información y Avisos & Contrato grupal; diseño \\ \hline
+\mbox{RF-14}\newline \mbox{HU-14} & Auditoría & Origen en cada servicio; vista en Información y Avisos & Contrato grupal; diseño \\ \hline
+\mbox{RF-15}\newline \mbox{HU-15} & Avisos internos & Información y Avisos & Contrato grupal; diseño \\ \hline
+\mbox{RF-16}\newline \mbox{HU-16} & Información académica & Identidad y Académico & Contrato grupal; diseño \\ \hline
 \end{longtable}
 
 \subsection{Dependencias y cierre de la matriz}
@@ -38,10 +37,12 @@ Estas reglas proceden de la propuesta de ADR-001.
 ADR-003 registra una propuesta de separación entre catálogo y agenda,
 con almacenes propios, en el commit
 \href{https://github.com/Danxxx777/clab-pfc-7a/commit/21334d7}{\texttt{21334d7}}.
-Su estado continúa como borrador para revisión. El contrato grupal \texttt{api/openapi.yaml} no contiene
-operaciones y ADR-004 no define eventos. Las relaciones transcritas del
-contrato individual conservan su estado de propuesta. No consta aún la
-verificación de correspondencia entre el contrato grupal y la prueba de E2.
+Su estado continúa como borrador para revisión. El contrato grupal
+\texttt{api/openapi.yaml}, versión 0.3.0, conserva el diseño a los dieciséis
+requisitos desde el commit \texttt{210aabd}. La actualización \texttt{0c9bf0f} incorpora catálogo y permisos; se distinguen 9 interfaces implementadas y 59 operaciones diseñadas. Las capturas de Calidad corresponden
+al incremento ejecutable anterior y no validan las operaciones añadidas.
+ADR-004 conserva comunicación sincrónica, sin broker. Las relaciones del
+contrato individual se conservan como antecedente, sin sustituir el grupal.
 
 \subsection{Diferencia de identificadores detectada en E1}
 La sección de arquitectura conserva referencias RF-P01 a RF-P04, mientras
@@ -69,4 +70,45 @@ POST & \path|/api/v1/reservas| & RF-05 / HU-05; RF-06 / HU-06; RF-16 / HU-16 \\ 
 GET & \path|/api/v1/reservas/{idReserva}| & RF-05 / HU-05; RF-02 / HU-02 \\ \hline
 PATCH & \path|/api/v1/reservas/{idReserva}| & RF-05 / HU-05; RF-14 / HU-14 \\ \hline
 GET & \path|/api/v1/disponibilidades| & RF-04 / HU-04; RF-06 / HU-06 \\ \hline
+\end{longtable}
+
+\subsection{Interfaces del incremento ejecutable inicial}
+\noindent\textbf{Fuente:}
+\path{docs/desarrollo/integracion-e2.md}, commit
+\href{https://github.com/Danxxx777/clab-pfc-7a/commit/c541d2c}{\texttt{c541d2c}}.
+\begin{longtable}{|p{.09\textwidth}|p{.40\textwidth}|p{.35\textwidth}|}
+\hline
+Método & Ruta externa & Alcance documentado \\ \hline
+POST & \path|/api/v1/auth/token| & RF-01/HU-01: autenticación mínima. \\ \hline
+GET & \path|/api/v1/laboratorios/info| & Diagnóstico protegido; soporte parcial de RF-01/RF-02. \\ \hline
+GET & \path|/api/v1/reservas/comunicacion| & Diagnóstico protegido con dependencia de Laboratorios. No crea reservas. \\ \hline
+GET & \path|/health| & Salud del proceso Gateway. No cubre un requisito funcional de negocio. \\ \hline
+\end{longtable}
+La renovación de tokens, los permisos completos y las operaciones RF-03 a RF-16
+no quedan acreditados por estas rutas de diagnóstico.
+
+\subsection{Correspondencia con el contrato grupal 0.2.0}
+La siguiente relación transcribe una operación de negocio diseñada por requisito desde los campos \texttt{x-requisitos} del contrato. El archivo OpenAPI contiene las operaciones adicionales y sus permisos. La tabla conserva el estado de diseño de 0.2.0; la actualización 0.3.0 implementa además operaciones del catálogo, identificadas en la sección de contrato.
+\begin{longtable}{|p{.13\textwidth}|p{.09\textwidth}|p{.65\textwidth}|}
+\hline
+RF/HU & Método & Ruta diseñada \\ \hline
+\endfirsthead
+\hline RF/HU & Método & Ruta diseñada \\ \hline
+\endhead
+01 & POST & \path|/api/v1/auth/renovaciones| \\ \hline
+02 & GET & \path|/api/v1/usuarios| \\ \hline
+03 & GET & \path|/api/v1/laboratorios| \\ \hline
+04 & GET & \path|/api/v1/laboratorios/{laboratorioId}| \\ \hline
+05 & GET & \path|/api/v1/reservas| \\ \hline
+06 & POST & \path|/api/v1/reservas| \\ \hline
+07 & GET & \path|/api/v1/equipos| \\ \hline
+08 & GET & \path|/api/v1/equipos| \\ \hline
+09 & GET & \path|/api/v1/fallas| \\ \hline
+10 & GET & \path|/api/v1/fallas| \\ \hline
+11 & POST & \path|/api/v1/laboratorios/{laboratorioId}/cierres| \\ \hline
+12 & GET & \path|/api/v1/reservas/{reservaId}/asistencias| \\ \hline
+13 & GET & \path|/api/v1/reportes/uso| \\ \hline
+14 & PUT & \path|/api/v1/equipos/{equipoId}/estado| \\ \hline
+15 & POST & \path|/api/v1/bloqueos| \\ \hline
+16 & POST & \path|/api/v1/reservas| \\ \hline
 \end{longtable}

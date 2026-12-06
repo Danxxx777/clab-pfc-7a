@@ -1,4 +1,29 @@
 \section{Decisiones de arquitectura}
 \subsection{ADR-003: descomposición en servicios}
+\path{docs/adr/ADR-003.md} mantiene el estado de borrador. Propone separar
+Laboratorios y Recursos de Reservas y Agenda, con almacenes propios.
+Reservas conserva el identificador del laboratorio como referencia externa
+y concentra la comprobación de solapamientos y la escritura en una transacción
+local. Identidad y Académico verifica los permisos del flujo propuesto.
+La separación evita un almacén común de catálogo y agenda, pero introduce
+una dependencia de red. Sigue pendiente resolver la ventana entre consultar
+el estado del laboratorio y registrar la reserva, así como cotejar el diseño
+con FORM-TL-02 de CLAB.
+
 \subsection{ADR-004: comunicación}
+\path{docs/adr/ADR-004.md} registra la decisión de diseño del 5 de diciembre:
+REST sincrónico, 2 segundos para conectar, 2 para leer y un intento automático.
+Si el catálogo falla, el diseño exige devolver HTTP 503 antes de escribir
+la reserva. El diagnóstico demuestra el tratamiento del fallo de comunicación;
+la creación y la ausencia de escritura ante ese fallo continúan pendientes
+de implementación y prueba. No se presupone un límite total de cuatro segundos.
+
 \subsection{ADR-005: contenerización}
+\path{docs/adr/ADR-005.md} conserva la propuesta de imágenes multietapa
+con Maven Wrapper y ejecución Java sin privilegios. La configuración actual
+incluye Gateway, Identidad, Laboratorios y Reservas, junto con tres instancias
+PostgreSQL con usuarios, redes y volúmenes separados. Solo el Gateway publica
+un puerto en loopback. Calidad documenta siete contenedores saludables,
+comunicación autenticada y persistencia de sesión al recrear Identidad.
+La prueba de concepto cubre el diagnóstico; no completa las operaciones
+de disponibilidad y confirmación previstas por RNF-05.

@@ -1,4 +1,31 @@
 \section{Comunicación entre servicios}
 \subsection{Llamadas sincrónicas}
+El incremento ejecutable utiliza HTTP REST. El Gateway recibe la solicitud
+externa y la dirige a Identidad, Laboratorios o Reservas según su ruta.
+Identidad emite el token; Gateway y los servicios consultan la autorización
+mediante la interfaz interna descrita en la sección de seguridad.
+En el diagnóstico, Reservas consulta a Laboratorios y devuelve su respuesta.
+El contrato disponible se conserva en \path{api/openapi.yaml}.
+
+ADR-004 distingue este diagnóstico del diseño de confirmación: antes de
+registrar una reserva, Reservas debe conocer el estado operativo del laboratorio.
+La consulta tiene 2 segundos para conectar y 2 para leer, sin reintentos.
+Estos límites corresponden a fases distintas y no fijan el tiempo total.
+Ante una dependencia inaccesible, el diagnóstico devuelve HTTP 503;
+sin autenticación, el Gateway devuelve HTTP 401. Las capturas y resultados
+de Calidad se incluyen en la sección de prueba.
+
 \subsection{Eventos o justificación de su ausencia}
+Este incremento no incorpora Kafka ni RabbitMQ. ADR-004 elige una consulta
+sincrónica porque el flujo de confirmación necesita conocer el estado
+operativo antes de admitir la reserva. Una copia local del catálogo podría
+estar atrasada; un broker añadiría infraestructura y mecanismos de consistencia
+que no están implementados en esta prueba de concepto.
+
 \subsection{Esquemas y recuperación del consumidor}
+No existen eventos publicados ni consumidores de mensajería en el incremento.
+Los esquemas de solicitud, respuesta y error corresponden al contrato REST.
+Por ello, la recuperación documentada es la de una dependencia HTTP:
+Calidad informa que, al reiniciar Laboratorios, el diagnóstico recupera HTTP 200
+sin reiniciar Reservas. Este resultado no acredita recuperación de consumidores,
+entrega de eventos ni confirmaciones de reservas sin escritura ante fallos.
