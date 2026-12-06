@@ -16,6 +16,8 @@ METHODS = {"get", "post", "put", "patch", "delete", "head", "options"}
 EXPECTED_IMPLEMENTED = {
     ("get", "/health"),
     ("post", "/api/v1/auth/token"),
+    ("post", "/api/v1/auth/renovaciones"),
+    ("delete", "/api/v1/auth/sesion"),
     ("get", "/api/v1/laboratorios/info"),
     ("get", "/api/v1/reservas/comunicacion"),
     ("post", "/internal/auth/verificar"),

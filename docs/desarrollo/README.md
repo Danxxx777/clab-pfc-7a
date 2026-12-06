@@ -22,6 +22,11 @@ disponibilidad e idempotencia, con validación académica interna por REST.
 Distingo el alcance propio y el bloqueo global implementados de los alcances
 administrativos, bloqueos y barreras todavía diseñados.
 
+En [ciclo de sesión y resiliencia](seguridad-e2.md) documento renovación
+opaca con rotación transaccional, cierre de sesión propia y límites de cada
+llamada crítica. Las comprobaciones cubren componentes y cuatro JAR con H2;
+no las presento como validación nueva de PostgreSQL/Compose.
+
 Para estos incrementos utilizo OpenAI GPT-6.1 Sol en la preparación del código,
 contrato, pruebas y documentación. Distingo las pruebas automatizadas de
 la ejecución personal y de la validación de Compose por el equipo. No atribuyo

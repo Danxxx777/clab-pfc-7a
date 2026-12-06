@@ -14,11 +14,27 @@ docencia aprovisionada explícitamente. Las APIs académicas públicas siguen
 diseñadas.
 En cada verificación intersecta los permisos actuales con los alcances
 del JWT: una revocación deja de autorizar nuevas operaciones sin esperar
-la expiración. Una concesión ausente del token requiere otro inicio de sesión.
+la expiración. Una concesión ausente del token requiere otro inicio de sesión
+o una renovación válida.
 Laboratorios restringe los recursos por su tabla local de asignaciones;
 el alcance global se reserva inicialmente a ADMIN\_SISTEMA.
-La renovación y el cierre de sesión por API siguen pendientes; una vez
-vencido el token se necesita otro inicio de sesión.
+El login entrega además un refresh opaco de 256 bits aleatorios.
+Solo se persiste su hash SHA-256, ligado a la sesión y con plazo absoluto
+de 24 horas, que no se extiende con la renovación.
+\texttt{POST /api/v1/auth/renovaciones} bloquea sesión y refresh,
+verifica usuario activo y rota en una transacción: consume el anterior,
+revoca su JWT y emite un sucesor con permisos actuales.
+La expiración del access no impide renovar si el refresh sigue vigente.
+Una reutilización devuelve 401; dos renovaciones concurrentes producen
+un único sucesor. No se implementa detección de robo ni revocación por familia.
+
+\texttt{DELETE /api/v1/auth/sesion} exige JWT vigente de la sesión propia;
+revoca acceso y renovación en la misma transacción, sin afectar otros logins.
+Responde 204 sin cuerpo. No promete cierre idempotente: repetir devuelve 401.
+Login, renovación y cierre usan \texttt{Cache-Control: no-store}.
+Si se pierde la respuesta de una rotación confirmada, se requiere otro login.
+El cliente debe serializar renovación y cierre; un access anterior no puede
+cerrar el sucesor que ya fue emitido.
 
 \subsection{Credenciales y protección de secretos}
 Los secretos se inyectan por entorno, sin valores predeterminados reales

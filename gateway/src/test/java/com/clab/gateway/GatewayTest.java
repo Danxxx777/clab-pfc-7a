@@ -21,6 +21,7 @@ class GatewayTest {
     String backendQuery;
     String backendKey;
     String backendRawQuery;
+    String backendPath;
     @BeforeEach
     void start() throws Exception {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -33,11 +34,14 @@ class GatewayTest {
                 backendQuery = exchange.getRequestURI().getQuery();
                 backendRawQuery = exchange.getRequestURI().getRawQuery();
                 backendKey = exchange.getRequestHeaders().getFirst("Idempotency-Key");
+                backendPath = exchange.getRequestURI().getPath();
                 exchange.getRequestBody().readAllBytes();
             }
             byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json");
-            exchange.sendResponseHeaders(identity ? identityStatus : downstreamStatus, bytes.length);
+            int status = identity ? identityStatus : downstreamStatus;
+            exchange.sendResponseHeaders(status, status == 204 ? -1 : bytes.length);
+            if (status == 204) { exchange.close(); return; }
             exchange.getResponseBody().write(bytes);
             exchange.close();
         });
@@ -49,6 +53,22 @@ class GatewayTest {
         http = MockMvcBuilders.standaloneSetup(new GatewayApplication(env)).build();
     }
     @AfterEach void stop() { server.stop(0); }
+    @Test void reenviaRenovacionSinPedirAccessToken() throws Exception {
+        http.perform(post("/api/v1/auth/renovaciones").contentType("application/json")
+                .content("{\"refresh_token\":\"ejemplo\"}"))
+                .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"));
+        org.junit.jupiter.api.Assertions.assertEquals("/api/v1/auth/renovaciones", backendPath);
+    }
+    @Test void cierreSinTokenDa401YConTokenReenviaDelete() throws Exception {
+        http.perform(delete("/api/v1/auth/sesion")).andExpect(status().isUnauthorized())
+                .andExpect(header().string("WWW-Authenticate", "Bearer"));
+        downstreamStatus = 204;
+        http.perform(delete("/api/v1/auth/sesion").header("Authorization", "Bearer prueba"))
+                .andExpect(status().isNoContent()).andExpect(content().string(""))
+                .andExpect(header().string("Cache-Control", "no-store"));
+        org.junit.jupiter.api.Assertions.assertEquals("DELETE", backendMethod);
+        org.junit.jupiter.api.Assertions.assertEquals("/api/v1/auth/sesion", backendPath);
+    }
     @Test void sinTokenDevuelve401() throws Exception {
         http.perform(get("/api/v1/laboratorios/info")).andExpect(status().isUnauthorized())
                 .andExpect(header().string("WWW-Authenticate", "Bearer"));

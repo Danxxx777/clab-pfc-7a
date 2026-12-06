@@ -9,6 +9,12 @@ CREATE TABLE IF NOT EXISTS clab_sesion (
     expira BIGINT NOT NULL,
     revocada BOOLEAN NOT NULL
 );
+CREATE TABLE IF NOT EXISTS clab_renovacion (
+    hash VARCHAR(64) PRIMARY KEY,
+    sesion_id VARCHAR(36) NOT NULL REFERENCES clab_sesion(id),
+    expira BIGINT NOT NULL,
+    consumido BOOLEAN NOT NULL
+);
 CREATE TABLE IF NOT EXISTS clab_rol (
     nombre VARCHAR(40) PRIMARY KEY
 );

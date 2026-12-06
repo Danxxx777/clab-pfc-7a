@@ -8,8 +8,18 @@ de la solicitud. No se implementan reintentos ni circuit breaker en esta base.
 
 \subsection{Respuesta visible ante fallos}
 Ante una dependencia inaccesible se devuelve 503; sin token se devuelve 401.
-La consulta inicial es un diagnóstico sin escritura. Por ello, observar
-503 no valida todavía que una confirmación fallida no registre reservas.
-ADR-004 actualizado el 5 de diciembre fija un intento automático y 503
-antes de registrar una reserva cuando falla el catálogo; el contrato
-incorpora esa decisión y mantiene su implementación pendiente.
+La consulta inicial de diagnóstico no escribe; su 503 no sustituye una
+prueba de creación. En Reservas ya se comprueba la caída real de
+Laboratorios durante una creación nueva: devuelve 503 y no crecen las
+tablas de reserva, auditoría, cambio ni resultado idempotente.
+Un doble HTTP de lectura lenta comprueba el timeout y un solo intento.
+Son pruebas con H2 TCP, no validación nueva de PostgreSQL o Compose.
+
+La renovación y el cierre fallan con 503 si Identidad no responde;
+no se autoriza por defecto. Un timeout del Gateway no demuestra rollback
+del destino: una creación de reserva se recupera consultando su clave
+idempotente; una respuesta de renovación perdida requiere otro login.
+Las transacciones locales de sesión y Reservas tienen límites de 10 y 15 s,
+respectivamente; no son deadlines HTTP globales ni límites de conexión JDBC.
+No se cambian ADR ni se añade circuit breaker sin acordar su política con
+Arquitectura. Umbral, ventana y recuperación siguen pendientes.

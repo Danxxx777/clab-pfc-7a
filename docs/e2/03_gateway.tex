@@ -14,6 +14,8 @@ Método & Ruta externa & Servicio & Ruta de destino \\ \hline
 \endhead
 GET & \path|/health| & Gateway & Local, sin autenticación \\ \hline
 POST & \path|/api/v1/auth/token| & Identidad & Misma ruta \\ \hline
+POST & \path|/api/v1/auth/renovaciones| & Identidad & Misma ruta \\ \hline
+DELETE & \path|/api/v1/auth/sesion| & Identidad & Misma ruta \\ \hline
 GET & \path|/api/v1/laboratorios/info| & Laboratorios & \path|/api/laboratorios/info| \\ \hline
 GET & \path|/api/v1/reservas/comunicacion| & Reservas & \path|/api/reservas/comunicacion| \\ \hline
 GET & \path|/api/v1/laboratorios| & Laboratorios & Misma ruta \\ \hline
@@ -43,6 +45,9 @@ global administrativo. La cuenta bootstrap no recibe privilegios de escritura
 de forma automática. Se admite más de un alcance sin omitir las comprobaciones.
 Reservas exige \texttt{reservas:crear} o \texttt{reservas:leer} y limita las
 consultas a recursos propios, incluso para roles administrativos.
+La renovación usa el refresh opaco sin exigir access vigente. El cierre
+exige una sesión propia vigente y responde 204 sin cuerpo. Las respuestas
+del ciclo de sesión llevan \texttt{Cache-Control: no-store}.
 
 \subsection{Límites y errores}
 Se conserva la ventana fija global por proceso de 120 solicitudes por minuto

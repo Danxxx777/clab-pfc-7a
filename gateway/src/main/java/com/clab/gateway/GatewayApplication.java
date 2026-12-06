@@ -42,11 +42,20 @@ public class GatewayApplication {
     @GetMapping("/health")
     public Map<String, String> health() { return Map.of("estado", "UP"); }
 
-    @PostMapping("/api/v1/auth/token")
-    public ResponseEntity<String> token(@RequestBody Map<String, Object> credentials) {
-        var response = identidad.post().uri("/api/v1/auth/token").body(credentials).retrieve().toEntity(String.class);
+    @PostMapping({"/api/v1/auth/token", "/api/v1/auth/renovaciones"})
+    public ResponseEntity<String> token(@RequestBody Map<String, Object> credentials,
+            jakarta.servlet.http.HttpServletRequest request) {
+        var response = identidad.post().uri(request.getRequestURI()).body(credentials).retrieve().toEntity(String.class);
         return ResponseEntity.status(response.getStatusCode()).contentType(MediaType.APPLICATION_JSON)
                 .header(HttpHeaders.CACHE_CONTROL, "no-store").body(response.getBody());
+    }
+    @DeleteMapping("/api/v1/auth/sesion")
+    public ResponseEntity<Void> cerrar(@RequestHeader(value="Authorization", defaultValue="") String authorization) {
+        if (!authorization.startsWith("Bearer ") || authorization.length() <= 7)
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        identidad.delete().uri("/api/v1/auth/sesion").header("Authorization", authorization)
+                .retrieve().toBodilessEntity();
+        return ResponseEntity.noContent().header(HttpHeaders.CACHE_CONTROL, "no-store").build();
     }
 
     @GetMapping({"/api/v1/laboratorios/info", "/api/v1/reservas/comunicacion"})
@@ -135,11 +144,17 @@ public class GatewayApplication {
     @ExceptionHandler(ResourceAccessException.class)
     public ResponseEntity<String> unavailable() { return error(503, "DEPENDENCIA_NO_DISPONIBLE"); }
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<String> rejected(org.springframework.web.server.ResponseStatusException exception) {
+        return error(exception.getStatusCode().value(), "NO_AUTENTICADO");
+    }
+
     @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
     public ResponseEntity<String> invalid() { return error(400, "SOLICITUD_INVALIDA"); }
 
     static ResponseEntity<String> error(int status, String code) {
-        var result = ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON);
+        var result = ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.CACHE_CONTROL, "no-store");
         if (status == 401) result.header(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
         return result.body("{\"codigo\":\"" + code + "\"}");
     }

@@ -43,6 +43,107 @@ class IdentidadTest {
         return (String) http.postForEntity("/api/v1/auth/token",
                 Map.of("usuario", "prueba", "password", PASSWORD), Map.class).getBody().get("access_token");
     }
+    private Map tokens() {
+        var response = http.postForEntity("/api/v1/auth/token",
+                Map.of("usuario", "prueba", "password", PASSWORD), Map.class);
+        assertEquals("no-store", response.getHeaders().getFirst("Cache-Control"));
+        return response.getBody();
+    }
+    private ResponseEntity<Map> refresh(Object value) {
+        return http.postForEntity("/api/v1/auth/renovaciones", Map.of("refresh_token", value), Map.class);
+    }
+    private ResponseEntity<Void> logout(Object token) {
+        var headers = new HttpHeaders();
+        headers.setBearerAuth((String) token);
+        return http.exchange("/api/v1/auth/sesion", HttpMethod.DELETE, new HttpEntity<>(headers), Void.class);
+    }
+    @Test
+    void rotoRenovacionYRevocoAccessAnteriorSinGuardarTokenEnClaro() {
+        var old = tokens();
+        String opaque = (String) old.get("refresh_token");
+        assertEquals(43, opaque.length());
+        assertEquals(0, db.queryForObject("SELECT COUNT(*) FROM clab_renovacion WHERE hash=?", Integer.class, opaque));
+        var response = refresh(opaque);
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals("no-store", response.getHeaders().getFirst("Cache-Control"));
+        var next = response.getBody();
+        assertNotEquals(opaque, next.get("refresh_token"));
+        assertEquals(401, verificar((String) old.get("access_token")).getStatusCode().value());
+        assertEquals(200, verificar((String) next.get("access_token")).getStatusCode().value());
+        assertEquals(401, refresh(opaque).getStatusCode().value());
+    }
+    @Test
+    void cierroSoloMiSesionYDeniegoSuRenovacion() {
+        var first = tokens(); var other = tokens();
+        assertEquals(204, logout(first.get("access_token")).getStatusCode().value());
+        assertEquals(401, verificar((String) first.get("access_token")).getStatusCode().value());
+        assertEquals(401, refresh(first.get("refresh_token")).getStatusCode().value());
+        assertEquals(200, verificar((String) other.get("access_token")).getStatusCode().value());
+        assertEquals(401, logout(first.get("access_token")).getStatusCode().value());
+    }
+    @Test
+    void renuevoTrasExpirarAccessSinExtenderPlazoAbsoluto() {
+        var old = tokens();
+        String token = (String) old.get("access_token");
+        db.update("UPDATE clab_sesion SET expira=0 WHERE usuario='prueba'");
+        Long expiry = db.queryForObject("SELECT MAX(expira) FROM clab_renovacion", Long.class);
+        assertEquals(401, verificar(token).getStatusCode().value());
+        var next = refresh(old.get("refresh_token"));
+        assertEquals(200, next.getStatusCode().value());
+        assertEquals(expiry, db.queryForObject("SELECT MAX(expira) FROM clab_renovacion", Long.class));
+        assertEquals(200, verificar((String) next.getBody().get("access_token")).getStatusCode().value());
+    }
+    @Test
+    void rechazoRenovacionExpiradaOUsuarioInactivo() {
+        var old = tokens();
+        db.update("UPDATE clab_usuario SET activo=FALSE WHERE usuario='prueba'");
+        try { assertEquals(401, refresh(old.get("refresh_token")).getStatusCode().value()); }
+        finally { db.update("UPDATE clab_usuario SET activo=TRUE WHERE usuario='prueba'"); }
+        db.update("UPDATE clab_renovacion SET expira=0");
+        assertEquals(401, refresh(old.get("refresh_token")).getStatusCode().value());
+    }
+    @Test
+    void rechazoRenovacionInvalidaSinSecretosEnErrores() {
+        assertEquals(401, refresh("no-es-un-token-real").getStatusCode().value());
+        for (Map<?, ?> body : List.of(Map.of(), Map.of("refresh_token", ""),
+                Map.of("refresh_token", 123), Map.of("refresh_token", "x", "usuario", "otro"))) {
+            var result = http.postForEntity("/api/v1/auth/renovaciones", body, Map.class);
+            assertEquals(400, result.getStatusCode().value());
+            assertEquals(Set.of("codigo"), result.getBody().keySet());
+        }
+    }
+    @Test
+    void dosRenovacionesConcurrentesProducenUnSoloSucesor() throws Exception {
+        var old = tokens();
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var latch = new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.Callable<Integer> action = () -> {
+                latch.await(); return refresh(old.get("refresh_token")).getStatusCode().value();
+            };
+            var a = pool.submit(action); var b = pool.submit(action); latch.countDown();
+            var statuses = new ArrayList<>(List.of(a.get(), b.get())); Collections.sort(statuses);
+            assertEquals(List.of(200, 401), statuses);
+        }
+    }
+    @Test
+    void falloAlEmitirSucesorRevierteRotacionCompleta() {
+        var old = tokens();
+        var ids = db.queryForList("SELECT id FROM clab_sesion", String.class);
+        String allowed = String.join(",", ids.stream().map(id -> "'" + id + "'").toList());
+        db.execute("ALTER TABLE clab_sesion ADD CONSTRAINT fallo_sucesor CHECK (id IN (" + allowed + "))");
+        try { assertEquals(503, refresh(old.get("refresh_token")).getStatusCode().value()); }
+        finally { db.execute("ALTER TABLE clab_sesion DROP CONSTRAINT fallo_sucesor"); }
+        assertEquals(200, verificar((String) old.get("access_token")).getStatusCode().value());
+        assertEquals(200, refresh(old.get("refresh_token")).getStatusCode().value());
+    }
+    @Test
+    void renovarUsaPermisosActualesSinRecuperarRolesRevocados() {
+        db.update("INSERT INTO clab_usuario_rol VALUES ('prueba','DOCENTE')");
+        var old = tokens();
+        db.update("DELETE FROM clab_usuario_rol WHERE usuario='prueba'");
+        var next = refresh(old.get("refresh_token")).getBody();
+        assertEquals("diagnostico:leer", verificar((String) next.get("access_token")).getBody().get("scope"));
+    }
     private ResponseEntity<Map> verificar(String token) {
         var headers = new HttpHeaders();
         headers.setBearerAuth(token);

@@ -1,17 +1,16 @@
 openapi: 3.0.3
 info:
   title: CLAB — contrato grupal de API REST
-  version: 0.4.0
+  version: 0.5.0
   description: 'Documento los dieciséis RF/HU de E1 y distingo diseño de implementación con x-estado.
 
-    La base incorpora cuatro operaciones de catálogo, cinco de Reservas y una validación académica interna, además
-    de las cinco interfaces iniciales. No registro las rutas diseñadas en el Gateway.
+    La base incorpora catálogo, Reservas, validación académica y ciclo de sesión con renovación opaca rotatoria
+    y cierre. No registro las rutas diseñadas en Gateway.
 
-    Uso datos ficticios de ejemplo, no evidencias. Mantengo los cuatro dominios de ADR-001 y ADR-004: conexión 2
-    s, lectura 2 s, un intento y 503 sin registrar reserva si falla Laboratorios.
+    Conservo ADR-004: conexión 2 s, lectura 2 s, un intento y 503 sin registrar reservas si falla Laboratorios.
+    No afirmo un SLA total de 4 s.
 
-    No uso broker. Barreras, bloqueos y feeds siguen diseñados. La cobertura de diseño no equivale a funcionalidad
-    implementada.'
+    Bloqueos, barreras, feeds, scopes administrativos de Reservas e Información y Avisos siguen diseñados.'
 servers:
 - url: http://127.0.0.1:8080
   description: Ejecución local; no exponer credenciales por HTTP en redes públicas.
@@ -51,7 +50,7 @@ paths:
   /api/v1/auth/token:
     post:
       operationId: emitirToken
-      summary: Obtengo una sesión de diagnóstico
+      summary: Obtengo una sesión y su token de renovación
       x-requisitos:
       - RF-01
       - HU-01
@@ -82,6 +81,7 @@ paths:
                 access_token: JWT_OMITIDO
                 token_type: Bearer
                 expires_in: 900
+                refresh_token: REFRESH_OMITIDO
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -97,6 +97,9 @@ paths:
       tags:
       - Autenticación
       x-permiso: publico
+      description: Emito JWT de 900 s y refresh opaco aleatorio de 256 bits. Persisto sesión y hash SHA-256 de refresh
+        en una transacción; no guardo el refresh en claro. El plazo absoluto de renovación es 24 h. Login no asigna
+        roles.
   /api/v1/laboratorios/info:
     get:
       operationId: informacionLaboratorios
@@ -192,10 +195,14 @@ paths:
       tags:
       - Autenticación
       summary: Renuevo la sesión con rotación del token de renovación
-      description: Diseño renovación con token opaco almacenado solo como hash. Verifico sesión y usuario activo,
-        roto el token en una transacción y rechazo reutilización. No está implementada en la base; el login actual
-        no entrega refresh_token.
-      x-estado: diseñado
+      description: 'Recibo solo refresh_token. Valido hash, sesión no revocada, usuario activo y plazo absoluto
+        de 24 h. Bloqueo sesión y refresh y roto en una transacción: consumo el refresh, revoco el access anterior
+        y emito un sucesor con permisos actuales. No extiendo el plazo absoluto. Dos renovaciones del mismo refresh
+        producen un éxito y un rechazo. Reutilizar un refresh consumido devuelve 401 sin revocar automáticamente
+        otros sucesores. No implemento detección de robo ni revocación por familia. Tras perder una respuesta de
+        rotación, se necesita un nuevo login; no prometo idempotencia. Puede renovar después de expirar el access
+        si el refresh sigue válido.'
+      x-estado: implementado
       x-servicio: identidad
       x-destino: src/servicio-identidad
       x-exposicion: gateway
@@ -206,7 +213,7 @@ paths:
       parameters: []
       responses:
         '200':
-          description: Resultado de la operación diseñada.
+          description: Rotación persistida; no almacenar en caché.
           content:
             application/json:
               schema:
@@ -216,6 +223,11 @@ paths:
                 token_type: Bearer
                 expires_in: 900
                 refresh_token: REFRESH_OMITIDO
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              example: no-store
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -245,19 +257,28 @@ paths:
       tags:
       - Autenticación
       summary: Revoco mi sesión actual
-      description: Marco la sesión del JWT como revocada en Identidad; no necesito esperar la expiración del token.
-      x-estado: diseñado
+      description: 'Exijo JWT vigente y sesión propia activa. Revoco esa sesión y consumo sus tokens de renovación
+        en la misma transacción. No afecta otras sesiones del usuario. Un token ya revocado o expirado devuelve
+        401; no prometo cierre idempotente. Los tokens emitidos antes de incorporar renovación también pueden cerrar
+        su sesión. Si una rotación ya ganó una carrera, el access anterior no puede cerrar el sucesor: el cliente
+        debe serializar sus operaciones de sesión.'
+      x-estado: implementado
       x-servicio: identidad
       x-destino: src/servicio-identidad
       x-exposicion: gateway
       x-requisitos:
       - RF-01
       - HU-01
-      x-permiso: sesion:cerrar
+      x-permiso: sesion:propia
       parameters: []
       responses:
         '204':
           description: Sin cuerpo.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              example: no-store
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4321,6 +4342,7 @@ components:
       - access_token
       - token_type
       - expires_in
+      - refresh_token
       properties:
         access_token:
           type: string
@@ -4343,6 +4365,7 @@ components:
         access_token: JWT_OMITIDO
         token_type: Bearer
         expires_in: 900
+        refresh_token: REFRESH_OMITIDO
     Renovacion:
       type: object
       additionalProperties: false
@@ -6805,7 +6828,7 @@ components:
       example: ejemplo-reserva-intento-001
 x-base-repositorio:
   url: https://github.com/Danxxx777/clab-pfc-7a
-  revision: 0c9bf0f537a2d465d4f2d15e63f200875331f180
+  revision: dbb9ac136bb74fab8eee99962126435948e234e8
   fuentes:
   - 'docs/Byron.tex: HU-01 a HU-16'
   - docs/adr/ADR-001-estilo-arquitectonico.md

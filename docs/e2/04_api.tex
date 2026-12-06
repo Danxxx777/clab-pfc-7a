@@ -2,7 +2,7 @@
 \label{sec:contrato-e2}
 
 \subsection{Recursos, versionado y paginación}
-La versión 0.4.0 de \texttt{api/openapi.yaml} especifica las dieciséis
+La versión 0.5.0 de \texttt{api/openapi.yaml} especifica las dieciséis
 historias RF-01--RF-16/HU-01--HU-16 conservadas en E1. Se mantienen los
 cuatro dominios de ADR-001: Identidad y Académico, Laboratorios y Recursos,
 Reservas y Agenda e Información y Avisos. El campo \texttt{x-servicio}
@@ -63,7 +63,8 @@ y no se publican mediante el Gateway.
 \texttt{password}; devuelve 200 con \texttt{access\_token}, tipo Bearer y
 \texttt{expires\_in=900}, con \texttt{Cache-Control: no-store}.
 Una contraseña incorrecta devuelve 401; campos obligatorios ausentes,
-400. La implementación actual no entrega token de renovación.
+400. El login añade \texttt{refresh\_token}; su rotación y cierre se
+describen en la sección de seguridad.
 
 \paragraph{Confirmación de reserva, implementada con alcance inicial.}
 \texttt{POST /api/v1/reservas} recibe laboratorio, franja, actividad,
@@ -109,8 +110,9 @@ Las dependencias directas se fijan en
 \path{scripts/requirements-openapi.txt}. Se incluyen contrapruebas para
 rechazar laboratorio ausente, cero participantes y propietario inyectado.
 
-Se distinguen quince operaciones implementadas, incluidas cuatro de catálogo,
+Se distinguen diecisiete operaciones implementadas, incluidas cuatro de catálogo,
 cinco de Reservas y una validación académica interna,
+además de renovación y cierre de sesión,
 y las demás operaciones de negocio
 diseñadas mediante \texttt{x-estado}. Ampliar el contrato no registra esas
 rutas en el Gateway ni demuestra autorización efectiva, transacciones,

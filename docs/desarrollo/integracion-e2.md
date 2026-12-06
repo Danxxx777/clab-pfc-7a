@@ -1,5 +1,9 @@
 # Base ejecutable de E2
 
+El incremento 0.5.0 implementa renovación y cierre de sesión según
+[ciclo de sesión y resiliencia](seguridad-e2.md). Las menciones históricas
+a renovación pendiente describen la base inicial y no el estado actual.
+
 Esta guía conserva la procedencia y las comprobaciones de la base inicial.
 El incremento 0.4.0 añade confirmación y consultas de Reservas y una
 validación académica interna: su alcance actual, aprovisionamiento y límites
