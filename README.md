@@ -324,7 +324,7 @@ La tabla identifica los aportes de Roger (`c541d2c`) y Calidad (`5012727`, `8da4
 
 ### Video y pendientes de E2
 
-El video de E2 todavía no tiene un enlace publicado. El seguimiento de Calidad está en el [issue #12](https://github.com/Danxxx777/clab-pfc-7a/issues/12), abierto. También faltan la acreditación de
+El [video de presentación de E2](https://www.youtube.com/watch?v=Eh-KuQFur7M) está disponible en YouTube. El seguimiento de Calidad está en el [issue #12](https://github.com/Danxxx777/clab-pfc-7a/issues/12), abierto. También faltan la acreditación de
 FORM-TL-02 de CLAB, revisar la aprobación del diseño grupal y completar su implementación,
 las evidencias personales y de sesiones de E2 exigidas (las fotos conservadas son de noviembre), los issues de E2 y el cierre
 de las declaraciones de cada integrante. El registro de cambios requiere
