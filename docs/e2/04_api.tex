@@ -10,6 +10,8 @@ identifica al propietario y \texttt{x-destino} indica el módulo.
 La correspondencia detallada de cada operación está en
 \path{docs/desarrollo/contrato-e2.md}; esta relación cubre diseño,
 no implementación.
+La estructura de operaciones, respuestas y esquemas se contrasta con la
+especificación oficial OpenAPI 3.0.3, no con un resultado de ejecución.
 
 Se usan recursos plurales bajo \texttt{/api/v1}, JSON y verbos HTTP:
 GET para consultar, POST para crear o iniciar un trámite, PUT para
@@ -119,6 +121,9 @@ rutas en el Gateway ni demuestra autorización efectiva, transacciones,
 PostgreSQL, Compose o concurrencia.
 Las comprobaciones HTTP de la base ejecutable se contrastan únicamente
 con las interfaces implementadas; no se atribuyen a las rutas diseñadas.
+El script \path{scripts/validar_documentacion_desarrollo.py} contrasta
+el inventario documental y los índices RF/HU propios con OpenAPI; comprueba
+claves citadas, no la existencia de sus DOI ni la indexación de revistas.
 El catálogo conserva datos en su propio almacén, comprueba alcance por
 laboratorio y persiste auditoría y cambio durable con cada escritura.
 No se permite cambiar estado operativo por PATCH sin implementar antes

@@ -67,10 +67,12 @@ individuales de GA-TL-03 sin reemplazarlos ni atribuir su aprobación grupal.
 `POST /api/v1/auth/token` recibe `usuario` y `password`. Devuelve 200,
 JWT Bearer y `expires_in=900`, con `Cache-Control: no-store`.
 Rechazo credenciales incorrectas con 401 y campos obligatorios ausentes con 400.
-No devuelvo refresh_token en la implementación actual. La renovación
-documentada es diseño futuro, con token opaco, hash persistido y rotación.
+Devuelvo además `refresh_token` opaco, persistido solo como hash. La renovación
+rota ambos tokens y revoca el access anterior en una transacción; el cierre
+de sesión propia devuelve 204. Detallo plazos y límites en
+[seguridad E2](seguridad-e2.md).
 
-### Confirmación de reserva: diseñada
+### Confirmación de reserva: implementada con alcance inicial
 
 `POST /api/v1/reservas` recibe laboratorio, franja, actividad, cantidad de
 participantes y referencias académicas. Exijo `Idempotency-Key`, conservada
@@ -80,18 +82,22 @@ repetir igual clave y cuerpo devuelve 200 con el mismo recurso; otro cuerpo,
 antes de repetir. No interpreto un timeout como rollback.
 
 Consulto catálogo y permisos por sus interfaces, sin SQL entre bases.
-Bajo el mismo bloqueo estable por laboratorio compruebo barrera y
-solapamiento, y registro reserva, ocupación, auditoría, cambio y resultado
-idempotente en una transacción local. Si Laboratorios falla, devuelvo
-503 antes de escribir la reserva. Esa garantía todavía requiere implementar
-el endpoint y probar la base; no queda demostrada por el GET de diagnóstico.
+Uso un bloqueo global en la base de Reservas, más conservador que la
+granularidad por laboratorio diseñada. Compruebo solapamiento y registro
+reserva, auditoría, cambio y resultado idempotente en una transacción local.
+Identidad valida periodo, asignatura y docencia mediante REST interno.
+Si Laboratorios falla, devuelvo 503 antes de escribir la reserva.
+Compruebo ese caso con cuatro JAR y H2 TCP; no lo doy por validado con
+PostgreSQL/Compose ni por el GET de diagnóstico.
+Bloqueos, cancelaciones y barreras siguen diseñados.
 Devuelvo 409 por conflicto y alternativas, incluso una lista vacía.
 
-### Disponibilidad: diseñada
+### Disponibilidad: implementada con alcance inicial
 
 `GET /api/v1/disponibilidades` recibe `laboratorioId`, `inicio` y `fin`.
-Devuelvo 200 con disponibilidad, motivos y alternativas; una reserva, bloqueo,
-barrera o estado no operativo puede dejar `disponible=false`. Devuelvo 503
+Devuelvo 200 con disponibilidad, motivos y alternativas vacías; una reserva
+o estado no operativo puede dejar `disponible=false`. Bloqueos y barreras
+siguen diseñados. Devuelvo 503
 si no puedo consultar una dependencia. No garantizo que una franja consultada
 siga libre cuando se confirme la reserva.
 
@@ -103,17 +109,19 @@ Los datos de ejemplo son ficticios y no representan resultados reales.
 Documento los roles DOCENTE, COORDINADOR, ADMIN_LABORATORIO y ADMIN_SISTEMA.
 Las operaciones declaran el permiso en `x-permiso`; el control debe combinar
 permiso y alcance sobre el recurso, no solo un rol global.
-Docente consulta y cancela sus reservas; coordinación actúa en carreras
+En el diseño objetivo, docente consulta y cancela sus reservas; coordinación actúa en carreras
 autorizadas; administración de laboratorio en laboratorios asignados;
 administración del sistema gestiona roles, bloqueos y auditoría.
 El destinatario de notificaciones solo accede a sus avisos.
 
-La base emite `diagnostico:leer` y permisos de catálogo por roles asignados
+La base emite `diagnostico:leer` y permisos de catálogo y Reservas por roles asignados
 explícitamente. Identidad intersecta los permisos del JWT con los permisos
 actuales; un rol revocado deja de autorizar nuevas peticiones con ese token.
 La cuenta bootstrap no recibe roles administrativos automáticamente. La
-gestión de roles por API, renovación, revocación de sesión por API y cuentas
-técnicas sigue diseñada. Detallo el aprovisionamiento y las asignaciones
+gestión de roles por API y las cuentas técnicas siguen diseñadas; renovación
+y cierre de sesión propia están implementados. Todos los roles consultan
+solo sus propias reservas; no implemento aún sus alcances administrativos.
+Detallo el aprovisionamiento y las asignaciones
 locales en [catálogo ejecutable](laboratorios-e2.md).
 La clave interna y JWT se exigen conjuntamente en las interfaces internas;
 no publico esas rutas en Gateway.
@@ -160,7 +168,7 @@ quedan fijadas en `scripts/requirements-openapi.txt`.
 
 Compruebo estructura OpenAPI, referencias locales, ejemplos de parámetros,
 solicitudes, respuestas y cabeceras, operationId únicos, permisos y estado
-por operación, cobertura RF/HU, inventario de nueve operaciones ejecutables y
+por operación, cobertura RF/HU, inventario de diecisiete operaciones ejecutables y
 parámetros de ADR-004. Incluyo tres contrapruebas: laboratorio ausente,
 participantes cero y propietario inyectado en NuevaReserva.
 La validación estática no prueba servidores, transacciones, autorización
@@ -178,8 +186,8 @@ no la URL del Gateway.
 | `POST /api/v1/auth/token` | `emitirToken` | identidad | implementado | RF-01 |
 | `GET /api/v1/laboratorios/info` | `informacionLaboratorios` | laboratorios | implementado | RF-01, RF-02 |
 | `GET /api/v1/reservas/comunicacion` | `comunicacionReservas` | reservas | implementado | RF-01, RF-02 |
-| `POST /api/v1/auth/renovaciones` | `renovarSesion` | identidad | diseñado | RF-01 |
-| `DELETE /api/v1/auth/sesion` | `cerrarSesion` | identidad | diseñado | RF-01 |
+| `POST /api/v1/auth/renovaciones` | `renovarSesion` | identidad | implementado | RF-01 |
+| `DELETE /api/v1/auth/sesion` | `cerrarSesion` | identidad | implementado | RF-01 |
 | `POST /internal/auth/verificar` | `verificarSesionInterna` | identidad | implementado | RF-01, RF-02 |
 | `GET /api/v1/usuarios` | `listarUsuarios` | identidad | diseñado | RF-02 |
 | `POST /api/v1/usuarios` | `crearUsuario` | identidad | diseñado | RF-01, RF-02 |
@@ -205,12 +213,12 @@ no la URL del Gateway.
 | `GET /api/v1/fallas/{fallaId}` | `consultarFalla` | laboratorios | diseñado | RF-09, RF-10 |
 | `GET /api/v1/fallas/{fallaId}/seguimientos` | `listarSeguimientos` | laboratorios | diseñado | RF-10 |
 | `POST /api/v1/fallas/{fallaId}/seguimientos` | `registrarSeguimiento` | laboratorios | diseñado | RF-10, RF-14 |
-| `GET /api/v1/reservas` | `listarReservas` | reservas | diseñado | RF-05 |
-| `POST /api/v1/reservas` | `crearReserva` | reservas | diseñado | RF-04, RF-05, RF-06, RF-16 |
-| `GET /api/v1/reservas/{reservaId}` | `consultarReserva` | reservas | diseñado | RF-05 |
+| `GET /api/v1/reservas` | `listarReservas` | reservas | implementado | RF-05 |
+| `POST /api/v1/reservas` | `crearReserva` | reservas | implementado | RF-04, RF-05, RF-06, RF-16 |
+| `GET /api/v1/reservas/{reservaId}` | `consultarReserva` | reservas | implementado | RF-05 |
 | `PATCH /api/v1/reservas/{reservaId}` | `cancelarReserva` | reservas | diseñado | RF-05, RF-14 |
-| `GET /api/v1/reservas/solicitudes` | `consultarIntentoReserva` | reservas | diseñado | RF-05 |
-| `GET /api/v1/disponibilidades` | `consultarDisponibilidad` | reservas | diseñado | RF-04, RF-06 |
+| `GET /api/v1/reservas/solicitudes` | `consultarIntentoReserva` | reservas | implementado | RF-05 |
+| `GET /api/v1/disponibilidades` | `consultarDisponibilidad` | reservas | implementado | RF-04, RF-06 |
 | `GET /api/v1/bloqueos` | `listarBloqueos` | reservas | diseñado | RF-11 |
 | `POST /api/v1/bloqueos` | `crearBloqueo` | reservas | diseñado | RF-11, RF-14, RF-15 |
 | `GET /api/v1/bloqueos/{bloqueoId}` | `consultarBloqueo` | reservas | diseñado | RF-11 |
@@ -242,6 +250,7 @@ no la URL del Gateway.
 | `GET /internal/v1/identidad/cambios` | `consultarCambiosIdentidad` | identidad | diseñado | RF-02, RF-14, RF-16 |
 | `GET /internal/v1/laboratorios/cambios` | `consultarCambiosLaboratorios` | laboratorios | diseñado | RF-03, RF-08, RF-09, RF-10, RF-14, RF-15 |
 | `GET /internal/v1/reservas/cambios` | `consultarCambiosReservas` | reservas | diseñado | RF-05, RF-06, RF-11, RF-12, RF-14, RF-15 |
+| `POST /internal/academico/validar-reserva` | `validarReferenciasReserva` | identidad | implementado | RF-05 |
 
 ## Índice de requisitos para contrastar el contrato
 
@@ -271,9 +280,9 @@ Servicios: laboratorios, reservas. Operaciones del inventario:
 
 ### RF-05 / HU-05 — Gestión de reservas
 
-Servicios: reservas. Operaciones del inventario:
+Servicios: identidad, reservas. Operaciones del inventario:
 
-`listarReservas`, `crearReserva`, `consultarReserva`, `cancelarReserva`, `consultarIntentoReserva`, `consultarCambiosReservas`.
+`listarReservas`, `crearReserva`, `consultarReserva`, `cancelarReserva`, `consultarIntentoReserva`, `consultarCambiosReservas`, `validarReferenciasReserva`.
 
 ### RF-06 / HU-06 — Conflictos
 
@@ -351,6 +360,8 @@ Implemento `GET/POST /api/v1/laboratorios` y
 `GET/PATCH /api/v1/laboratorios/{laboratorioId}` con alcance por usuario,
 auditoría y cambio durable transaccionales. No publico todavía el feed.
 No permito cambiar `estado` por PATCH; conservo el protocolo de barreras
-como diseño pendiente. No declaro las otras 59 operaciones como ejecutables.
+como diseño pendiente. El inventario completo actual distingue 17 operaciones
+implementadas y 52 diseñadas; los resultados de cada incremento no son acumulables
+como si probaran todas esas operaciones.
 Los datos legados incompletos producen 409 hasta completar sus campos
 explícitamente, sin inventar ubicación, capacidad o equipamiento.

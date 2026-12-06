@@ -7,6 +7,10 @@ usan los mismos límites. Gateway configura 2 segundos de conexión y
 de la solicitud. No se implementan reintentos ni circuit breaker en esta base.
 
 \subsection{Respuesta visible ante fallos}
+Al-Said Ahmad y colaboradores evalúan la inyección de retardos bajo distintas
+cargas \cite{alSaidAhmad2024Fallos}. Ese enfoque motiva distinguir fallo y
+rendimiento: las pruebas locales siguientes no reproducen sus experimentos
+ni demuestran capacidad bajo carga.
 Ante una dependencia inaccesible se devuelve 503; sin token se devuelve 401.
 La consulta inicial de diagnóstico no escribe; su 503 no sustituye una
 prueba de creación. En Reservas ya se comprueba la caída real de

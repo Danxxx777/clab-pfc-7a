@@ -1,5 +1,8 @@
 \section{Seguridad entre servicios}
 \subsection{Emisión, verificación y renovación de tokens}
+Venčkauskas y colaboradores estudian el control de acceso basado en tokens
+en microservicios \cite{venckauskas2023Autorizacion}. Se toma como contexto
+del riesgo de autorización; su evaluación no valida la implementación CLAB.
 Identidad custodia hashes BCrypt y sesiones en su propia base.
 Se emiten JWT HS256 con vigencia de 900 segundos, emisor
 \texttt{clab-identidad} y audiencia \texttt{clab-api}. La clave de firma

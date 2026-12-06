@@ -1,6 +1,11 @@
 # Desarrollo — Ejecución, validación y demostración
 
-## Desarrollo de E2
+## Estado actual y cierre de E2
+
+El [cierre de Desarrollo](cierre-e2.md) reúne el alcance actual, las pruebas
+por nivel, la demostración pendiente y las comprobaciones que corresponden
+al equipo. Las [fuentes de estas secciones](fuentes-e2.md) distinguen respaldo
+bibliográfico de evidencia de ejecución.
 
 Documento la nueva base en [integración E2](integracion-e2.md): Gateway,
 Identidad, perfil protegido `e2`, variables, bases independientes y rutas
@@ -8,8 +13,9 @@ de salud. El contrato grupal está en
 [`api/openapi.yaml`](../../api/openapi.yaml).
 En [contrato E2](contrato-e2.md) documento las dieciséis historias de E1,
 sus operaciones, ejemplos y reglas REST. Distingo diseño de implementación:
-la ampliación del contrato no registra nuevas rutas ejecutables ni modifica
-la integración Docker publicada por Calidad.
+las operaciones diseñadas no se registran automáticamente en Gateway.
+Los incrementos de código sí incorporan las operaciones marcadas implementadas,
+sin modificar la integración Docker publicada por Calidad.
 
 En [catálogo ejecutable](laboratorios-e2.md) documento cuatro operaciones
 de Laboratorios con persistencia, auditoría, roles mínimos y alcance por
@@ -58,11 +64,29 @@ java -version
 sh ./mvnw clean verify
 ```
 
-Se generan los JAR de `src/servicio-laboratorios/target/` y
-`src/servicio-reservas/target/`. Las tres pruebas existentes usan una dependencia
-simulada; no se atribuyen al nuevo script ni se confunden con dos procesos reales.
+Se generan los JAR de Gateway, Identidad, Laboratorios y Reservas.
+La base actual tiene 56 pruebas Maven. Las tres pruebas originales de
+`ReservasControllerTest` usan una dependencia simulada; no se confunden con
+las pruebas de cuatro procesos reales. El estado contractual sigue en 0.5.0:
+este cierre documental no añade endpoints ni cambia su comportamiento.
 
-## Demostración manual: tres terminales
+Después de instalar las dependencias de `scripts/requirements-openapi.txt`,
+ejecutar desde la raíz:
+
+```sh
+python scripts/validar_openapi.py
+python scripts/validar_documentacion_desarrollo.py
+```
+
+El segundo script contrasta las 69 filas del inventario y los 16 índices
+RF/HU con OpenAPI, además de las claves citadas por las secciones propias.
+No comprueba DOI, funcionamiento del sistema ni cumplimiento grupal.
+
+## Regresión histórica E1: tres terminales, no demostración autenticada E2
+
+Los pasos siguientes son exclusivamente el modo E1 sin perfil `e2`.
+Para E2 usar [integración](integracion-e2.md) y [cierre](cierre-e2.md):
+cuatro aplicaciones, bases independientes, autenticación y Gateway.
 
 Terminal A, desde la raíz:
 
@@ -110,7 +134,7 @@ antiguas de PowerShell):
 curl.exe -i http://127.0.0.1:8082/api/reservas/comunicacion
 ```
 
-## Configuración
+## Configuración del diagnóstico E1
 
 | Variable | Valor predeterminado | Consideración |
 |---|---|---|
@@ -130,7 +154,7 @@ Definir cada variable en la terminal del proceso que la necesita. En Linux/macOS
 se usa `export LABORATORIOS_PORT=9081` y
 `export LABORATORIOS_URL=http://127.0.0.1:9081`.
 
-## Prueba automatizada con procesos reales
+## Regresión automatizada E1 con dos procesos reales
 
 Requisito adicional opcional: Python 3, sin paquetes externos. Después de compilar:
 
@@ -166,35 +190,10 @@ acredita ejecución personal del integrante ni participación en el video**.
 - Descarga Maven fallida: revisar conectividad y repetir `clean verify`; no
   presentar una compilación interrumpida como correcta.
 
-## Verificación automatizada con procesos reales
-
-Después de `clean verify`, se puede ejecutar el script opcional con Python 3
-(solo biblioteca estándar). No sustituye los pasos manuales del video.
-
-PowerShell:
-
-```powershell
-py -3 scripts/verificar_esqueleto.py --salida resultados-http-personal.json
-```
-
-Linux/macOS:
-
-```sh
-python3 scripts/verificar_esqueleto.py --salida resultados-http-personal.json
-```
-
-El script elige dos puertos locales libres, arranca los JAR y verifica cuatro
-casos: consulta directa, respuesta anidada, dependencia detenida y recuperación.
-Solo finaliza procesos que inició. Usa `--java` si el ejecutable JDK 25 no está
-en PATH. No sobreescribe resultados existentes; usar otro nombre al repetir.
-Las salidas contienen fecha real y resultados; revisar privacidad antes de
-publicarlas. Los logs quedan en una carpeta temporal local y no se suben por
-defecto. El informe incluido como `verificacion-asistida.json` corresponde al
-asistente, no a la ejecución personal del integrante.
-
 ## Video y seguimiento
 
-Guion propuesto, no grabación ya realizada: mostrar rostro y rol; explicar los
+El guion E1 siguiente es histórico, no la grabación final de E2. Para el
+segmento E2 usar el guion del [cierre](cierre-e2.md). Mostrar rostro y rol; explicar los
 dos procesos y REST/JSON; mostrar arranque y petición anidada; detener la
 dependencia, observar 503, recuperarla y observar 200; cerrar con los límites de
 E1. El miembro debe ejecutar y explicar su demostración, no atribuirse la prueba

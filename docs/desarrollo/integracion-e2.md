@@ -1,15 +1,10 @@
 # Base ejecutable de E2
 
-El incremento 0.5.0 implementa renovación y cierre de sesión según
-[ciclo de sesión y resiliencia](seguridad-e2.md). Las menciones históricas
-a renovación pendiente describen la base inicial y no el estado actual.
-
-Esta guía conserva la procedencia y las comprobaciones de la base inicial.
-El incremento 0.4.0 añade confirmación y consultas de Reservas y una
-validación académica interna: su alcance actual, aprovisionamiento y límites
-se describen en [Reservas persistentes](reservas-e2.md).
-Las menciones siguientes a confirmación pendiente corresponden a la base
-anterior; no son resultados de prueba del incremento 0.4.0.
+Esta guía reúne construcción y despliegue del estado actual 0.5.0.
+Conservo por separado la procedencia de la comprobación inicial 0.1.0.
+Los incrementos se detallan en [catálogo](laboratorios-e2.md),
+[Reservas](reservas-e2.md) y [sesión/resiliencia](seguridad-e2.md).
+El [cierre de Desarrollo](cierre-e2.md) resume pendientes y demostración.
 
 ## Alcance
 
@@ -26,7 +21,8 @@ Conservo el diagnóstico e incorporo permisos mínimos de catálogo por rol;
 la cuenta bootstrap no recibe un rol administrativo automáticamente.
 Detallo su concesión explícita y alcance en
 [catálogo ejecutable](laboratorios-e2.md). No presento todavía permisos
-completos de todos los módulos, renovación ni un servicio académico funcional.
+completos de todos los módulos. La validación académica interna, renovación y
+cierre de sesión propia sí están implementados; las APIs académicas públicas no.
 
 ## Construcción y arranque
 
@@ -110,13 +106,15 @@ Configuro cada URL como `jdbc:postgresql://HOST:5432/NOMBRE_BASE`.
 No añado claves foráneas entre bases.
 
 Al iniciar Identidad ejecuto `src/servicio-identidad/src/main/resources/schema.sql`
-mediante Spring SQL Init. Creo `clab_usuario` y `clab_sesion` si no existen.
+mediante Spring SQL Init. Creo usuarios, sesiones, renovación y tablas
+de roles y referencias académicas si no existen.
 Inserto la cuenta bootstrap solo si no existe; no cambio su contraseña al
 reiniciar. Laboratorios crea `clab_catalogo`; Reservas crea `clab_reserva`.
-La tabla de Reservas conserva el alcance inicial sin endpoints de escritura.
-Laboratorios incorpora una migración aditiva y endpoints de catálogo, descritos
-en `laboratorios-e2.md`. No presento esas operaciones como migración completa
-del legado.
+Reservas añade datos de negocio, exclusión, idempotencia, auditoría y cambio
+local con una migración aditiva y cinco endpoints. Laboratorios incorpora
+migración aditiva y cuatro operaciones de catálogo. Las referencias académicas,
+roles y accesos requieren aprovisionamiento explícito según sus guías.
+No presento esas operaciones como migración completa del legado.
 Para reiniciar una prueba no borro volúmenes con datos que deba conservar.
 
 Genero el hash de contraseña en una terminal interactiva después de compilar:
@@ -166,20 +164,29 @@ con Laboratorios detenido espero 503 y código `DEPENDENCIA_NO_DISPONIBLE`.
 Si Identidad falla, también espero 503: no confundo indisponibilidad con
 contraseña incorrecta. No muestro JWT ni contraseñas en capturas o videos.
 
-## Rutas y correspondencia inicial
+## Rutas y correspondencia de despliegue
 
 | Método y ruta externa | Destino | Alcance |
 |---|---|---|
 | `POST /api/v1/auth/token` | Identidad `/api/v1/auth/token` | RF-01/HU-01, autenticación mínima |
+| `POST /api/v1/auth/renovaciones` | Identidad, misma ruta | Rotación de sesión |
+| `DELETE /api/v1/auth/sesion` | Identidad, misma ruta | Cierre de sesión propia |
 | `GET /api/v1/laboratorios/info` | Laboratorios `/api/laboratorios/info` | Diagnóstico protegido, soporte de RF-01/RF-02 |
 | `GET /api/v1/reservas/comunicacion` | Reservas `/api/reservas/comunicacion` | Diagnóstico protegido con dependencia de Laboratorios |
 | `GET /health` | Gateway local | Proceso, sin autenticación |
+| `GET/POST /api/v1/laboratorios` | Laboratorios, misma ruta | Catálogo autorizado |
+| `GET/PATCH /api/v1/laboratorios/{laboratorioId}` | Laboratorios, misma ruta | Metadatos, no cambio de estado |
+| `GET/POST /api/v1/reservas` | Reservas, misma ruta | Consulta propia y confirmación |
+| `GET /api/v1/reservas/{reservaId}` | Reservas, misma ruta | Consulta propia |
+| `GET /api/v1/reservas/solicitudes` | Reservas, misma ruta | Resultado por clave propia |
+| `GET /api/v1/disponibilidades` | Reservas, misma ruta | Catálogo y ocupación actual |
 
 No relaciono estas rutas de diagnóstico con RF-03–RF-16 como si ya
 implementaran sus funciones. El contrato actual está en `api/openapi.yaml`
 y amplía la cobertura de diseño de E1 según
-[contrato E2](contrato-e2.md). Esa ampliación conserva las rutas ejecutables
-de esta base y marca como diseñadas las nuevas operaciones de negocio.
+[contrato E2](contrato-e2.md). La tabla anterior solo contiene rutas externas
+implementadas. Las dos interfaces internas de Identidad no se publican por
+Gateway. Las otras 52 operaciones del contrato siguen diseñadas.
 
 ## Fallos, límites y seguridad pendiente
 
@@ -195,15 +202,14 @@ Limito globalmente por proceso a 120 peticiones `/api/` por ventana fija de
 como protección distribuida ni como limitación por usuario.
 
 HTTP sin TLS solo sirve para la prueba local aislada. No considero esta base
-lista para producción: faltan renovación y cierre de sesión por API, permisos
-de negocio, límites específicos de login, circuit breaker, TLS y migraciones
-versionadas. En Identidad rechazo sesiones revocadas y usuarios inactivos;
-en este incremento solo puedo cambiar esos estados administrativamente en su
-base, no mediante un endpoint público.
+lista para producción: faltan permisos completos de todos los módulos,
+límites específicos de login, circuit breaker, TLS y una estrategia de
+migración concurrente entre réplicas. Identidad permite cerrar la sesión
+propia; desactivación de usuarios y administración de roles requieren SQL local.
 
-La comprobación 503 de esta consulta no demuestra que una confirmación fallida
-no persista reservas: todavía no implemento la confirmación. El GET de
-diagnóstico y las pruebas de catálogo no sustituyen esa prueba.
+El 503 de diagnóstico no demuestra ausencia de escritura. La creación
+fallida se comprueba por separado con H2 TCP y consultas de las cuatro tablas
+de Reservas; PostgreSQL/Compose sigue pendiente para el incremento.
 
 ## Verificación de la base inicial 0.1.0
 
