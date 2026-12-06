@@ -69,9 +69,61 @@ HTTP~503. El cuerpo indicó \texttt{DEPENDENCIA\_NO\_DISPONIBLE}.
 Al restaurar Laboratorios, la consulta recuperó el HTTP~200 sin reiniciar
 Reservas. Una sesión ya emitida siguió válida tras recrear
 Identidad sobre su misma base PostgreSQL. Estos resultados corresponden
-al flujo de diagnóstico. La confirmación de una reserva requiere una
-operación de escritura que sigue pendiente.
+al flujo de diagnóstico.
 
+En la verificación del commit \texttt{0fb9b44} se construyeron las imágenes
+con Compose, se ejecutaron 56 pruebas Maven sin fallos y se comprobó el
+estado saludable de los siete contenedores. La validación estática de
+OpenAPI~0.5.0 comprobó 69 operaciones, 50 rutas y 983 ejemplos. El contrato
+clasificaba 17 operaciones como implementadas y 52 como diseñadas.
+
+La consulta autenticada devolvió HTTP~200. Sin token, el Gateway respondió
+HTTP~401 con la cabecera \texttt{WWW-Authenticate} y valor \texttt{Bearer}.
+Al detener Laboratorios,
+el Gateway devolvió HTTP~503 con \texttt{DEPENDENCIA\_NO\_DISPONIBLE}. La
+respuesta volvió a HTTP~200 al restaurarlo, sin reiniciar Reservas.
+La sesión siguió válida tras recrear Identidad. Al renovarla, el token
+anterior recibió HTTP~401 y el nuevo permitió la consulta. El cierre
+de sesión devolvió HTTP~204 y la consulta posterior recibió HTTP~401.
+La prueba en Compose cubrió el diagnóstico y el ciclo de sesión.
+Desarrollo documenta por separado las pruebas de confirmación de reservas
+con H2 en \path{docs/desarrollo/reservas-e2.md}.
+
+\subsection{Medición de RNF-01}
+
+El 5 de diciembre de 2026 se midió la latencia de
+\path{GET /api/v1/disponibilidades} a través del Gateway sobre el código de
+\texttt{0fb9b44}. La prueba se ejecutó con Docker Engine~29.10.0,
+Compose~5.8.0, Temurin~25.0.5.1 y PostgreSQL~17.12 en un equipo Linux
+x86-64. Se usaron 50 cuentas docentes sintéticas, un laboratorio activo de
+prueba y una franja libre en una agenda vacía.
+
+Durante diez minutos, las 50 cuentas consultaron simultáneamente en
+20 tandas separadas por 31 segundos. Se mantuvo el límite de 120 solicitudes
+por minuto del Gateway. Desde el cliente se midió el tiempo completo de
+cada respuesta. El conteo de éxito exige HTTP~200, un cuerpo conforme a
+OpenAPI, los valores esperados y una latencia inferior a dos segundos.
+Los errores y tiempos de espera se incorporan al denominador. El p95
+describe la latencia de este escenario \cite{pantelic2026Carga}.
+
+Las 1\,000 consultas devolvieron HTTP~200, con cuerpo correcto y dentro
+de los dos segundos exigidos (100\,\%, frente al umbral del 95\,\%).
+El p95 fue de 546,45~ms y el máximo de 595,76~ms. El requisito se cumple
+en este escenario local. La prueba usó un laboratorio de prueba, una
+agenda vacía y una red local, por lo que el resultado describe esas
+condiciones. Se conserva el
+\href{https://github.com/Danxxx777/clab-pfc-7a/blob/main/evidencias/mediciones/rnf-01-0fb9b44.csv}{registro por solicitud}.
+
+\subsection{Respaldo del levantamiento}
+
+El expediente ENT-ADM-01 registra una sesión del 1 de diciembre de 2026
+con personal técnico de laboratorios de la UTEQ. El original firmado
+se conserva fuera del repositorio público. La
+\href{https://github.com/Danxxx777/clab-pfc-7a/blob/main/evidencias/levantamiento/ENT-ADM-01-ficha-publica.md}{ficha pública del levantamiento}
+relaciona los temas del instrumento con requisitos de E1 que pueden
+contrastarse. La copia digital identifica las respuestas marcadas como
+simuladas a partir del antecedente. La comprobación de las respuestas
+efectivamente recogidas sigue pendiente.
 
 \subsection{Revisión del equipo en videollamada}
 Las tres capturas proporcionadas por Byron conservan las imágenes originales
