@@ -85,9 +85,24 @@ respuesta volvió a HTTP~200 al restaurarlo, sin reiniciar Reservas.
 La sesión siguió válida tras recrear Identidad. Al renovarla, el token
 anterior recibió HTTP~401 y el nuevo permitió la consulta. El cierre
 de sesión devolvió HTTP~204 y la consulta posterior recibió HTTP~401.
-La prueba en Compose cubrió el diagnóstico y el ciclo de sesión.
-Desarrollo documenta por separado las pruebas de confirmación de reservas
-con H2 en \path{docs/desarrollo/reservas-e2.md}.
+Esta ejecución de aceptación en Compose cubrió el diagnóstico y el ciclo
+de sesión. Desarrollo documenta las pruebas de confirmación con H2 en
+\path{docs/desarrollo/reservas-e2.md}.
+
+\paragraph{Confirmación de una reserva durante la caída del catálogo.}
+Se repitió el caso de ADR-004 en un entorno Compose aislado con PostgreSQL,
+con las imágenes construidas sobre \texttt{0fb9b44}. El código y la
+configuración operativa coinciden con \texttt{912bded}. Con datos sintéticos
+y el servicio Laboratorios detenido, \path{POST /api/v1/reservas} devolvió
+HTTP~503 con \texttt{DEPENDENCIA\_NO\_DISPONIBLE}. Las tablas de reservas,
+intentos, auditoría y cambios permanecieron vacías. La primera llamada tras
+el arranque saludable de Laboratorios todavía devolvió HTTP~503.
+Después de verificar que el catálogo respondió HTTP~200, la misma solicitud
+con la misma clave obtuvo HTTP~201. Una repetición devolvió HTTP~200 y el
+mismo identificador. Las cuatro tablas conservaron un registro cada una
+y Reservas mantuvo su instante de inicio. Las respuestas esperadas se
+cotejaron con OpenAPI~0.5.0. Este ensayo verificó la ausencia de escrituras
+durante la caída y la recuperación posterior.
 
 \subsection{Medición de RNF-01}
 
@@ -122,8 +137,9 @@ se conserva fuera del repositorio público. La
 \href{https://github.com/Danxxx777/clab-pfc-7a/blob/main/evidencias/levantamiento/ENT-ADM-01-ficha-publica.md}{ficha pública del levantamiento}
 relaciona los temas del instrumento con requisitos de E1 que pueden
 contrastarse. La copia digital identifica las respuestas marcadas como
-simuladas a partir del antecedente. La comprobación de las respuestas
-efectivamente recogidas sigue pendiente.
+simuladas a partir del antecedente. Por su alcance, la ficha acredita
+el registro del instrumento y de la sesión. Las casillas se usan como
+material documental y se excluyen de los resultados del levantamiento.
 
 \subsection{Revisión del equipo en videollamada}
 Las tres capturas proporcionadas por Byron conservan las imágenes originales

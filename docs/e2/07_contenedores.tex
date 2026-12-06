@@ -46,5 +46,8 @@ contenedores de E2 alcanzaron el estado saludable sobre la base
 \texttt{c541d2c}. El Gateway devolvió HTTP~401 sin token y HTTP~200
 con token. Con Laboratorios detenido devolvió HTTP~503 y recuperó
 HTTP~200 al restaurarlo, sin reiniciar Reservas. Se verificó que
-la sesión persistiera al recrear Identidad. RNF-05 sigue pendiente
-de la consulta real de disponibilidad y la confirmación de una reserva.
+la sesión persistiera al recrear Identidad. La sección de prueba documenta
+además la consulta real de disponibilidad y la confirmación de una reserva
+con datos sintéticos en Compose. La evidencia de RNF-05 corresponde al
+entorno local ensayado. El protocolo completo de instalación institucional
+incluye reproducir ambos flujos con el acceso a nube pública deshabilitado.
