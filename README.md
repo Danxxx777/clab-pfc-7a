@@ -11,6 +11,10 @@ Gestión de laboratorios y reservas de la UTEQ. Repositorio acumulativo de Aplic
 - **Código:** [Laboratorios](src/servicio-laboratorios/), [Reservas](src/servicio-reservas/) y [Gateway](gateway/).
 - **Seguimiento:** [evidencias](evidencias/) y [bitácora](BITACORA.md).
 
+### Video de presentación E2
+
+[Ver video de presentación del equipo](https://www.youtube.com/watch?v=Eh-KuQFur7M)
+
 ## Estructura del proyecto
 
 ```text
