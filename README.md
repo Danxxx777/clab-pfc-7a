@@ -225,8 +225,8 @@ sigue siendo docs/main.tex e incorpora docs/e2/index.tex.
 docs/e2/ integra la estructura de E2, el C4 de componentes, los aportes
 recibidos, un registro de cambios con fuentes y la matriz de las 16 historias
 de E1. Los límites de los servicios conservan el estado propuesto de ADR-001.
-El contrato grupal `api/openapi.yaml`, versión 0.3.0, cubre el diseño de los
-16 requisitos: 68 operaciones, de las cuales 9 están implementadas y 59
+El contrato grupal `api/openapi.yaml`, versión 0.5.0, cubre el diseño de los
+16 requisitos: 69 operaciones, de las cuales 17 están implementadas y 52
 permanecen diseñadas. La matriz distingue esa cobertura de la implementación.
 Los contratos individuales de GA-TL-03 se conservan como antecedentes.
 La validación estática se ejecuta con `python scripts/validar_openapi.py`,
@@ -299,8 +299,11 @@ docker compose down
 ```
 
 El desmontaje conserva los volúmenes de las tres bases. El diagnóstico
-protegido verifica autenticación y comunicación, con tablas de negocio
-todavía sin operaciones de confirmación de reservas.
+protegido verifica autenticación y comunicación. El contrato 0.5.0 registra
+`POST /api/v1/reservas` como implementado y expuesto por el Gateway.
+[Desarrollo documenta su prueba con H2](docs/desarrollo/reservas-e2.md).
+La comprobación de Calidad en Compose cubre el diagnóstico y el ciclo de sesión.
+La confirmación en PostgreSQL y Compose requiere su propia evidencia.
 
 ### Evidencias y bibliografía integradas
 

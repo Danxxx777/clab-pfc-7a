@@ -14,9 +14,9 @@ con FORM-TL-02 de CLAB.
 \path{docs/adr/ADR-004.md} registra la decisión de diseño del 5 de diciembre:
 REST sincrónico, 2 segundos para conectar, 2 para leer y un intento automático.
 Si el catálogo falla, el diseño exige devolver HTTP 503 antes de escribir
-la reserva. El diagnóstico demuestra el tratamiento del fallo de comunicación;
-la creación y la ausencia de escritura ante ese fallo continúan pendientes
-de implementación y prueba. No se presupone un límite total de cuatro segundos.
+la reserva. Desarrollo implementó la creación y documentó con H2 el HTTP 503
+sin nueva escritura ante el fallo. La prueba específica de confirmación en
+PostgreSQL y Compose queda pendiente. Los tiempos no fijan un límite total.
 
 \subsection{ADR-005: contenerización}
 \path{docs/adr/ADR-005.md} conserva la propuesta de imágenes multietapa
@@ -25,5 +25,5 @@ incluye Gateway, Identidad, Laboratorios y Reservas, junto con tres instancias
 PostgreSQL con usuarios, redes y volúmenes separados. Solo el Gateway publica
 un puerto en loopback. Calidad documenta siete contenedores saludables,
 comunicación autenticada y persistencia de sesión al recrear Identidad.
-La prueba de concepto cubre el diagnóstico; no completa las operaciones
-de disponibilidad y confirmación previstas por RNF-05.
+La evidencia de Calidad en Compose cubre el diagnóstico y el ciclo de sesión.
+La confirmación tiene un respaldo separado de Desarrollo con H2.

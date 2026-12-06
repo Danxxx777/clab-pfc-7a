@@ -58,6 +58,6 @@ Posteriormente, el commit
 registra en ADR-004 los límites iniciales de 2 segundos para conectar
 y 2 segundos para leer, con un único intento automático y HTTP 503
 ante fallo. No representan un límite total de la petición.
-La regla de no registrar una reserva cuando falla el catálogo sigue
-pendiente de comprobación en la operación real de confirmación.
-La base actual comprueba el diagnóstico, sin crear reservas.
+El incremento de Reservas implementa la confirmación. Desarrollo documenta
+con H2 el HTTP 503 sin nueva escritura ante una caída de Laboratorios.
+La comprobación de Calidad en Compose cubre el diagnóstico y el ciclo de sesión.
