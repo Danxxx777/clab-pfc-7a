@@ -20,12 +20,18 @@ GET & \path|/api/v1/laboratorios| & Laboratorios & Misma ruta \\ \hline
 POST & \path|/api/v1/laboratorios| & Laboratorios & Misma ruta \\ \hline
 GET & \path|/api/v1/laboratorios/{laboratorioId}| & Laboratorios & Misma ruta \\ \hline
 PATCH & \path|/api/v1/laboratorios/{laboratorioId}| & Laboratorios & Misma ruta \\ \hline
+POST & \path|/api/v1/reservas| & Reservas & Misma ruta \\ \hline
+GET & \path|/api/v1/reservas| & Reservas & Misma ruta \\ \hline
+GET & \path|/api/v1/reservas/{reservaId}| & Reservas & Misma ruta \\ \hline
+GET & \path|/api/v1/reservas/solicitudes| & Reservas & Misma ruta \\ \hline
+GET & \path|/api/v1/disponibilidades| & Reservas & Misma ruta \\ \hline
 \end{longtable}
 }
 
 La verificación interna de sesión no se publica por Gateway.
-Las demás rutas del contrato siguen diseñadas. Las consultas de diagnóstico
-y las operaciones de catálogo no crean reservas ni implementan disponibilidad.
+La validación académica interna tampoco se publica por Gateway.
+Las demás rutas del contrato siguen diseñadas. Gateway conserva la clave
+idempotente y la codificación de los parámetros de fecha de las consultas.
 
 \subsection{Autenticación JWT}
 Gateway consulta Identidad antes de reenviar cada petición protegida.
@@ -35,6 +41,8 @@ E2. Se exige \texttt{diagnostico:leer} en diagnósticos; en catálogo,
 Laboratorios comprueba además la asignación local del recurso o el alcance
 global administrativo. La cuenta bootstrap no recibe privilegios de escritura
 de forma automática. Se admite más de un alcance sin omitir las comprobaciones.
+Reservas exige \texttt{reservas:crear} o \texttt{reservas:leer} y limita las
+consultas a recursos propios, incluso para roles administrativos.
 
 \subsection{Límites y errores}
 Se conserva la ventana fija global por proceso de 120 solicitudes por minuto

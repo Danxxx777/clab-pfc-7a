@@ -68,6 +68,19 @@ public class IdentidadApplication {
                         db.update("INSERT INTO clab_rol_permiso VALUES (?, ?)", entry.getKey(), permission);
                 }
             }
+            // Migración de una sola aplicación: no repongo revocaciones al reiniciar.
+            var migration = new org.springframework.transaction.support.TransactionTemplate(
+                    new org.springframework.jdbc.datasource.DataSourceTransactionManager(db.getDataSource()));
+            migration.executeWithoutResult(status -> {
+                if (db.queryForObject("SELECT COUNT(*) FROM clab_migracion_permiso WHERE version=1", Integer.class) == 0) {
+                    for (String role : roles.keySet())
+                        for (String permission : Set.of("reservas:leer", "reservas:crear"))
+                            if (db.queryForObject("SELECT COUNT(*) FROM clab_rol_permiso WHERE rol=? AND permiso=?",
+                                    Integer.class, role, permission) == 0)
+                                db.update("INSERT INTO clab_rol_permiso VALUES (?,?)", role, permission);
+                    db.update("INSERT INTO clab_migracion_permiso VALUES (1)");
+                }
+            });
         };
     }
 

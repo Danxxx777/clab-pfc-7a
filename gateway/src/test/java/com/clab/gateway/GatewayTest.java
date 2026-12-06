@@ -19,6 +19,8 @@ class GatewayTest {
     String scope = "diagnostico:leer";
     String backendMethod;
     String backendQuery;
+    String backendKey;
+    String backendRawQuery;
     @BeforeEach
     void start() throws Exception {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -29,6 +31,8 @@ class GatewayTest {
             if (!identity) {
                 backendMethod = exchange.getRequestMethod();
                 backendQuery = exchange.getRequestURI().getQuery();
+                backendRawQuery = exchange.getRequestURI().getRawQuery();
+                backendKey = exchange.getRequestHeaders().getFirst("Idempotency-Key");
                 exchange.getRequestBody().readAllBytes();
             }
             byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
@@ -105,5 +109,23 @@ class GatewayTest {
         downstreamStatus = 409;
         http.perform(get("/api/v1/laboratorios/999").header("Authorization", "Bearer prueba"))
                 .andExpect(status().isConflict());
+    }
+    @Test void reenviaClaveDeReservaYNoAutorizaConPermisoDeCatalogo() throws Exception {
+        scope = "laboratorios:gestionar";
+        http.perform(post("/api/v1/reservas").header("Authorization", "Bearer prueba")
+                .header("Idempotency-Key", "intento-001").contentType("application/json").content("{}"))
+                .andExpect(status().isForbidden());
+        scope = "reservas:crear";
+        http.perform(post("/api/v1/reservas").header("Authorization", "Bearer prueba")
+                .header("Idempotency-Key", "intento-001").contentType("application/json").content("{}"))
+                .andExpect(status().isOk());
+        org.junit.jupiter.api.Assertions.assertEquals("intento-001", backendKey);
+    }
+    @Test void noRecodificaZonaHorariaYaEscapada() throws Exception {
+        scope = "reservas:leer";
+        http.perform(get(java.net.URI.create("/api/v1/disponibilidades?inicio=2027-01-01T10%3A00%3A00%2B00%3A00"))
+                .header("Authorization", "Bearer prueba")).andExpect(status().isOk());
+        org.junit.jupiter.api.Assertions.assertTrue(backendRawQuery.contains("%2B"));
+        org.junit.jupiter.api.Assertions.assertFalse(backendRawQuery.contains("%252B"));
     }
 }

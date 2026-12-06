@@ -17,11 +17,15 @@ public class GatewayApplication {
     private final RestClient laboratorios;
     private final RestClient reservas;
     private final String internalKey;
+    private final String laboratoriosUrl;
+    private final String reservasUrl;
 
     public GatewayApplication(Environment env) {
         identidad = client(env.getProperty("IDENTIDAD_URL", "http://127.0.0.1:8083"));
-        laboratorios = client(env.getProperty("LABORATORIOS_URL", "http://127.0.0.1:8081"));
-        reservas = client(env.getProperty("RESERVAS_URL", "http://127.0.0.1:8082"));
+        laboratoriosUrl = env.getProperty("LABORATORIOS_URL", "http://127.0.0.1:8081").replaceAll("/+$", "");
+        reservasUrl = env.getProperty("RESERVAS_URL", "http://127.0.0.1:8082").replaceAll("/+$", "");
+        laboratorios = client(laboratoriosUrl);
+        reservas = client(reservasUrl);
         internalKey = env.getRequiredProperty("CLAB_INTERNAL_KEY");
         if (internalKey.length() < 32) throw new IllegalArgumentException("La clave interna requiere 32 caracteres");
     }
@@ -56,13 +60,15 @@ public class GatewayApplication {
                 .header("Authorization", authorization).retrieve().toEntity(String.class);
     }
 
-    @GetMapping({"/api/v1/laboratorios", "/api/v1/laboratorios/{laboratorioId}"})
+    @GetMapping({"/api/v1/laboratorios", "/api/v1/laboratorios/{laboratorioId}",
+            "/api/v1/reservas", "/api/v1/reservas/{reservaId}", "/api/v1/reservas/solicitudes",
+            "/api/v1/disponibilidades"})
     public ResponseEntity<String> catalogo(jakarta.servlet.http.HttpServletRequest request,
             @RequestHeader(value="Authorization", defaultValue="") String authorization) {
         return forward(HttpMethod.GET, request, authorization, null);
     }
 
-    @PostMapping("/api/v1/laboratorios")
+    @PostMapping({"/api/v1/laboratorios", "/api/v1/reservas"})
     public ResponseEntity<String> crearLaboratorio(jakarta.servlet.http.HttpServletRequest request,
             @RequestHeader(value="Authorization", defaultValue="") String authorization,
             @RequestBody String body) {
@@ -78,10 +84,18 @@ public class GatewayApplication {
 
     private ResponseEntity<String> forward(HttpMethod method, jakarta.servlet.http.HttpServletRequest request,
             String authorization, String body) {
-        int status = authorize(authorization, method == HttpMethod.GET ? "laboratorios:leer" : "laboratorios:gestionar");
+        boolean agenda = !request.getRequestURI().startsWith("/api/v1/laboratorios");
+        String permission = agenda ? (method == HttpMethod.GET ? "reservas:leer" : "reservas:crear") :
+                (method == HttpMethod.GET ? "laboratorios:leer" : "laboratorios:gestionar");
+        int status = authorize(authorization, permission);
         if (status != 0) return error(status, status == 401 ? "NO_AUTENTICADO" : "NO_AUTORIZADO");
         String uri = request.getRequestURI() + (request.getQueryString() == null ? "" : "?" + request.getQueryString());
-        var outgoing = laboratorios.method(method).uri(uri).header("Authorization", authorization);
+        // La query ya viene escapada; no vuelvo a codificar %2B de las zonas horarias.
+        var outgoing = (agenda ? reservas : laboratorios).method(method)
+                .uri(java.net.URI.create((agenda ? reservasUrl : laboratoriosUrl) + uri))
+                .header("Authorization", authorization);
+        if (agenda && request.getHeader("Idempotency-Key") != null)
+            outgoing.header("Idempotency-Key", request.getHeader("Idempotency-Key"));
         if (body != null) outgoing.contentType(MediaType.APPLICATION_JSON).body(body);
         return outgoing.retrieve().toEntity(String.class);
     }
@@ -107,10 +121,12 @@ public class GatewayApplication {
             String code = "CONFLICTO_NEGOCIO";
             try {
                 var body = new com.fasterxml.jackson.databind.ObjectMapper().readTree(exception.getResponseBodyAsString());
-                if (body != null && "DATOS_LEGADOS_INCOMPLETOS".equals(body.path("codigo").asText()))
-                    code = "DATOS_LEGADOS_INCOMPLETOS";
+                if (body != null && java.util.Set.of("DATOS_LEGADOS_INCOMPLETOS", "CLAVE_REUTILIZADA")
+                        .contains(body.path("codigo").asText()))
+                    code = body.path("codigo").asText();
             } catch (com.fasterxml.jackson.core.JsonProcessingException ignored) { }
-            return error(409, code);
+            return ResponseEntity.status(409).contentType(MediaType.APPLICATION_JSON)
+                    .body("{\"codigo\":\"" + code + "\",\"alternativas\":[]}");
         }
         if (status == 500) return error(500, "ERROR_INTERNO");
         return error(503, "DEPENDENCIA_NO_DISPONIBLE");

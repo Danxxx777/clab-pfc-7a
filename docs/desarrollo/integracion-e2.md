@@ -1,5 +1,12 @@
 # Base ejecutable de E2
 
+Esta guía conserva la procedencia y las comprobaciones de la base inicial.
+El incremento 0.4.0 añade confirmación y consultas de Reservas y una
+validación académica interna: su alcance actual, aprovisionamiento y límites
+se describen en [Reservas persistentes](reservas-e2.md).
+Las menciones siguientes a confirmación pendiente corresponden a la base
+anterior; no son resultados de prueba del incremento 0.4.0.
+
 ## Alcance
 
 Incorporo Gateway e Identidad al proyecto Maven y conservo los dos endpoints

@@ -20,12 +20,12 @@ public class E2Configuration {
                 env.getRequiredProperty("RESERVAS_DB_USER"), env.getRequiredProperty("RESERVAS_DB_PASSWORD")));
     }
     @Bean
-    ApplicationRunner initialize(JdbcTemplate db) {
-        return args -> db.execute("""
-                CREATE TABLE IF NOT EXISTS clab_reserva (
-                    id VARCHAR(36) PRIMARY KEY, laboratorio_id BIGINT NOT NULL,
-                    usuario VARCHAR(100) NOT NULL, inicio VARCHAR(40) NOT NULL, fin VARCHAR(40) NOT NULL)
-                """);
+    ApplicationRunner initialize(AgendaStore store) {
+        return args -> store.migrar();
+    }
+    @Bean
+    AgendaStore agenda(JdbcTemplate db, com.fasterxml.jackson.databind.ObjectMapper mapper) {
+        return new AgendaStore(db, mapper);
     }
     @Bean
     AutorizacionFilter authorization(Environment env) {

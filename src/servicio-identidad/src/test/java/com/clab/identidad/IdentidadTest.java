@@ -49,6 +49,37 @@ class IdentidadTest {
         headers.set("X-Clab-Internal-Key", INTERNAL);
         return http.postForEntity("/internal/auth/verificar", new HttpEntity<>(null, headers), Map.class);
     }
+    @Test
+    void validoReferenciasAcademicasRealesYRevocacionDeDocencia() {
+        db.update("INSERT INTO clab_usuario_rol VALUES ('prueba','DOCENTE')");
+        db.update("INSERT INTO clab_periodo VALUES (901,0,4102444800,TRUE)");
+        db.update("INSERT INTO clab_asignatura VALUES (901,'Asignatura ficticia',TRUE)");
+        db.update("INSERT INTO clab_docencia VALUES ('prueba',901,901)");
+        try {
+            var headers = new HttpHeaders();
+            headers.setBearerAuth(login());
+            headers.set("X-Clab-Internal-Key", INTERNAL);
+            var input = Map.of("periodoId", 901, "asignaturaId", 901,
+                    "inicio", "2027-01-01T10:00:00Z", "fin", "2027-01-01T11:00:00Z");
+            var entity = new HttpEntity<>(input, headers);
+            assertEquals(200, http.postForEntity("/internal/academico/validar-reserva", entity, Map.class).getStatusCode().value());
+            headers.remove("X-Clab-Internal-Key");
+            assertEquals(403, http.postForEntity("/internal/academico/validar-reserva",
+                    new HttpEntity<>(input, headers), Map.class).getStatusCode().value());
+            headers.set("X-Clab-Internal-Key", INTERNAL);
+            db.update("UPDATE clab_periodo SET activo=FALSE WHERE id=901");
+            assertEquals(409, http.postForEntity("/internal/academico/validar-reserva",
+                    new HttpEntity<>(input, headers), Map.class).getStatusCode().value());
+            db.update("UPDATE clab_periodo SET activo=TRUE WHERE id=901");
+            db.update("DELETE FROM clab_docencia WHERE periodo_id=901");
+            assertEquals(403, http.postForEntity("/internal/academico/validar-reserva",
+                    new HttpEntity<>(input, headers), Map.class).getStatusCode().value());
+        } finally {
+            db.update("DELETE FROM clab_docencia WHERE periodo_id=901");
+            db.update("DELETE FROM clab_asignatura WHERE id=901");
+            db.update("DELETE FROM clab_periodo WHERE id=901");
+        }
+    }
 
     @Test
     void bootstrapNoRecibePermisosAdministrativos() {

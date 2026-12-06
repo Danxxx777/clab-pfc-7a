@@ -3,17 +3,24 @@
 ## Alcance y procedencia
 
 Especifico los dieciséis requisitos RF-01–RF-16/HU-01–HU-16 de E1 en
-[`api/openapi.yaml`](../../api/openapi.yaml), versión 0.3.0, con OpenAPI 3.0.3.
+[`api/openapi.yaml`](../../api/openapi.yaml), versión 0.4.0, con OpenAPI 3.0.3.
 Uso las historias de `docs/Byron.tex` y los cuatro dominios de ADR-001.
 Incorporo el acuerdo de ADR-004 actualizado en `27da839`: 2 s de conexión,
 2 s de lectura, un intento automático y 503 antes de escribir una reserva
 si falla Laboratorios. No equiparo esos límites con el tiempo total.
 
 Distingo **implementado** de **diseñado** en `x-estado`. Conservo las cinco
-interfaces iniciales y añado listado, creación, consulta individual y PATCH
-de catálogo: nueve operaciones ejecutables. Las demás rutas describen el diseño,
+interfaces iniciales y cuatro de catálogo; añado cinco de Reservas y una
+validación académica interna: quince operaciones ejecutables. Las otras
+54 operaciones describen el diseño,
 no están registradas en el Gateway y no demuestran funcionalidad implementada.
 El servicio Información y Avisos todavía no tiene módulo ejecutable.
+
+En 0.4.0 implemento confirmación, consultas propias, disponibilidad e
+idempotencia según [Reservas persistentes](reservas-e2.md). Uso bloqueo global
+en la base, más conservador que la granularidad por laboratorio diseñada.
+Los alcances administrativos, bloqueos y barreras siguen pendientes. Las
+secciones de diseño que los mencionan no prueban su implementación.
 
 No asigno equivalencias numéricas a RF-P01–RF-P04: son identificadores de
 arquitectura distintos de los RF/HU funcionales. Mantengo los contratos

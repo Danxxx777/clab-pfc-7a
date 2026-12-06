@@ -2,7 +2,7 @@
 \label{sec:contrato-e2}
 
 \subsection{Recursos, versionado y paginación}
-La versión 0.3.0 de \texttt{api/openapi.yaml} especifica las dieciséis
+La versión 0.4.0 de \texttt{api/openapi.yaml} especifica las dieciséis
 historias RF-01--RF-16/HU-01--HU-16 conservadas en E1. Se mantienen los
 cuatro dominios de ADR-001: Identidad y Académico, Laboratorios y Recursos,
 Reservas y Agenda e Información y Avisos. El campo \texttt{x-servicio}
@@ -49,10 +49,10 @@ No se incluyen trazas, contraseñas, hashes o tokens en mensajes de error.
 
 Las operaciones protegidas declaran Bearer JWT y su permiso en
 \texttt{x-permiso}. Se combina permiso y alcance del recurso:
-reservas propias para docentes, carreras autorizadas para coordinación
-y laboratorios asignados para administración de laboratorio.
+reservas propias para todos los roles en la implementación actual.
+Los alcances de carrera y administración siguen diseñados.
 La base conserva \texttt{diagnostico:leer} y añade permisos mínimos de
-catálogo por roles asignados explícitamente. Los demás permisos de
+catálogo y Reservas por roles asignados explícitamente. Los demás permisos de
 negocio siguen diseñados. Las interfaces internas exigen conjuntamente
 JWT y \texttt{X-Clab-Internal-Key}, usan el servidor de su servicio
 y no se publican mediante el Gateway.
@@ -65,7 +65,7 @@ y no se publican mediante el Gateway.
 Una contraseña incorrecta devuelve 401; campos obligatorios ausentes,
 400. La implementación actual no entrega token de renovación.
 
-\paragraph{Confirmación de reserva, diseñada.}
+\paragraph{Confirmación de reserva, implementada con alcance inicial.}
 \texttt{POST /api/v1/reservas} recibe laboratorio, franja, actividad,
 participantes y referencias académicas. El propietario procede de la sesión,
 no del cuerpo. Se exige \texttt{Idempotency-Key}, retenida por usuario y
@@ -76,22 +76,27 @@ otro cuerpo devuelve 409. Tras perder la respuesta se consulta
 automáticamente un nuevo intento.
 
 Se consultan autorización, referencias académicas y catálogo mediante
-sus interfaces. Bajo el mismo bloqueo estable por laboratorio se comprueban
-barrera y solapamiento, y se persisten reserva, ocupación, auditoría,
-cambio durable y resultado idempotente en una transacción local.
+sus interfaces REST. Identidad valida periodo activo, contención temporal,
+asignatura activa y docencia explícita. Se comprueba el solapamiento bajo
+un bloqueo global en la base, más conservador que la granularidad por
+laboratorio diseñada. Reserva, auditoría, cambio durable y resultado
+idempotente se persisten en una transacción local.
 ADR-004 actualizado fija 2 segundos para conectar y 2 para leer Laboratorios,
 un único intento y 503 antes de registrar la reserva si la consulta falla.
 No se interpreta ese presupuesto por fases como tiempo máximo total.
 Un conflicto devuelve 409 con alternativas, incluso vacías.
-Todo este flujo de confirmación permanece pendiente de implementación
-y comprobación experimental.
+La comprobación con cuatro JAR y tres bases H2 TCP verifica ese fallo sin
+filas nuevas, rollback y dos confirmaciones concurrentes con una sola
+reserva creada. PostgreSQL y Compose siguen pendientes.
+Bloqueos, cancelaciones y barreras no se implementan en este incremento.
 
-\paragraph{Disponibilidad, diseñada.}
+\paragraph{Disponibilidad, implementada con alcance inicial.}
 \texttt{GET /api/v1/disponibilidades} recibe
 \texttt{laboratorioId}, \texttt{inicio} y \texttt{fin}; devuelve 200 con
 \texttt{disponible}, motivos y alternativas.
-Una reserva, bloqueo, barrera o estado no operativo puede indicar
-indisponibilidad; la caída de una dependencia produce 503.
+Una reserva o estado no operativo indica indisponibilidad; la caída de
+una dependencia produce 503. Devuelvo alternativas vacías; bloqueos y
+barreras siguen diseñados.
 La consulta no garantiza que la franja siga libre al confirmar.
 Los cuerpos completos, ejemplos y respuestas se especifican en OpenAPI.
 Todos los datos de ejemplo son ficticios.
@@ -104,7 +109,8 @@ Las dependencias directas se fijan en
 \path{scripts/requirements-openapi.txt}. Se incluyen contrapruebas para
 rechazar laboratorio ausente, cero participantes y propietario inyectado.
 
-Se distinguen nueve operaciones implementadas, incluidas cuatro de catálogo,
+Se distinguen quince operaciones implementadas, incluidas cuatro de catálogo,
+cinco de Reservas y una validación académica interna,
 y las demás operaciones de negocio
 diseñadas mediante \texttt{x-estado}. Ampliar el contrato no registra esas
 rutas en el Gateway ni demuestra autorización efectiva, transacciones,

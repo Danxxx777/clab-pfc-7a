@@ -23,6 +23,12 @@ EXPECTED_IMPLEMENTED = {
     ("post", "/api/v1/laboratorios"),
     ("get", "/api/v1/laboratorios/{laboratorioId}"),
     ("patch", "/api/v1/laboratorios/{laboratorioId}"),
+    ("get", "/api/v1/reservas"),
+    ("post", "/api/v1/reservas"),
+    ("get", "/api/v1/reservas/{reservaId}"),
+    ("get", "/api/v1/reservas/solicitudes"),
+    ("get", "/api/v1/disponibilidades"),
+    ("post", "/internal/academico/validar-reserva"),
 }
 
 

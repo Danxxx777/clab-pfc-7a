@@ -22,3 +22,19 @@ CREATE TABLE IF NOT EXISTS clab_usuario_rol (
     rol VARCHAR(40) NOT NULL REFERENCES clab_rol(nombre),
     PRIMARY KEY (usuario, rol)
 );
+CREATE TABLE IF NOT EXISTS clab_periodo (
+    id BIGINT PRIMARY KEY, inicio BIGINT NOT NULL, fin BIGINT NOT NULL, activo BOOLEAN NOT NULL,
+    CHECK (fin > inicio)
+);
+CREATE TABLE IF NOT EXISTS clab_asignatura (
+    id BIGINT PRIMARY KEY, nombre VARCHAR(250) NOT NULL, activo BOOLEAN NOT NULL
+);
+CREATE TABLE IF NOT EXISTS clab_docencia (
+    usuario VARCHAR(100) NOT NULL REFERENCES clab_usuario(usuario),
+    periodo_id BIGINT NOT NULL REFERENCES clab_periodo(id),
+    asignatura_id BIGINT NOT NULL REFERENCES clab_asignatura(id),
+    PRIMARY KEY (usuario, periodo_id, asignatura_id)
+);
+CREATE TABLE IF NOT EXISTS clab_migracion_permiso (
+    version INTEGER PRIMARY KEY
+);

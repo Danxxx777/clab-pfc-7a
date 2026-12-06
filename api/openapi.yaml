@@ -1,26 +1,17 @@
 openapi: 3.0.3
 info:
   title: CLAB — contrato grupal de API REST
-  version: 0.3.0
-  description: 'Documento el contrato objetivo de los dieciséis RF/HU de E1.
+  version: 0.4.0
+  description: 'Documento los dieciséis RF/HU de E1 y distingo diseño de implementación con x-estado.
 
-    Distingo cada operación mediante x-estado: implementado o diseñado.
+    La base incorpora cuatro operaciones de catálogo, cinco de Reservas y una validación académica interna, además
+    de las cinco interfaces iniciales. No registro las rutas diseñadas en el Gateway.
 
-    No anuncio las rutas diseñadas como disponibles en el Gateway actual.
+    Uso datos ficticios de ejemplo, no evidencias. Mantengo los cuatro dominios de ADR-001 y ADR-004: conexión 2
+    s, lectura 2 s, un intento y 503 sin registrar reserva si falla Laboratorios.
 
-    Amplío la base ejecutable con cuatro operaciones de catálogo y los contratos individuales de GA-TL-03.
-
-    Uso datos ficticios de ejemplo, no registros de producción ni resultados experimentales.
-
-    Mantengo cuatro dominios de ADR-001 y el fallo cerrado de ADR-004 actualizado
-
-    en 27da839: 2 s de conexión, 2 s de lectura, un intento y 503 sin escribir
-
-    la reserva cuando falla Laboratorios. No uso broker; documento interfaces
-
-    REST para los cambios durables y las barreras ya previstos en arquitectura.
-
-    La cobertura de diseño no equivale a cobertura de implementación.'
+    No uso broker. Barreras, bloqueos y feeds siguen diseñados. La cobertura de diseño no equivale a funcionalidad
+    implementada.'
 servers:
 - url: http://127.0.0.1:8080
   description: Ejecución local; no exponer credenciales por HTTP en redes públicas.
@@ -1797,10 +1788,10 @@ paths:
       tags:
       - Reservas
       summary: Consulto reservas con visibilidad por rol
-      description: 'Docente: solo propias; coordinación: carrera autorizada; administración de laboratorio: laboratorios
-        asignados; administración del sistema: alcance global. Ordeno por inicio e id. Una página sin coincidencias
-        devuelve items vacío y 200.'
-      x-estado: diseñado
+      description: 'Implemento visibilidad conservadora: todos los roles consultan únicamente sus propias reservas.
+        Los alcances de carrera, laboratorio y global siguen diseñados. Ordeno por instante de inicio e id. Los
+        datos legados sin campos completos producen 409, sin inventarlos.'
+      x-estado: implementado
       x-servicio: reservas
       x-destino: src/servicio-reservas
       x-exposicion: gateway
@@ -1822,7 +1813,7 @@ paths:
         example: 1
       responses:
         '200':
-          description: Resultado de la operación diseñada.
+          description: Resultado de la operación implementada.
           content:
             application/json:
               schema:
@@ -1856,36 +1847,34 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/Unavailable'
+        '409':
+          $ref: '#/components/responses/Conflict'
     post:
       operationId: crearReserva
       tags:
       - Reservas
       summary: Confirmo una reserva individual sin solapamiento
-      description: 'Obtengo el propietario de la sesión, no del cuerpo. Exijo inicio futuro, fin posterior y capacidad
-        suficiente.
+      description: 'Obtengo el propietario de la sesión. Valido periodo vigente, asignatura activa y docencia explícita
+        por REST en Identidad; consulto el catálogo de Laboratorios con el token del solicitante.
 
-        Uso intervalos [inicio, fin) con zona explícita; los intervalos contiguos no se solapan.
+        Exijo inicio futuro, fin posterior, capacidad suficiente y estado ACTIVO. Uso intervalos [inicio, fin),
+        normalizados a instantes UTC para comparar.
 
-        Consulto autorización y referencias académicas en Identidad y estado operativo en Laboratorios por REST.
+        Aplico ADR-004: conexión 2 s, lectura 2 s, un intento; un fallo de Laboratorios devuelve 503 antes de insertar
+        reserva, auditoría, cambio o resultado idempotente.
 
-        Aplico ADR-004: 2 s para conectar y 2 s para leer Laboratorios, un único intento automático;
+        Serializo confirmaciones en una fila de bloqueo global de la base: es una implementación conservadora, no
+        la granularidad por laboratorio diseñada. Reserva, auditoría, cambio durable y resultado idempotente comparten
+        transacción local.
 
-        si falla o vence un límite devuelvo 503 antes de registrar una reserva, su auditoría de éxito o la ocupación.
+        La misma clave y cuerpo reproducen 200 durante 24 h sin otra llamada a dependencias de negocio; otro cuerpo
+        devuelve 409. Comparo campos con orden normalizado, no equiparo textos de fecha diferentes. La sesión y
+        permisos se verifican siempre.
 
-        Rechazo laboratorio deshabilitado, bloqueo, barrera o solapamiento con 409 y alternativas, posiblemente
-        vacías.
-
-        Serializo confirmaciones, cancelaciones, bloqueos y barreras mediante el mismo bloqueo estable por laboratorio.
-
-        Compruebo barrera y solapamiento y persisto reserva, auditoría, cambio durable y resultado idempotente en
-        una transacción local.
-
-        Conservo Idempotency-Key por usuario y operación durante 24 h. Si pierdo la respuesta, consulto por esa
-        clave antes de repetir.
-
-        No prometo atomicidad entre las bases ni un SLA total de 4 s. Una alternativa es una sugerencia, no una
-        reserva.'
-      x-estado: diseñado
+        Devuelvo 409 con alternativas vacías ante ocupación, capacidad insuficiente o laboratorio inactivo. Bloqueos,
+        cancelaciones y barreras no están implementados ni expuestos: no se permite cambiar estado por PATCH en
+        Laboratorios. No prometo atomicidad entre bases ni un timeout total de 4 s.'
+      x-estado: implementado
       x-servicio: reservas
       x-destino: src/servicio-reservas
       x-exposicion: gateway
@@ -1903,7 +1892,7 @@ paths:
       - $ref: '#/components/parameters/IdempotencyKey'
       responses:
         '201':
-          description: Resultado de la operación diseñada.
+          description: Resultado de la operación implementada.
           content:
             application/json:
               schema:
@@ -1985,15 +1974,16 @@ paths:
           intentos: 1
           error: 503
           escrituraReservaAnteFallo: false
-        estado: diseñado; confirmación aún no implementada
+        estado: implementado; PostgreSQL/Compose pendiente de comprobar
   /api/v1/reservas/{reservaId}:
     get:
       operationId: consultarReserva
       tags:
       - Reservas
       summary: Consulto una reserva autorizada
-      description: Documento esta operación como diseño pendiente de implementación.
-      x-estado: diseñado
+      description: Consulto solo una reserva propia. Devuelvo 404 si no existe o pertenece a otra persona. Los registros
+        legados incompletos producen 409.
+      x-estado: implementado
       x-servicio: reservas
       x-destino: src/servicio-reservas
       x-exposicion: gateway
@@ -2011,7 +2001,7 @@ paths:
         example: f714bc7f-39fc-4d7f-a1ea-f59497252823
       responses:
         '200':
-          description: Resultado de la operación diseñada.
+          description: Resultado de la operación implementada.
           content:
             application/json:
               schema:
@@ -2042,6 +2032,8 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
     patch:
       operationId: cancelarReserva
       tags:
@@ -2120,7 +2112,7 @@ paths:
       summary: Consulto el resultado de mi clave idempotente
       description: Consulto por usuario autenticado y clave durante 24 h. Devuelvo 404 si no existe un resultado
         confirmado; ese 404 no demuestra que una petición concurrente ya haya terminado. No genero otra clave automáticamente.
-      x-estado: diseñado
+      x-estado: implementado
       x-servicio: reservas
       x-destino: src/servicio-reservas
       x-exposicion: gateway
@@ -2137,10 +2129,11 @@ paths:
           minLength: 8
           maxLength: 128
           example: ejemplo-reserva-intento-001
+          pattern: ^[A-Za-z0-9._:-]+$
         example: ejemplo-reserva-intento-001
       responses:
         '200':
-          description: Resultado de la operación diseñada.
+          description: Resultado de la operación implementada.
           content:
             application/json:
               schema:
@@ -2177,10 +2170,11 @@ paths:
       tags:
       - Reservas
       summary: Consulto una franja y alternativas
-      description: Compruebo catálogo y agenda. Devuelvo 200 con disponible=false ante ocupación o laboratorio no
-        operativo; 503 si no puedo consultar las dependencias. Muestro reservas, bloqueos y barreras como motivos;
-        incluyo alternativas o una lista vacía. No garantizo que la franja continúe libre al confirmar.
-      x-estado: diseñado
+      description: Consulto catálogo autorizado y reservas persistentes; comparo instantes UTC con intervalos [inicio,
+        fin). Devuelvo 200 con disponible=false ante ocupación o laboratorio FUERA_DE_SERVICIO, y alternativas vacías.
+        Bloqueos y barreras siguen diseñados. La consulta no garantiza disponibilidad al confirmar. Un dato legado
+        no interpretable produce 409 y una dependencia no disponible produce 503.
+      x-estado: implementado
       x-servicio: reservas
       x-destino: src/servicio-reservas
       x-exposicion: gateway
@@ -2214,7 +2208,7 @@ paths:
         example: '2026-12-07T10:00:00-05:00'
       responses:
         '200':
-          description: Resultado de la operación diseñada.
+          description: Resultado de la operación implementada.
           content:
             application/json:
               schema:
@@ -2244,6 +2238,8 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
   /api/v1/bloqueos:
     get:
       operationId: listarBloqueos
@@ -4160,6 +4156,72 @@ paths:
       servers:
       - url: http://127.0.0.1:8082
         description: Acceso interno local; no publico esta ruta a través del Gateway.
+  /internal/academico/validar-reserva:
+    post:
+      operationId: validarReferenciasReserva
+      tags:
+      - Reservas
+      summary: Valido las referencias académicas del solicitante
+      description: Interfaz interna de Identidad. Exijo clave interna y sesión con reservas:crear. Compruebo periodo
+        activo con intervalo incluido, asignatura activa y docencia explícita del usuario. Las tablas se aprovisionan
+        mediante administración SQL local; las APIs públicas académicas siguen diseñadas.
+      x-estado: implementado
+      x-servicio: identidad
+      x-destino: src/servicio-identidad
+      x-exposicion: interna
+      x-permiso: reservas:crear
+      x-requisitos:
+      - RF-05
+      - HU-05
+      servers:
+      - url: http://127.0.0.1:8083
+        description: Solo red interna local
+      security:
+      - bearerAuth: []
+        internalKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaReserva'
+            example:
+              laboratorioId: 1
+              inicio: '2026-12-07T08:00:00-05:00'
+              fin: '2026-12-07T10:00:00-05:00'
+              actividad: Práctica de prueba
+              participantes: 25
+              periodoId: 1
+              asignaturaId: 1
+      responses:
+        '200':
+          description: Referencias válidas.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - valido
+                properties:
+                  valido:
+                    type: boolean
+                    enum:
+                    - true
+              example:
+                valido: true
+        '400':
+          description: Error interno de validación o dependencia; no se confirma la reserva.
+        '401':
+          description: Error interno de validación o dependencia; no se confirma la reserva.
+        '403':
+          description: Error interno de validación o dependencia; no se confirma la reserva.
+        '409':
+          description: Error interno de validación o dependencia; no se confirma la reserva.
+        '500':
+          description: Error interno de validación o dependencia; no se confirma la reserva.
+        '503':
+          description: Error interno de validación o dependencia; no se confirma la reserva.
 components:
   securitySchemes:
     bearerAuth:
@@ -6739,10 +6801,11 @@ components:
         type: string
         minLength: 8
         maxLength: 128
+        pattern: ^[A-Za-z0-9._:-]+$
       example: ejemplo-reserva-intento-001
 x-base-repositorio:
   url: https://github.com/Danxxx777/clab-pfc-7a
-  revision: 210aabd05f124602678ff9c7f0fdc71ffedb17be
+  revision: 0c9bf0f537a2d465d4f2d15e63f200875331f180
   fuentes:
   - 'docs/Byron.tex: HU-01 a HU-16'
   - docs/adr/ADR-001-estilo-arquitectonico.md

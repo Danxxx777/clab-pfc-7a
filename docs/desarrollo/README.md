@@ -17,6 +17,11 @@ laboratorio. No asigno privilegios administrativos al usuario bootstrap.
 Conservo los puertos y variables de Compose; la concesión de roles es
 administrativa y explícita hasta implementar su API.
 
+En [Reservas persistentes](reservas-e2.md) documento confirmación, consultas,
+disponibilidad e idempotencia, con validación académica interna por REST.
+Distingo el alcance propio y el bloqueo global implementados de los alcances
+administrativos, bloqueos y barreras todavía diseñados.
+
 Para estos incrementos utilizo OpenAI GPT-6.1 Sol en la preparación del código,
 contrato, pruebas y documentación. Distingo las pruebas automatizadas de
 la ejecución personal y de la validación de Compose por el equipo. No atribuyo
@@ -24,7 +29,8 @@ aprobación de Arquitectura a las decisiones que conservan estado propuesto.
 Los resultados y límites de comprobación constan en la guía de integración.
 Para el contrato uso validación OpenAPI, comprobación automatizada de ejemplos,
 referencias y cobertura RF/HU; contrasto las rutas implementadas con la base
-ejecutable y mantengo las pruebas de negocio como pendientes.
+ejecutable. Para Reservas compruebo componentes y cuatro JAR con H2;
+PostgreSQL/Compose, Java 25 exacto y evidencias personales siguen pendientes.
 
 Complemento del [README de la raíz](../../README.md), que conserva los aportes
 existentes. No cambia el runtime ni la implementación de los compañeros.

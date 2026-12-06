@@ -7,6 +7,11 @@ solo se inyecta en Identidad; Gateway y los servicios consultan una interfaz
 interna autenticada con una clave independiente. Se verifican firma, vigencia,
 audiencia, emisor, sesión no revocada y usuario activo.
 Identidad deriva permisos de catálogo de los roles asignados en su base.
+Una migración explícita añade permisos mínimos de Reservas a esos roles
+una sola vez, sin reponer revocaciones al reiniciar. No asigna roles a usuarios.
+La validación académica interna exige sesión, permiso, clave interna y
+docencia aprovisionada explícitamente. Las APIs académicas públicas siguen
+diseñadas.
 En cada verificación intersecta los permisos actuales con los alcances
 del JWT: una revocación deja de autorizar nuevas operaciones sin esperar
 la expiración. Una concesión ausente del token requiere otro inicio de sesión.
